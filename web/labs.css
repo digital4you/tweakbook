@@ -65,6 +65,19 @@ dialog.concept {
   min-width: 3em;
   font-variant-numeric: tabular-nums;
 }
+.transport small,
+.reduce .transport button {
+  display: none;
+}
+.reduce .transport small {
+  display: block;
+  font-size: 12px;
+  white-space: nowrap;
+  color: #d6cdff;
+}
+.reduce .transport {
+  min-height: 41px;
+}
 .variation {
   display: flex;
   gap: 12px;
@@ -301,7 +314,30 @@ dialog.concept {
   font-size: 14px;
 }
 .related {
-  padding: 20px 26px 23px;
+  padding: 17px 0 23px;
+  margin: 22px 26px 0;
+  border-top: 1px solid var(--rim);
+}
+.related h3 {
+  font-size: 15px;
+  margin: 0 0 11px;
+}
+.related .chips :is(button, a) {
+  padding: 9px 11px 9px 14px;
+  color: var(--text);
+  background: var(--bar);
+  font-size: 14px;
+  font-weight: 580;
+  gap: 12px;
+  border-radius: 9px;
+}
+.related .chips svg {
+  color: var(--accent);
+}
+.related .chips :is(button, a):hover {
+  border-color: var(--accent);
+  background: var(--tint);
+  color: var(--accent);
 }
 .concept .actions {
   justify-content: flex-end;
@@ -331,7 +367,8 @@ dialog.concept {
     font-size: 14px;
   }
   .related {
-    padding: 16px 17px;
+    margin: 18px 17px 0;
+    padding: 16px 0;
   }
   .workbench .snippet {
     padding: 14px;

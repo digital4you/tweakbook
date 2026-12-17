@@ -24,7 +24,8 @@ const css =
   face +
   ') format("woff2");font-weight:100 1000;font-display:swap}' +
   read('web/style.css') +
-  read('web/labs.css');
+  read('web/labs.css') +
+  read('web/live/style.css');
 const script =
   'window.tweakbook=' + JSON.stringify(data).replaceAll('<', '\\u003c') + ';\n' + bundle.outputFiles[0].text;
 const favicon = read('web/favicon.svg');

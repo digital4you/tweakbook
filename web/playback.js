@@ -112,8 +112,9 @@ function waveform(canvas, draw) {
 }
 
 export function player(canvas, c, color, values) {
-  if (c.area === 'agent') {
-    return { manual: true, still: 1, draw: () => render(canvas, c, color, values, 1) };
+  if (c.area === 'agent' || labs.get(c.id).interact) {
+    const still = c.area === 'agent' ? 1 : c.id === 'progressive-disclosure' ? 0 : 0.6;
+    return { manual: true, still, draw: () => render(canvas, c, color, values, still) };
   }
   const { duration, seconds, fields } = labs.get(c.id);
   const demo = duration || seconds ? null : comparison(c, values, fields);
@@ -162,7 +163,7 @@ export function player(canvas, c, color, values) {
     draw,
     duration: duration || demo?.duration || Math.max(2200, seconds * 1000),
     demo,
-    still: duration && c.id !== 'progressive-disclosure' ? 0.6 : 0,
+    still: duration ? 0.6 : 0,
     interval,
   };
 }
@@ -254,8 +255,7 @@ export function gallery(create, blocked) {
     observe: (canvas) => observer.observe(canvas),
     forget(canvas) {
       observer.unobserve(canvas);
-      visible.delete(canvas);
-      if (!visible.size) refresh();
+      if (visible.delete(canvas)) refresh();
     },
     update(canvas) {
       if (visible.has(canvas)) load(canvas, true);

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { labs, fmt } from './labs/index.js';
-import { origin, page, areaPath, conceptPath, credit } from './pages.js';
+import { origin, page, areaPath, conceptPath, credit, logo } from './pages.js';
 
 const escape = (value) =>
   String(value)
@@ -32,7 +32,36 @@ export function head({ title, description, url, structured }, icon = '/favicon.s
 `;
 }
 
-// A readable, linked edition is available before JavaScript loads or if it is disabled.
+// Show the gallery layout on the first paint. The directory remains available
+// without scripting, or if the deferred app bundle fails to load.
+function initialView({ concepts, disciplines }, area, item) {
+  const entries = area === 'all' ? concepts : concepts.filter((c) => c.area === area);
+  const title = disciplines[area]?.[0] ?? 'All concepts';
+  const row = (key, s) =>
+    `<div data-do="" aria-current="${key === area ? 'page' : 'false'}">${escape(s)}</div>`;
+  const header = `<header><a href="/" class="brand">${logo}<span>Tweakbook<small>See it. Tweak it. Prompt it.</small></span></a><span class="icon mobile"></span><div class="toolbar"><div class="search">Search concepts, styles, tools…</div><div class="bar"></div></div></header>`;
+  if (item)
+    return (
+      header +
+      `<main class="launch-concept"><div class="lab-head"><span class="category" style="--color:${disciplines[area][2]}">${escape(title)}</span><h2>${escape(item.title)}</h2><p>${escape(item.definition)}</p></div><div class="bar"></div></main>`
+    );
+  return (
+    header +
+    `<aside><nav><div class="scroll">${row('all', 'All concepts')}${row('saved', 'Saved')}${row('resources', 'Resources')}
+ <div class="line"></div><h2>Disciplines</h2>${Object.entries(disciplines)
+   .map(([k, [name]]) => row(k, name))
+   .join('')}</div></nav></aside>
+ <main><div class="heading"><div class="title"><div class="launch-title">${escape(title)}</div><span id="count">${entries.length}</span></div><div class="options bar"></div></div>
+ <section id="cards" class="grid">${entries
+   .slice(0, 12)
+   .map(
+     (c) =>
+       `<article class="illustrated" style="--color:${disciplines[c.area][2]}"><a class="open" href="${conceptPath(c.id)}"><canvas width="1" height="1"></canvas><span class="box"><span class="category">${escape(disciplines[c.area][0])}</span><strong>${escape(c.title)}</strong><span class="desc">${escape(c.definition)}</span></span></a></article>`,
+   )
+   .join('')}</section></main>`
+  );
+}
+
 const link = (path, title) => `<a href="${path}">${escape(title)}</a>`;
 function reading(data, area, item) {
   const { disciplines, concepts } = data;
@@ -107,7 +136,17 @@ export function publish(root, data, { script, css, license, favicon }) {
       `<link rel="stylesheet" href="${style}">
 <script defer src="${js}"></script></head>
 <body data-area="${area}" data-concept="${item?.id || ''}">
-<div id="app"><main class="reading-page">
+<script>
+document.body.classList.add('starting');
+document.addEventListener('DOMContentLoaded',function(){document.body.classList.remove('starting')});
+try{
+ if(localStorage.getItem('library.light')==='true')document.body.classList.add('light');
+ if(localStorage.getItem('library.reduced')==='true')document.body.classList.add('reduce');
+}catch{}
+</script>
+<div id="app"><div class="startup" aria-busy="true">${initialView(data, area, item)}</div>
+<script>try{if(localStorage.getItem('library.view')==='"list"'&&document.getElementById('cards'))document.getElementById('cards').className='list'}catch{}</script>
+<main class="reading-page">
 ${reading(data, area, item)}
 <footer>By ${credit}</footer>
 </main></div></body></html>`;

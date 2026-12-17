@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { labs } from './labs/index.js';
+import { interactive } from './live/index.js';
 import { slug } from './labs/core.js';
 import { reading } from './reading.mjs';
 
@@ -338,7 +339,8 @@ for (const [id, lab] of labs) {
       throw Error('Invalid parameter ' + f.name + ' on ' + id);
   }
 }
-console.log(labs.size + ' interactive examples.');
+const handsOn = ordered.filter((c) => c.area === 'agent' || interactive(c)).length;
+console.log(handsOn + ' hands-on examples and ' + (ordered.length - handsOn) + ' timelines.');
 if (!includesSheets) for (const concept of ordered) concept.sheet = 0;
 export const data = { disciplines, concepts: ordered, resources, sheets: includesSheets ? sheets : [] };
 console.log(

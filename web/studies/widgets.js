@@ -283,7 +283,7 @@ for (const [name, def, act, fields, draw] of [
     'Progress bar',
     'A known total allows a task to report a completion fraction.',
     'Keep the completed and total units visible beside the bar.',
-    [R('Completed', 0, 10, 7), R('Total', 10, 20, 12)],
+    [R('Completed', 0, 20, 7), R('Total', 10, 20, 12)],
     (g, a, b) => {
       g.txt(a + ' of ' + b + ' files', 44, 59, white, 18, 'left');
       g.txt(Math.round((a / b) * 100) + '%', 376, 59, mint, 18, 'right');

@@ -392,6 +392,7 @@ for (const [id, name, choice, route, status, task] of designs) {
       );
     },
   );
+  labs.get(id).paths = { task, routes: route.split('|'), outcomes: status.split('|') };
   labs.get(id).prompt = (a, n) =>
     'Walk through this task in a small code example. ' +
     task +

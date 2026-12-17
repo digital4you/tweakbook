@@ -143,7 +143,8 @@ for (const [id, name, opts, versions] of edits) {
     seq(count, (i) => r(54 + i * 13, 152, 9, 4, i % 5 ? lilac : gold, 2));
     return count + ' words. Switch ' + name.toLowerCase() + ' to compare the two drafts.';
   });
-  labs.get(id).prompt = (a, b, c) =>
+  labs.get(id).draft = draft;
+  labs.get(id).prompt = (a, b) =>
     'Use the selected ' +
     name.toLowerCase() +
     ' in an original passage. Follow this example’s technique. “' +
@@ -326,6 +327,7 @@ for (const [id, name, opts, examples] of pairs) {
     });
     return 'Reveal the sequence one step at a time. Step ' + b + ' shows “' + parts(a)[b - 1] + '”.';
   });
+  labs.get(id).parts = parts;
   labs.get(id).prompt = (a, b) =>
     'Demonstrate the principle in this worked example. ' +
     parts(a).slice(0, b).join(' → ') +

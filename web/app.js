@@ -49,9 +49,10 @@ import {
 import { labs, initial, fmt } from './labs/index.js';
 import { gallery, player } from './playback.js';
 import { listen, silence } from './labs/sound.js';
-import { page, areaPath, conceptPath, credit } from './pages.js';
+import { page, areaPath, conceptPath, credit, logo } from './pages.js';
 import { dropdown } from './dropdown.js';
 import { agentExample } from './agent-example.js';
+import { mountExample, interactive } from './live/index.js';
 
 const $ = (s) => document.querySelector(s);
 const icons = {
@@ -154,7 +155,6 @@ function routeLink(action, path, body, attrs = '') {
   return hosted && path ? `<a href="${path}" ${target}>${body}</a>` : `<button ${target}>${body}</button>`;
 }
 const conceptLink = (c) => routeLink('open:' + c.id, conceptPath(c.id), esc(c.title));
-const logo = `<svg width="31" height="32" viewBox="0 0 31 32" fill="none" aria-hidden="true"><path d="M1 7 9 3v23l-8 4z" fill="#d2c5ff"/><path d="M11 7 19 3v23l-8 4z" fill="#aa8dff"/><path d="m20.5 6 7.3-3 3 22-7.5 4z" fill="#8161ed"/></svg>`;
 $('#app').innerHTML = `
 <header>
   ${routeLink('nav:all', '/', logo + '<span>Tweakbook<small>See it. Tweak it. Prompt it.</small></span>', 'class="brand"')}
@@ -391,21 +391,29 @@ function updateAutoplay() {
     reduced ||
     !results.length ||
     ['sheets', 'resources'].includes(current) ||
-    results.every((c) => c.area === 'agent');
+    results.every((c) => c.area === 'agent' || interactive(c));
   btn.innerHTML = icon(autoplay ? 'Pause' : 'Play', 15);
   btn.title = autoplay ? 'Pause autoplay' : 'Enable autoplay';
   btn.setAttribute('aria-label', btn.title);
 }
 function applyMotion() {
   previews.autoplay(autoplay && !reduced);
-  if (reduced && dialog.open && animation) $('.playback')?.click();
+  const playback = $('.playback');
+  if (reduced && dialog.open && animation) playback?.click();
+  if (playback) playback.disabled = reduced;
   updateAutoplay();
+  // CSS handles transitions and keyframes. Stop any Web Animations already in flight too.
+  if (reduced) for (const effect of document.getAnimations()) effect.cancel();
 }
 previews.autoplay(autoplay && !reduced);
-motionPreference.onchange = () => {
+function syncMotion() {
   reduced = read('reduced', motionPreference.matches);
   applyMotion();
-};
+}
+motionPreference.onchange = syncMotion;
+window.addEventListener('storage', (event) => {
+  if (event.key === 'library.reduced' || event.key === null) syncMotion();
+});
 function paint() {
   const sameLayout = cards.className === layout;
   cards.className = layout;
@@ -484,7 +492,10 @@ for (const [id, values] of Object.entries(read('settings', {}))) {
 }
 const settings = (c) => tuned.get(c.id) ?? initial(c.id);
 let animation;
+let disposeExample;
 function stopPlayback() {
+  disposeExample?.();
+  disposeExample = null;
   cancelAnimationFrame(animation);
   animation = 0;
   silence();
@@ -537,7 +548,8 @@ function show(c, restoring = false) {
     .filter((id) => id !== c.id && index.has(id))
     .slice(0, 4);
   const { fields, seconds } = labs.get(c.id);
-  const manual = c.area === 'agent';
+  const live = interactive(c);
+  const manual = c.area === 'agent' || live;
   const references = c.resources.map((id) => external(library.get(id)));
   if (c.sheet)
     references.push(
@@ -552,16 +564,18 @@ function show(c, restoring = false) {
     </div>
     <div class="workbench"><div class="experiment">
       ${
-        manual
-          ? '<section class="agent-panel" aria-label="Interactive simulation"></section>'
-          : `<div class="stage"><canvas role="img" aria-label="${esc(c.title)} example" aria-describedby="reading" width="1260" height="570"></canvas>
-        <div class="transport"><button class="playback" aria-label="Play example">${icon('Play', 16)}</button><input type="range" min="0" max="1000" value="0" aria-label="Animation position"><span class="time"></span></div>
+        live
+          ? '<section class="sandbox" aria-label="Interactive example"><div class="try-tip"></div><div class="sample"></div></section>'
+          : manual
+            ? '<section class="agent-panel" aria-label="Interactive simulation"></section>'
+            : `<div class="stage"><canvas role="img" aria-label="${esc(c.title)} example" aria-describedby="reading" width="1260" height="570"></canvas>
+        <div class="transport"><button class="playback" aria-label="Play example">${icon('Play', 16)}</button><small>Reduced motion</small><input type="range" min="0" max="1000" value="0" aria-label="Animation position"><span class="time"></span></div>
         <div class="variation" hidden><span></span><button>Use frame</button></div>
       </div>`
       }
       ${seconds ? '<button class="listen secondary">' + icon('Play', 16) + 'Listen</button>' : ''}
       <div class="reading" id="reading" ${manual ? 'aria-live="polite"' : ''}></div>
-      <div class="between">${c.id === 'decision-inbox' ? '<span></span>' : '<h3>' + (manual ? 'Scenario' : 'Parameters') + '</h3>'}<button class="link reset">${icon('RotateCcw', 14)}${c.id === 'decision-inbox' ? 'Reset inbox' : 'Reset'}</button></div>
+      <div class="between">${c.id === 'decision-inbox' ? '<span></span>' : '<h3>' + (live ? 'Example settings' : manual ? 'Scenario' : 'Parameters') + '</h3>'}<button class="link reset">${icon('RotateCcw', 14)}${c.id === 'decision-inbox' ? 'Reset inbox' : 'Reset'}</button></div>
       <div class="params">${
         manual
           ? ''
@@ -583,7 +597,7 @@ function show(c, restoring = false) {
       <h3>Check the result</h3><p>${esc(c.check)}</p>
       ${references.length ? `<h3>References</h3><div class="refs">${references.join('')}</div>` : ''}
     </div></div>
-    <div class="related chips">${related.map((id) => conceptLink(index.get(id))).join('')}</div>
+    ${related.length ? `<section class="related" aria-label="Related concepts"><h3>Related concepts</h3><div class="chips">${related.map((id) => routeLink('open:' + id, conceptPath(id), esc(index.get(id).title) + icon('ChevronRight', 16))).join('')}</div></section>` : ''}
     <div class="actions"><button class="secondary" data-do="pick:${c.id}">${selected.has(c.id) ? icon('Layers') + ' Open builder' : icon('Plus') + ' Add to prompt'}</button>
     <button class="primary" data-do="copy:${c.id}">${icon('Copy')}Copy prompt</button></div>`,
     'concept',
@@ -594,6 +608,18 @@ function show(c, restoring = false) {
     write('settings', Object.fromEntries(tuned));
     if (selected.has(c.id)) edited = false;
     previews.update(cards.querySelector('[data-scene="' + c.id + '"]'));
+  }
+  if (live) {
+    disposeExample = mountExample(
+      dialog,
+      c,
+      icon,
+      esc,
+      () => settings(c),
+      save,
+      () => instruction(c),
+    );
+    return;
   }
   if (manual) {
     const refresh = () => {
@@ -648,7 +674,7 @@ function show(c, restoring = false) {
     $('.snippet p').textContent = instruction(c);
     scene = player(canvas, c, areas[c.area][2], settings(c));
     variation.hidden = !scene.demo;
-    if (scene.demo || c.id === 'progressive-disclosure') position = 0;
+    if (scene.demo) position = 0;
     draw();
   };
   const listenButton = $('.listen');
@@ -667,12 +693,12 @@ function show(c, restoring = false) {
         resumeAfterSound = Boolean(animation);
         audioPosition = listen(c.id, settings(c), () => {
           stopSound();
-          if (!resumeAfterSound) {
+          if (!resumeAfterSound && !reduced) {
             position = 1;
             draw();
           }
         });
-        position = 0;
+        if (!reduced) position = 0;
         if (!animation && !reduced) play.click();
         listenButton.innerHTML = icon('Pause', 16) + 'Stop';
       } catch {
@@ -714,17 +740,19 @@ function show(c, restoring = false) {
     position = Number(scrub.value) / 1000;
     draw();
   };
+  play.disabled = reduced;
   play.onclick = () => {
     if (animation) {
       pause();
       if (scene.demo?.discrete) draw();
       return;
     }
+    if (reduced) return;
     play.innerHTML = icon('Pause', 16);
     play.setAttribute('aria-label', 'Pause example');
     let previous = performance.now();
     const tick = (now) => {
-      if (!canvas.isConnected || !dialog.open) return pause();
+      if (reduced || !canvas.isConnected || !dialog.open) return pause();
       if (now - previous >= Math.max(1000 / 48, scene.interval / 2)) {
         position = audioPosition
           ? audioPosition()
@@ -1003,7 +1031,12 @@ function act(action) {
       break;
     case 'help':
       modal(
-        `<div class="info"><h2 id="modal-title">Tweakbook</h2><p>An interactive encyclopedia for people who build things.</p><h3>See it. Tweak it. Prompt it.</h3><p>Search by name, problem or tool. Use All topics to find a topic by name. Press / to search, Enter to open the first result or Escape to close a panel.</p><h3>Explore a concept</h3><p>Toggle autoplay beside the result count or enable Reduced motion in the sidebar to keep examples still. You can play or scrub an individual timeline. Choose Use frame to apply a preview value to your prompt. Reset restores the original settings.</p><p>Try a decision in Agentic UI or inspect a worker and its output. These simulations run locally. Press Listen in a sound example to hear it.</p><h3>Build a prompt</h3><p>Use + to combine concepts. Choose Apply, Learn or Review in the builder, add a task, then copy the draft to the tool of your choice.</p><h3>Stored in this browser</h3><p>Parameters, bookmarks, selected concepts and display preferences stay in browser storage when available. Edited prompt text lasts until you reload.</p></div>`,
+        `<div class="info"><h2 id="modal-title">Tweakbook</h2><p>An interactive encyclopedia for people who build things.</p>
+        <h3>See it. Tweak it. Prompt it.</h3><p>Search by name, problem or tool. Use All topics to find a topic by name. Press / to search, Enter to open the first result or Escape to close a panel.</p>
+        <h3>Explore a concept</h3><p>Follow the tip above a hands-on example. Try a keyboard shortcut, drag a subject in a photo or approve a request in Agentic UI. The examples run locally. Reset restores the original settings.</p>
+        <p>Toggle autoplay beside the result count. Reduced motion in the sidebar stops animations and disables playback. You can still drag the timeline to inspect a frame. Choose Use frame to apply a preview value to your prompt. Press Listen in a sound example to hear it.</p>
+        <h3>Build a prompt</h3><p>Use + to combine concepts. Choose Apply, Learn or Review in the builder, add a task, then copy the draft to the tool of your choice.</p>
+        <h3>Stored in this browser</h3><p>Parameters, bookmarks, selected concepts and display preferences stay in browser storage when available. Edited prompt text lasts until you reload.</p></div>`,
       );
       break;
   }

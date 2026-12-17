@@ -28,7 +28,7 @@ lab(
   [
     P('Initial panel', 'Collapsed|Expanded', 1),
     R('Advanced controls', 1, 4, 2),
-    R('Active settings', 0, 1, 1),
+    R('Active settings', 0, 4, 1),
   ],
   (g, a, b, c, t) => {
     const { r, d, txt, grad, glow, p, ctx } = g;
@@ -52,7 +52,7 @@ lab(
     txt('Export PNG', 101, top + 22, white, 16, 'left');
     r(84, top + 42, 252, 1, '#e1d4ff40');
     txt('Advanced', 101, top + 63, white, 14, 'left');
-    if (c) txt('1 active', 221, top + 63, '#c7f3ed', 12);
+    if (c) txt(c + ' active', 221, top + 63, '#c7f3ed', 12);
     ctx.save();
     ctx.translate(308, top + 63);
     ctx.rotate(open * Math.PI);
@@ -73,8 +73,8 @@ lab(
     for (let i = 0; i < b; i++) {
       const y = top + 89 + i * 21;
       txt(['Metadata', 'Interlace', 'Watermark', 'Sharpen'][i], 102, y, '#e6ddff', 13, 'left');
-      r(282, y - 6, 28, 12, i === 0 && c ? mint : '#261e58', 7);
-      d(i === 0 && c ? 304 : 288, y, 4.4, i === 0 && c ? ink : white);
+      r(282, y - 6, 28, 12, i < c ? mint : '#261e58', 7);
+      d(i < c ? 304 : 288, y, 4.4, i < c ? ink : white);
     }
     ctx.restore();
     const hover = Math.min(Math.abs(t - 0.19), Math.abs(t - 0.67));

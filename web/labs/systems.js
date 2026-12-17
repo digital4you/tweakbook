@@ -1,5 +1,6 @@
 import {
   lab,
+  labs,
   range as R,
   pick as P,
   seq,
@@ -375,7 +376,7 @@ const scenarios = [
     'Compatible|Breaking change',
   ],
 ];
-for (const [id, label, opts, routes, outcomes] of scenarios)
+for (const [id, label, opts, routes, outcomes] of scenarios) {
   lab(id, [P(label, opts), R('Inspect step', 1, 3, 2)], ({ flow, txt, p, d }, a, b) => {
     const row = routes.split('|')[a].split('/');
     flow(row, b - 1);
@@ -391,3 +392,5 @@ for (const [id, label, opts, routes, outcomes] of scenarios)
     txt(row[b - 1], 210, 40, gold, 17);
     return 'Step ' + b + ' shows “' + row[b - 1] + '”. The outcome is “' + outcomes.split('|')[a] + '”.';
   });
+  labs.get(id).journey = { rows: routes.split('|').map((s) => s.split('/')), outcomes: outcomes.split('|') };
+}

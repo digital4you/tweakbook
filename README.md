@@ -24,7 +24,7 @@ Open `index.html` in a modern browser. The file works offline without a server, 
 
 Each push to `master` runs the [Pages workflow](.github/workflows/pages.yml). It checks the catalog, runs `bun run build:site` and publishes only the contents of `_site/`. To preview that build locally, serve `_site/` at the root of an HTTP server.
 
-Every discipline and concept has a link you can share, such as [Visual Design](https://tweakbook.dev/disciplines/design/) or [X-height](https://tweakbook.dev/concepts/x-height/). Concept links open the interactive example. Your saved settings stay in your browser. Without JavaScript, each page still offers the definition, a sample prompt and related links.
+Every discipline and concept has a link you can share, such as [Visual Design](https://tweakbook.dev/disciplines/design/) or [X-height](https://tweakbook.dev/concepts/x-height/). The gallery shows the first cards while the app loads. Concept links open the interactive example. If JavaScript is disabled or the app script fails to load, you can browse the directory and read definitions, sample prompts and related links.
 
 The public build generates a [sitemap](https://tweakbook.dev/sitemap.xml), crawler instructions, page metadata and structured data. It excludes local reference sheets.
 
@@ -39,11 +39,13 @@ The public build generates a [sitemap](https://tweakbook.dev/sitemap.xml), crawl
 
 Visible animations play automatically. Search keeps matching previews running. A filtered example resumes where it left off when it returns to view. Use the pause button beside the result count to turn off autoplay across the library.
 
-**Reduced motion** in the sidebar keeps gallery previews still, opens timelines paused and disables interface transitions. It follows your device setting until you make a choice. Your preference persists across reloads. Play or scrub an individual example at any time.
+**Reduced motion** in the sidebar stops gallery previews, timeline playback, animated effects and interface transitions. Drag a timeline to inspect individual frames. The switch follows your device setting until you make a choice. Your preference persists across reloads.
+
+376 examples respond directly to your input. Try all 74 in **UX & Interaction**, from choosing a command in **Command palette** to dragging items in **Direct manipulation**. In **Rule of thirds**, drag the subject across the photo to change the framing. In **Debouncing**, type quickly and see when a search runs. Adjust the settings below an example to see how the prompt changes. Text entered into a sample form or scratchpad stays in that example.
 
 All 44 **Agentic UI** examples wait for your input. Inspect a branch in **Agent tree**, approve one request in **Decision inbox**, or select a step in **State delta** and compare inputs. Actions are local simulations. They update the prompt without contacting an agent or changing files.
 
-Some examples preview a range of values. For instance, **Rule of thirds** moves the subject across the frame. Pause where you like the composition and choose **Use frame** to apply that value to your prompt. Moving a parameter directly stops the comparison. **Reset** restores the starting parameters.
+The other 628 examples have timelines. Some preview a range of values. Pause on a frame you like and choose **Use frame** to apply that value to your prompt. Moving a parameter directly stops the comparison. **Reset** restores the starting parameters.
 
 The 48 sound examples animate their waveforms silently. Open **ADSR envelope**, press **Listen**, then shorten the release and listen again. Start with your device volume low.
 
@@ -69,6 +71,7 @@ For a related set of examples, use `series` from `web/studies/series.js` to regi
 
 - `web/catalog.mjs` defines disciplines, search aliases, source links, sheet names, validation and default ordering. Add further reading by concept ID or topic in `web/reading.mjs`.
 - `web/agent-example.js` renders the agent simulations and their available actions.
+- `web/live/` adds hands-on interactions to existing examples. Register a concept with `teach` or an entire topic with `topic`. The gallery uses the original drawing as a still preview.
 - `web/pages.js` and `web/publish.mjs` define the public URLs, metadata and static HTML.
 - `web/playback.js` controls visible previews, parameter comparisons and waveform playback.
 - `web/scenery.js` and `web/patterns.js` draw shared scenery and visual patterns.

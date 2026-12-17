@@ -1,4 +1,4 @@
-import { lab, range as R, pick as P, seq, muted, mint, gold, pink } from './core.js';
+import { lab, labs, range as R, pick as P, seq, muted, mint, gold, pink } from './core.js';
 const context = P('Service', 'Meal delivery|Bike hire|Study group');
 const paths = [
   ['Order', 'Prepare', 'Deliver'],
@@ -57,6 +57,7 @@ for (const [id, [stages, ...rows]] of Object.entries(cases)) {
       '”. Change the service to compare the same step in a different setting.'
     );
   });
+  labs.get(id).journey = { rows: rows.map((s) => s.split('|')) };
 }
 lab(
   'journey-mapping service-blueprint',

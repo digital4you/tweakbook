@@ -1,3 +1,4 @@
+import { labs, slug } from '../labs/core.js';
 import { series, choice, mint, gold, muted, white } from './series.js';
 const device = series(
   'writing',
@@ -208,4 +209,7 @@ for (const [title, def, act, sea, city] of [
       act + ' ' + (parts.length > 1 ? 'Read the separated beats aloud.' : 'Read the sentence in one pass.')
     );
   });
+  const lab = labs.get(slug(title));
+  lab.draft = (i) => samples[i];
+  lab.prompt = (i) => act + ' Follow the technique in this example. “' + samples[i] + '”';
 }

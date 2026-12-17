@@ -1,3 +1,4 @@
+import { labs, slug } from '../labs/core.js';
 import { series, choice, mint, gold, muted, lilac, white } from './series.js';
 const brief = series(
   'prompt',
@@ -100,6 +101,13 @@ for (const [name, def, act, addition] of [
       return 'The violet block adds the technique. ' + act;
     },
   );
+  const lab = labs.get(slug(name));
+  lab.blocks = [cases, addition];
+  lab.prompt = (i, j) =>
+    act +
+    ' Use this example as a model. “' +
+    (j ? [cases[i], addition] : [addition, cases[i]]).join(' ') +
+    '”';
 }
 const reason = series(
   'prompt',
@@ -247,4 +255,5 @@ for (const [name, def, act, p, q, r, verdict] of [
       return i === 2 ? verdict + '. ' + act : def;
     },
   );
+  labs.get(slug(name)).argument = { p, q, r, verdict };
 }

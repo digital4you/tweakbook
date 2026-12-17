@@ -1,4 +1,5 @@
 export const origin = 'https://tweakbook.dev';
+export const logo = `<svg width="31" height="32" viewBox="0 0 31 32" fill="none" aria-hidden="true"><path d="M1 7 9 3v23l-8 4z" fill="#d2c5ff"/><path d="M11 7 19 3v23l-8 4z" fill="#aa8dff"/><path d="m20.5 6 7.3-3 3 22-7.5 4z" fill="#8161ed"/></svg>`;
 export const credit =
   '<a class="credit" href="https://digital4you.ch/" target="_blank" rel="noopener">digital4you.ch</a>';
 export const areaPath = (key) => '/disciplines/' + key + '/';

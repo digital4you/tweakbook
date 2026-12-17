@@ -402,7 +402,12 @@ nav {
 .navbottom [aria-checked='true'] i::before {
   margin-left: auto;
 }
-body.reduce * {
+html:has(body.reduce),
+body.reduce,
+body.reduce *,
+body.reduce *::before,
+body.reduce *::after,
+body.reduce dialog::backdrop {
   transition: none !important;
   animation: none !important;
   scroll-behavior: auto !important;
@@ -423,6 +428,64 @@ nav footer {
 }
 .credit:hover {
   color: var(--accent);
+}
+.startup,
+.starting .reading-page {
+  display: none;
+}
+.starting .startup {
+  display: block;
+}
+.startup .bar {
+  background: var(--soft);
+  border-radius: 8px;
+  height: 36px;
+  width: min(40%, 350px);
+}
+.startup .search {
+  color: var(--dim);
+  font-size: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.startup .scroll div[data-do]::before,
+.startup .category::before {
+  content: '';
+  border-radius: 4px;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  opacity: 0.27;
+  flex-shrink: 0;
+}
+.startup .scroll div[data-do] {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+}
+.startup .open canvas {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color) 12%, #101324), #15192b);
+}
+.startup .launch-title {
+  line-height: 1.2;
+}
+.startup .launch-concept .bar {
+  width: min(90%, 520px);
+  height: auto;
+  aspect-ratio: 42/19;
+  margin: 0 26px;
+}
+@media (max-width: 680px) {
+  .startup .heading > .bar {
+    width: 100%;
+  }
+  .startup .toolbar .bar {
+    width: 78px;
+    flex-shrink: 0;
+  }
+  .startup .search {
+    font-size: 13px;
+  }
 }
 .reading-page {
   margin: 0 auto;
@@ -475,7 +538,8 @@ main {
 .autoplay svg {
   fill: currentColor;
 }
-h1 {
+h1,
+.launch-title {
   font-size: 31px;
   font-weight: 690;
   letter-spacing: -1.1px;
@@ -1197,7 +1261,8 @@ textarea {
   .tools {
     gap: 8px;
   }
-  h1 {
+  h1,
+  .launch-title {
     font-size: 28px;
   }
   .heading {
@@ -1297,7 +1362,8 @@ textarea {
   .title {
     gap: 10px;
   }
-  h1 {
+  h1,
+  .launch-title {
     font-size: 26px;
   }
   .options {
