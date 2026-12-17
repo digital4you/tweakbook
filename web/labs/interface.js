@@ -21,7 +21,8 @@ lab(
   [R('Zoom', 55, 135, 92, '%'), R('Rotation', -70, 70, 24, '°')],
   (g, a, b, t, id) => {
     g.ctx.translate(210, 93);
-    g.ctx.scale(a / 100, a / 100);
+    const scale = a / (id === 'declarative-3d' ? 107 : 137);
+    g.ctx.scale(scale, scale);
     if (id === 'declarative-3d') {
       let verts = seq(8, (i) => {
         const x = i & 1 ? 55 : -55,

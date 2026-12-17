@@ -291,5 +291,7 @@ export function listen(id, values, done) {
       done();
     }
   };
-  source.start();
+  const start = context.currentTime;
+  source.start(start);
+  return () => clamp((context.currentTime - start) / seconds);
 }

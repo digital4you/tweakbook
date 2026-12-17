@@ -31,22 +31,48 @@ lab(
     const u = clamp((t - 0.2) / 0.6),
       x = 65 + 274 * u - (id === 'anticipation' ? b * 0.4 * sin(PI * clamp(t / 0.2)) : 0),
       y = 145 - 4 * h * u * (1 - u);
+    g.glow(210, 125, 178, '#9a3d5042');
+    g.r(0, 167, 420, 23, g.grad(0, 167, 0, 190, '#4a2b43', '#1c2035'));
     g.p(
       [
         [20, 167],
         [400, 167],
       ],
-      muted,
+      '#ffbf946b',
     );
-    g.plot((q) => [65 + 274 * q, 145 - 4 * h * q * (1 - q)], blue + '94', 1, 80, [3, 5]);
+    g.plot((q) => [65 + 274 * q, 145 - 4 * h * q * (1 - q)], gold + 'b6', 1.6, 80, [4, 5]);
+    if (id === 'squash-and-stretch') {
+      for (const q of [0, 0.2, 0.5, 0.8, 1]) {
+        const squeeze = q === 0 || q === 1 ? 1 + b * 0.006 : q === 0.5 ? 1 : 1 - b * 0.003;
+        const X = 65 + 274 * q,
+          Y = 167 - 4 * h * q * (1 - q) - 22 / squeeze;
+        g.ctx.save();
+        g.ctx.translate(X, Y);
+        g.ctx.rotate((0.5 - q) * 1.5 * (q === 0 || q === 1 ? 0 : 1));
+        g.d(
+          0,
+          0,
+          22 * squeeze,
+          g.grad(-17, -17, 17, 17, '#ffe2a880', '#ff79413d', '#ff5b550c'),
+          22 / squeeze,
+        );
+        g.ctx.restore();
+      }
+    }
     const contact = Math.max(0, 1 - Math.min(Math.abs(t - 0.17), Math.abs(t - 0.82)) * 11);
-    let s = 1 + b * 0.006 * contact - b * 0.003 * sin(PI * u) ** 2;
+    const stretch = Math.abs(2 * u - 1) * sin(PI * u) * 2;
+    let s = 1 + b * 0.006 * contact - b * 0.003 * stretch;
     if (id === 'follow-through') {
       const tail =
         u < 1 ? ((-52 * b) / 100) * sin(PI * u * 0.7) : b * 0.42 * -cos(48 * (t - 0.8)) * exp(-8 * (t - 0.8));
       g.plot((q) => [x + tail * q, y - 53 * q + tail * 0.28 * sin(q * 4)], gold, 6);
     }
-    orb(g, x, y + 22 - 22 / s, 22 * s, 22 / s);
+    g.d(x, 172, 34 - 15 * sin(PI * u), '#130d1caa', 4);
+    g.ctx.translate(x, y + 22 - 22 / s);
+    g.ctx.rotate((0.5 - u) * stretch * 1.7);
+    g.glow(0, 0, 42, '#ff934386');
+    g.d(0, 0, 22 * s, g.grad(-9, -20, 12, 18, '#fffdd4', '#ffbf6b', '#f35745', '#b43157'), 22 / s);
+    g.d(-7, -10, 5, '#fff9e5ae', 3);
     return id === 'anticipation'
       ? 'Watch the backward shift before takeoff.'
       : id === 'follow-through'

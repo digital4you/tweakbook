@@ -46,9 +46,39 @@ dialog.concept {
   display: flex;
   gap: 12px;
   align-items: center;
-  padding: 3px 14px;
-  background: #0a101ccc;
+  padding: 5px 13px;
+  background: #0c111d;
   color: #e8ebff;
+  border-top: 1px solid #ffffff14;
+}
+.transport .time {
+  font-size: 12px;
+  color: #bdc6dd;
+  min-width: 3em;
+  font-variant-numeric: tabular-nums;
+}
+.variation {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 15px 11px;
+  background: #0c111d;
+  color: #c0c9e2;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.variation button {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #bda5ff1f;
+  color: #c7baff;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.variation button:hover:not(:disabled) {
+  background: #bda5ff3d;
+  color: white;
 }
 .transport input {
   flex: 1;
@@ -57,6 +87,11 @@ dialog.concept {
 .transport button {
   height: 31px;
   width: 30px;
+  background: #ffffff10;
+  color: #d6cdff;
+}
+.transport button svg {
+  fill: currentColor;
 }
 .transport button:hover {
   background: #ffffff1f;
@@ -67,7 +102,11 @@ dialog.concept {
   cursor: pointer;
   height: 22px;
 }
+.experiment input[type='range'] {
+  margin: 0;
+}
 .reading {
+  min-height: 2.9em;
   margin: 10px 0 20px;
   color: var(--copy);
   font-size: 14px;
@@ -97,7 +136,7 @@ dialog.concept {
 }
 .params label {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 2px 12px;
   font-size: 14px;
@@ -114,7 +153,8 @@ dialog.concept {
 }
 .params select {
   justify-self: end;
-  width: min(100%, 215px);
+  width: min(44vw, 195px);
+  max-width: 100%;
   padding: 7px 10px;
   background: var(--bar);
   border: 1px solid var(--rim);
@@ -163,5 +203,18 @@ dialog.concept {
   }
   .params select {
     font-size: 13px;
+  }
+  .params label:has(select) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+  }
+  .params select {
+    width: 100%;
+  }
+  .reading {
+    min-height: 4.3em;
+  }
+  .experiment,
+  .workbench .info {
+    min-width: 0;
   }
 }

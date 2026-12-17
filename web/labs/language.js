@@ -158,7 +158,7 @@ lab(
     for (let i = 0; i < 3; i++) {
       r(xs[i], 35, xs[i + 1] - xs[i] - 2, 116, palette[i] + '30', 4);
       txt(
-        ['Setup', 'Conflict', 'Resolution'][i],
+        (xs[i + 1] - xs[i] < 62 ? ['I', 'II', 'III'] : ['Setup', 'Conflict', 'Resolution'])[i],
         (xs[i] + xs[i + 1]) / 2,
         134,
         palette[i],

@@ -16,26 +16,65 @@ import {
   ink,
   palette,
 } from './core.js';
+import { pine } from '../scenery.js';
+import { stage } from './core.js';
 const { cos, sin, exp } = Math,
   pc = (n, v) => R(n, 0, 100, v, '%');
+// Apply exposure and color transforms to one complete image, including its highlights.
+let still;
+function photograph(g) {
+  if (!still) {
+    still = document.createElement('canvas');
+    still.width = 1260;
+    still.height = 570;
+    landscape(stage(still, blue), 266, 82);
+  }
+  g.ctx.drawImage(still, 0, 0, 420, 190);
+}
 function landscape(g, x = 280, y = 73, depth = 48, look = 1) {
-  g.r(-200, -130, 820, 470, g.grad(0, -15, 0, y + 88, '#323c83', '#c06f96', '#ffc276', '#633f7e'));
-  g.glow(x, y - 13, 71, '#ffbe72be');
-  g.d(x, y - 13, 22, '#ffe09c');
-  for (let i = 0; i < 3; i++) {
-    let pts = seq(101, (j) => {
-      let u = j * 9 - 220;
-      return [u, y + 11 + i * depth * 0.3 + sin(u * 0.029 + i * 3) * 13 + 8 * sin(u * 0.065) + 4 * g.rand()];
+  g.r(-200, -160, 840, 540, g.grad(0, -25, 0, y + 42, '#312d68', '#975181', '#eb7e64', '#ffdb88'));
+  g.glow(x, y - 9, 105, '#ffb446f5');
+  g.d(x, y - 9, 23, '#fff4c7');
+  seq(42, () => g.r(g.rand() * 420, g.rand() * y, 8 + 57 * g.rand(), 0.65 + g.rand(), '#ffecbf52'));
+  for (let i = 0; i < 4; i++) {
+    let pts = seq(285, (j) => {
+      let u = j * 3 - 210;
+      return [
+        u,
+        y +
+          13 +
+          i * depth * 0.31 +
+          sin(u * 0.025 + i * 3) * 11 +
+          6 * sin(u * 0.067 + i) +
+          3 * sin(u * 0.141) +
+          3 * g.rand(),
+      ];
     });
-    g.p([...pts, [680, 360], [-220, 360]], ['#a36488', '#664b80', '#36355f'][i], 0);
+    g.p([...pts, [650, 360], [-210, 360]], ['#cd6874', '#95476d', '#533559', '#2f264c'][i], 0);
+  }
+  const water = y + depth * 0.9;
+  g.r(-210, water, 860, 300, g.grad(0, water, 0, water + 85, '#f39a72', '#8c496d', '#32294d'));
+  seq(218, (i) => {
+    const Y = water + g.rand() * 88;
+    g.r(g.rand() * 420, Y, g.rand() * 28, 0.8, '#ffd8bb42');
+    if (i % 4 === 0) g.r(x - 17 + g.rand() * 22, Y, g.rand() * 37, 1.1, '#ffdd90c2');
+  });
+  for (let side of [-1, 1]) {
+    for (let j = 0; j < 46; j++) {
+      const X = side === -1 ? j * 3.4 : 420 - j * 3.4;
+      const edge = water + 15 + j * 0.74,
+        height = (1 - j / 46) ** 1.2;
+      g.r(X, edge, 4, 180, '#11132b');
+      pine(g, X, edge + 14 * height + 3, (50 + g.rand() * 83) * height + 5, '#11132b');
+    }
   }
   g.p(
     [
       [x, y + 5],
-      [442, 320],
-      [-34, 320],
+      [x + 175, 320],
+      [x - 175, 320],
     ],
-    '#141e36',
+    g.grad(0, y, 0, 220, '#191837', '#0f1327'),
     0,
   );
   for (const off of [-1, 1])
@@ -44,10 +83,14 @@ function landscape(g, x = 280, y = 73, depth = 48, look = 1) {
         [x, y + 5],
         [x + off * 154, 320],
       ],
-      '#f3916c',
+      '#f18c61',
       3,
     );
-  g.d(x, y - 3, 4, ink);
+  for (let k = 0; k < 12; k++) {
+    const u = k / 12;
+    g.r(x - 2 - u * 21, y + 24 + u * u * 160, 4 + u * 42, 1 + u * 2, '#be796541');
+  }
+  g.d(x, y - 4, 4.5, ink);
   g.r(x - 4, y, 8, 16, ink, 3);
   g.p(
     [
@@ -83,7 +126,7 @@ for (const [id, name, note] of [
       ? P(name, 'Left|Right')
       : id === 'dutch-angle'
         ? R(name, -30, 30, 14, '°')
-        : R(name, 20, 80, 42, '%');
+        : R(name, 20, 80, id === 'rule-of-thirds' ? 33 : 42, '%');
   lab(id, [R('Subject X', 20, 80, 66, '%'), B], (g, a, b) => {
     const x = a * 4.2,
       y = ['Horizon', 'Eye level'].includes(name) ? 1.9 * b : 83;
@@ -96,15 +139,16 @@ for (const [id, name, note] of [
     }
     landscape(g, x, y, name === 'Layer distance' ? b : 49, b === 0 ? -1 : 1);
     if (name === 'Opening') {
-      g.r(0, 0, x - b * 1.6, 190, ink);
+      g.r(0, 0, Math.max(0, x - b * 1.6), 190, ink);
       g.r(x + b * 1.6, 0, 420, 190, ink);
       g.r(0, 0, 420, 32, ink);
       g.r(0, 156, 420, 42, ink);
     }
     if (id === 'rule-of-thirds')
       for (let i of [1, 2]) {
-        g.r(i * 140, 0, 1, 190, white + 'bc');
-        g.r(0, (i * 190) / 3, 420, 1, white + 'bc');
+        g.r(i * 140, 0, 1, 190, white + '99');
+        g.r(0, (i * 190) / 3, 420, 1, white + '99');
+        for (const k of [1, 2]) g.d(i * 140, (k * 190) / 3, 2.7, white);
       }
     if (id === 'vanishing-point')
       g.p(
@@ -244,7 +288,7 @@ lab(
   'shutter-speed',
   [R('Exposure', 1, 120, 48, 'ms'), R('Subject speed', 50, 1600, 815, 'px/s')],
   (g, a, b, t) => {
-    landscape(g);
+    photograph(g);
     let end = 104 + t * 281,
       w = (a * b) / 1000;
     seq(60, (i) => {
@@ -265,7 +309,7 @@ lab(
   (g, a, b, c) => {
     const v = ((((4 / a) ** 2 * 125) / b) * c) / 200;
     g.ctx.filter = 'brightness(' + v + ')';
-    landscape(g);
+    photograph(g);
     g.ctx.filter = 'none';
     seq(c * 1.4, (i) => g.d(420 * g.rand(), 190 * g.rand(), 0.62, i % 2 ? white + '33' : ink + '44'));
     return (
@@ -334,7 +378,7 @@ for (const [id, [A, B, note]] of Object.entries(filters))
         ctx.filter =
           'brightness(' + (t < 0.2 ? 0.55 : 1 + ((2.5 * b) / 100) * exp((-(t - 0.2) * 340) / (a + 3))) + ')';
       if (id === 'color-grading') ctx.filter = 'saturate(' + b / 48 + ')';
-      landscape(g, 266, 82);
+      photograph(g);
       ctx.filter = 'none';
       if (id === 'white-balance') {
         g.r(

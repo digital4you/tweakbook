@@ -93,7 +93,9 @@ lab(
       p(end, f, 3);
       end.forEach((pt) => d(...pt, 4, f));
       txt(i ? 'B' : 'A', 35, Y, f);
-      txt((i ? 'Beta ' : 'Alpha ') + v, 322, y + (Math.abs(a - b) < 19 ? (i ? 11 : -11) : 0), f, 14, 'left');
+      const nudge = Math.max(0, 21 - Math.abs(a - b) * 1.25) / 2;
+      const labelY = y + (a >= b === Boolean(i) ? nudge : -nudge);
+      txt((i ? 'Beta ' : 'Alpha ') + v, 322, labelY, f, 14, 'left');
     });
     if (id === 'annotation') {
       arrow(240, 22, 302, 154 - a * 1.25, gold);

@@ -18,11 +18,6 @@ import {
 const { sin, cos, abs, sqrt, hypot, exp } = Math,
   pc = (n, v) => R(n, 0, 100, v, '%');
 const surfaces = {
-  'fresnel-effect': [
-    'Normal reflectance',
-    'Falloff power',
-    'The edge faces away from the camera, so a larger share of the environment appears there.',
-  ],
   'physically-based-rendering': [
     'Roughness',
     'Metalness',
@@ -102,13 +97,65 @@ const surfaces = {
     'The same environment bands wrap around the sphere as the light turns.',
   ],
 };
+lab('fresnel-effect', [pc('Normal reflectance', 9), R('Falloff power', 1, 8, 5, '', 0.1)], (g, a, b) => {
+  const x = 210,
+    y = 94,
+    r = 76;
+  const reflect = (cosine) => a / 100 + (1 - a / 100) * (1 - cosine) ** b;
+  g.glow(x, y, 152, '#8081ed56');
+  g.d(x, y + 78, 78, '#060b18a6', 7);
+  g.d(x, y, r, g.grad(152, 36, 258, 160, '#859cd5', '#293b69', '#10152b', '#713957'));
+  const rim = g.ctx.createRadialGradient(x, y, 0, x, y, r);
+  for (let i = 0; i <= 60; i++) {
+    const u = 1 - (1 - i / 60) ** 3;
+    rim.addColorStop(u, 'rgba(124,253,226,' + reflect(sqrt(1 - u * u)) + ')');
+  }
+  g.d(x, y, r, rim);
+  g.ctx.save();
+  g.ctx.translate(177, 47);
+  g.ctx.rotate(-0.53);
+  g.d(0, 0, 27, '#f2fdffb3', 5);
+  g.ctx.restore();
+  const value = reflect(cos((80 * tau) / 360));
+  g.p(
+    [
+      [36, 76],
+      [103, 76],
+      [145, 58],
+    ],
+    mint,
+    1.5,
+  );
+  g.p(
+    [
+      [210, 94],
+      [304, 94],
+      [325, 117],
+      [389, 117],
+    ],
+    white,
+    1.5,
+  );
+  g.d(145, 58, 3, mint);
+  g.d(210, 94, 3, white);
+  g.txt('80°  ·  ' + Math.round(100 * value) + '%', 72, 59, mint, 14);
+  g.txt('0°  ·  ' + a + '%', 354, 136, white, 14);
+  return (
+    'Reflection rises from ' +
+    a +
+    '% at the center to ' +
+    Math.round(value * 100) +
+    '% at an 80° viewing angle.'
+  );
+});
+let surface;
 for (const [id, [A, B, note]] of Object.entries(surfaces)) {
   lab(id, [pc(A, 38), pc(B, 56)], (g, A, B) => {
     const a = A / 100,
       b = B / 100,
-      tile = document.createElement('canvas'),
+      tile = (surface ??= document.createElement('canvas')),
       n = 184;
-    tile.width = tile.height = n;
+    if (tile.width !== n) tile.width = tile.height = n;
     const ctx = tile.getContext('2d'),
       img = ctx.createImageData(n, n);
     let mat = [0.9, 0.37, 0.15],
@@ -159,7 +206,7 @@ for (const [id, [A, B, note]] of Object.entries(surfaces)) {
         const dist = dx * dx + dy * dy;
         let highlight = exp(-dist / (0.005 + rough * rough * 0.34)) * (1.35 - rough);
         if (id === 'clear-coat') highlight += a * exp(-((x + 0.23) ** 2 + (y + 0.34) ** 2) * 240) * 1.8;
-        const F = id === 'fresnel-effect' ? a + (1 - a) * (1 - z) ** (1 + 7 * b) : 0.05 + 0.95 * (1 - z) ** 5;
+        const F = 0.05 + 0.95 * (1 - z) ** 5;
         const env =
           id === 'image-based-lighting'
             ? (sin(8 * y * z + a * tau) + 1) * b * 0.53
@@ -207,7 +254,7 @@ for (const [id, [A, B, note]] of Object.entries(surfaces)) {
           const output = base[c] * pattern * light * (1 - 0.92 * metal) + reflection * mix(1, base[c], metal);
           img.data[k + c] = 255 * clamp(output) ** 0.76;
         }
-        img.data[k + 3] = 255;
+        img.data[k + 3] = 255 * clamp((1 - r) * 78);
       }
     ctx.putImageData(img, 0, 0);
     g.glow(210, 91, 142, lilac + '45');
@@ -486,15 +533,16 @@ for (const [id, [A, B, note]] of Object.entries(shadows)) {
       let step =
         id === 'shadow-mapping' ? 22 - a * 0.2 : id === 'percentage-closer-filtering' ? 22 - b * 0.2 : 2;
       for (let j = 0; j < 157; j += step) {
-        g.ctx.filter =
-          'blur(' +
-          (id === 'percentage-closer-filtering'
-            ? a * 0.15
+        const spread =
+          id === 'percentage-closer-filtering'
+            ? a * 0.13
             : id === 'contact-hardening'
-              ? a * 0.002 * (j + b)
-              : 0) +
-          'px)';
-        g.r(170 + j + bias, 136 - j * (0.1 + b * 0.0015), step + 0.4, 15, ink + 'a8');
+              ? a * 0.0012 * (j + b)
+              : 0;
+        const y = 136 - j * (0.1 + b * 0.0015) - spread,
+          h = 15 + 2 * spread;
+        const shade = spread ? g.grad(0, y, 0, y + h, ink + '00', ink + 'a8', ink + '00') : ink + 'a8';
+        g.r(170 + j + bias, y, step + 0.4, h, shade);
       }
     }
     return note;

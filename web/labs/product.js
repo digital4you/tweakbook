@@ -10,7 +10,7 @@ const cases = {
     'Situation|Workaround|Desired progress',
     'Late shift|Snack machine|Eat before bed',
     'Missed bus|Walk 4 km|Reach the station',
-    'Exam next week|Read alone|Rehearse out loud',
+    'Exam next week|Read alone|Speak aloud',
   ],
   'problem-statement': [
     'Who|Obstacle|Impact',

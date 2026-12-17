@@ -46,9 +46,8 @@ import {
   ZoomOut,
   CircleHelp,
 } from 'lucide';
-import { illustrate } from './art.js';
-import { windows, hasFigure } from './figures.js';
-import { labs, initial, fmt, render } from './labs/index.js';
+import { labs, initial, fmt } from './labs/index.js';
+import { gallery, player } from './playback.js';
 import { listen, silence } from './labs/sound.js';
 
 const $ = (s) => document.querySelector(s);
@@ -153,7 +152,7 @@ $('#app').innerHTML = `
   ${button('menu', 'Menu', 'Browse library', 'mobile')}
   <div class="toolbar">
     <label class="search">${icon('Search', 20)}<input id="q" autocomplete="off" aria-label="Search library" placeholder="Search concepts, styles, tools…"><kbd>/</kbd>${button('clear', 'X', 'Clear search')}</label>
-    <div class="tools"><button class="shuffle practice" data-do="practice" aria-label="Practice" title="Practice concepts from this view">${icon('BookOpen')}<span>Practice</span></button>
+    <div class="tools">
     <button class="shuffle surprise" data-do="random" aria-label="Surprise me" title="Surprise me">${icon('Shuffle')}<span>Surprise me</span></button>
     <button class="primary" data-do="builder" aria-label="Prompt builder">${icon('Layers', 19)}<span>Prompt builder</span><b id="basket"></b></button></div>
   </div>
@@ -161,7 +160,7 @@ $('#app').innerHTML = `
 <aside><nav aria-label="Browse library"></nav></aside>
 <main>
   <div class="heading">
-    <div class="title"><h1></h1><span id="count" aria-live="polite"></span></div>
+    <div class="title"><h1></h1><span id="count" aria-live="polite"></span><button class="icon autoplay" data-do="autoplay"></button></div>
     <div class="options">
       <label class="select" id="topics">${icon('SlidersHorizontal', 16)}<span></span>${icon('ChevronDown', 15)}<select aria-label="Filter by topic"></select></label>
       <label class="select" id="ordering">${icon('ArrowUpDown', 16)}<span>Curated</span>${icon('ChevronDown', 15)}<select aria-label="Sort by"><option>Curated</option><option>A–Z</option><option>Z–A</option></select></label>
@@ -297,21 +296,11 @@ function browse(reset = true) {
       ? `<button class="link" data-do="search-all">Search all concepts for “${esc(q.value)}” ${icon('ArrowUpRight', 16)}</button>`
       : '';
   $('.surprise').disabled = !results.length;
-  $('.practice').hidden = !results.length || ['sheets', 'resources'].includes(current);
+  $('.autoplay').hidden = !results.length || ['sheets', 'resources'].includes(current);
   paint();
 }
 const category = (c) =>
   `<span class="category" style="--color:${areas[c.area][2]}">${icon(areas[c.area][1], 15)}${areas[c.area][0]}</span>`;
-function figure(c, width = 840) {
-  const win = windows[c.id];
-  if (win && c.sheet && !tuned.has(c.id)) {
-    const { sheet, x, y, w, h } = win;
-    return `<span class="figure"><span class="crop" style="height:${Math.min(1, (42 * h) / (19 * w)) * 100}%;width:${Math.min(1, (19 * w) / (42 * h)) * 100}%">
-      <img loading="lazy" alt="" src="${picture(sheets[sheet - 1])}" style="width:${66000 / w}%;top:${(-y * 100) / h}%;left:${(-x * 100) / w}%">
-    </span></span>`;
-  }
-  return `<canvas aria-hidden="true" width="${width}" height="${(width * 19) / 42}" data-scene="${c.id}"></canvas>`;
-}
 const saveButton = (c) =>
   button(
     'save:' + c.id,
@@ -339,7 +328,7 @@ function picture(s) {
   imageCache.set(s.id, url);
   return url;
 }
-function card(c) {
+function card(c, order) {
   if (current === 'resources') {
     const matches = concepts.filter((item) => item.resources.includes(c.id));
     return `<article class="resource"><div class="box"><small>${c.topic}</small><h2>${external(c)}</h2><p>${esc(c.description)}</p>
@@ -347,32 +336,39 @@ function card(c) {
   }
   if (current === 'sheets')
     return `<article><button class="open sheet" data-do="sheet:${c.id}"><img loading="lazy" src="${picture(c)}" alt=""><span class="box"><strong>${c.title} ${icon('Expand', 18)}</strong></span></button></article>`;
-  return `<article class="illustrated" style="--color:${areas[c.area][2]}">
-    <button class="open" data-do="open:${c.id}">${figure(c)}
+  return `<article class="illustrated" data-order="${order}" style="--color:${areas[c.area][2]}">
+    <button class="open" data-do="open:${c.id}"><canvas aria-hidden="true" width="1" height="1" data-scene="${c.id}"></canvas>
       <span class="box">${category(c)}<strong>${esc(c.title)}</strong><span class="desc">${esc(c.definition)}</span></span>
     </button>
     ${saveButton(c)}${selectButton(c)}
   </article>`;
 }
-const observer = new IntersectionObserver(
-  (entries) => {
-    for (const { isIntersecting, target } of entries)
-      if (isIntersecting) {
-        const c = index.get(target.dataset.scene);
-        if (hasFigure(c) && !windows[c.id] && !tuned.has(c.id)) illustrate(target, c, areas[c.area][2]);
-        else render(target, c, areas[c.area][2], settings(c));
-        observer.unobserve(target);
-      }
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+let autoplay = read('autoplay', !motionPreference.matches);
+const previews = gallery(
+  (canvas) => {
+    const c = index.get(canvas.dataset.scene);
+    return player(canvas, c, areas[c.area][2], settings(c));
   },
-  { rootMargin: '180px' },
+  () => dialog.open || menu.open,
 );
+function setAutoplay(value) {
+  autoplay = value;
+  previews.autoplay(value);
+  const btn = $('.autoplay');
+  btn.innerHTML = icon(value ? 'Pause' : 'Play', 15);
+  btn.title = value ? 'Pause autoplay' : 'Enable autoplay';
+  btn.setAttribute('aria-label', btn.title);
+}
+setAutoplay(autoplay);
+motionPreference.onchange = () => setAutoplay(read('autoplay', !motionPreference.matches));
 function paint(append = false) {
   cards.className = layout;
   for (const el of document.querySelectorAll('.views button'))
     el.setAttribute('aria-pressed', String(el.dataset.do === layout));
   $('.more').hidden = count >= results.length;
   if (!append) {
-    observer.disconnect();
+    previews.clear();
     cards.innerHTML = '';
   }
   if (!results.length) {
@@ -386,7 +382,7 @@ function paint(append = false) {
   cards.insertAdjacentHTML('beforeend', results.slice(start, count).map(card).join(''));
   [...cards.children].slice(start).forEach((node) => {
     const el = node.querySelector('canvas');
-    if (el) observer.observe(el);
+    if (el) previews.observe(el);
   });
 }
 let timer;
@@ -402,6 +398,7 @@ function modal(html, kind = '') {
   dialog.className = kind;
   dialog.innerHTML = button('close', 'X', 'Close', 'close') + html;
   if (!dialog.open) dialog.showModal();
+  previews.refresh();
   dialog.scrollTop = 0;
   dialog.querySelector('.close').focus({ preventScroll: true });
 }
@@ -429,7 +426,10 @@ function stopPlayback() {
   animation = 0;
   silence();
 }
-dialog.addEventListener('close', stopPlayback);
+dialog.addEventListener('close', () => {
+  if (!dialog.open) stopPlayback();
+  previews.refresh();
+});
 function parameters(c) {
   const vals = settings(c);
   return labs
@@ -461,7 +461,7 @@ function show(c) {
   ]
     .filter((id) => id !== c.id && index.has(id))
     .slice(0, 4);
-  const { fields, duration, seconds } = labs.get(c.id);
+  const { fields, seconds } = labs.get(c.id);
   const references = c.resources.map((id) => external(library.get(id)));
   if (c.sheet)
     references.push(
@@ -475,10 +475,11 @@ function show(c) {
     </div>
     <div class="workbench"><div class="experiment">
       <div class="stage"><canvas role="img" aria-label="${esc(c.title)} example" aria-describedby="reading" width="1260" height="570"></canvas>
-        ${duration ? '<div class="transport"><button class="playback" aria-label="Play example">' + icon('Play', 16) + '</button><input type="range" min="0" max="1000" value="600" aria-label="Animation position"></div>' : ''}
+        <div class="transport"><button class="playback" aria-label="Play example">${icon('Play', 16)}</button><input type="range" min="0" max="1000" value="0" aria-label="Animation position"><span class="time"></span></div>
+        <div class="variation" hidden><span></span><button>Use frame</button></div>
       </div>
       ${seconds ? '<button class="listen secondary">' + icon('Play', 16) + 'Listen</button>' : ''}
-      <div class="reading" id="reading" aria-live="polite"></div>
+      <div class="reading" id="reading"></div>
       <div class="between"><h3>Parameters</h3><button class="link reset">${icon('RotateCcw', 14)}Reset</button></div>
       <div class="params">${fields
         .map(
@@ -507,9 +508,25 @@ function show(c) {
     play = $('.playback'),
     reading = $('#reading');
   const controls = [...dialog.querySelectorAll('.params input,.params select')];
-  const draw = () => {
-    const message = render(canvas, c, areas[c.area][2], settings(c), scrub ? scrub.value / 1000 : 0.6);
-    if (message !== reading.textContent) reading.textContent = message;
+  const variation = $('.variation'),
+    caption = $('.variation span'),
+    applyFrame = $('.variation button'),
+    time = $('.time');
+  let scene,
+    frame,
+    position = 0,
+    audioPosition;
+  const draw = (now) => {
+    frame = scene.draw(position, now);
+    scrub.value = Math.round(position * 1000);
+    const stamp = (position * (seconds || scene.duration / 1000)).toFixed(1) + 's';
+    if (time.textContent !== stamp) time.textContent = stamp;
+    if (frame.caption) {
+      const label = (frame.match ? 'Selected' : 'Preview') + ' · ' + frame.caption;
+      if (caption.textContent !== label) caption.textContent = label;
+      applyFrame.disabled = frame.match;
+    }
+    if (frame.message !== reading.textContent) reading.textContent = frame.message;
   };
   const update = () => {
     controls.forEach((node, i) => {
@@ -522,20 +539,37 @@ function show(c) {
       }
     });
     $('.snippet p').textContent = instruction(c);
+    scene = player(canvas, c, areas[c.area][2], settings(c));
+    variation.hidden = !scene.demo;
+    if (scene.demo || c.id === 'progressive-disclosure') position = 0;
     draw();
   };
   const listenButton = $('.listen');
+  let resumeAfterSound = false;
   function stopSound() {
+    const restorePause = audioPosition && !resumeAfterSound;
     silence();
+    audioPosition = null;
+    if (restorePause && animation) pause();
     if (listenButton) listenButton.innerHTML = icon('Play', 16) + 'Listen';
   }
   if (listenButton)
     listenButton.onclick = () => {
       if (listenButton.textContent === 'Stop') return stopSound();
       try {
-        listen(c.id, settings(c), stopSound);
+        resumeAfterSound = Boolean(animation);
+        audioPosition = listen(c.id, settings(c), () => {
+          stopSound();
+          if (!resumeAfterSound) {
+            position = 1;
+            draw();
+          }
+        });
+        position = 0;
+        if (!animation) play.click();
         listenButton.innerHTML = icon('Pause', 16) + 'Stop';
       } catch {
+        stopSound();
         listenButton.textContent = 'Audio unavailable';
       }
     };
@@ -550,55 +584,65 @@ function show(c) {
     write('settings', Object.fromEntries(tuned));
     if (selected.has(c.id)) edited = false;
     update();
-    const card = cards.querySelector('[data-do="open:' + c.id + '"]');
-    if (card) {
-      let tile = card.querySelector('canvas');
-      if (!tile || reset) {
-        card.querySelector('.figure,canvas').outerHTML = figure(c);
-        tile = card.querySelector('canvas');
-      }
-      if (tile) {
-        if (reset && hasFigure(c) && !windows[c.id]) illustrate(tile, c, areas[c.area][2]);
-        else render(tile, c, areas[c.area][2], settings(c));
-      }
-    }
+    previews.update(cards.querySelector('[data-scene="' + c.id + '"]'));
   };
-  controls.forEach((node) => (node.oninput = () => change(false)));
+  controls.forEach(
+    (node) =>
+      (node.oninput = () => {
+        if (scene.demo) pause();
+        change(false);
+      }),
+  );
   const pause = () => {
-    stopPlayback();
-    if (play) {
-      play.innerHTML = icon('Play', 16);
-      play.setAttribute('aria-label', 'Play example');
-    }
+    cancelAnimationFrame(animation);
+    animation = 0;
+    if (audioPosition) stopSound();
+    play.innerHTML = icon('Play', 16);
+    play.setAttribute('aria-label', 'Play example');
+  };
+  applyFrame.onclick = () => {
+    pause();
+    controls.forEach((node, i) => (node.value = frame.values[i]));
+    change(false);
   };
   $('.reset').onclick = () => {
-    pause();
-    if (scrub) scrub.value = 600;
+    if (scene.demo) pause();
+    position = scene.still;
     change(true);
   };
-  if (play) {
-    scrub.oninput = () => {
+  scrub.oninput = () => {
+    pause();
+    position = Number(scrub.value) / 1000;
+    draw();
+  };
+  play.onclick = () => {
+    if (animation) {
       pause();
-      draw();
-    };
-    play.onclick = () => {
-      if (animation) {
-        pause();
-        return;
+      if (scene.demo?.discrete) draw();
+      return;
+    }
+    play.innerHTML = icon('Pause', 16);
+    play.setAttribute('aria-label', 'Pause example');
+    let previous = performance.now();
+    const tick = (now) => {
+      if (!canvas.isConnected || !dialog.open) return pause();
+      if (now - previous >= Math.max(1000 / 48, scene.interval / 2)) {
+        position = audioPosition
+          ? audioPosition()
+          : (position + Math.min(now - previous, 100) / scene.duration) % 1;
+        previous = now;
+        draw(now);
       }
-      play.innerHTML = icon('Pause', 16);
-      play.setAttribute('aria-label', 'Pause example');
-      const start = performance.now() - (scrub.value === '1000' ? 0 : scrub.value / 1000) * duration;
-      const tick = (now) => {
-        if (!canvas.isConnected || !dialog.open) return pause();
-        scrub.value = (((now - start) / duration) % 1) * 1000;
-        draw();
-        animation = requestAnimationFrame(tick);
-      };
       animation = requestAnimationFrame(tick);
     };
-  }
+    animation = requestAnimationFrame(tick);
+  };
   update();
+  if (autoplay) play.click();
+  else {
+    position = scene.still;
+    draw();
+  }
 }
 function showSheet(s) {
   const matches = concepts.filter((c) => c.sheet === s.id);
@@ -695,54 +739,6 @@ function builder() {
     edited = true;
     preview = e.target.value;
   };
-}
-function shuffle(items) {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-let lesson, missed, step;
-function practice(items) {
-  lesson = shuffle(items).slice(0, 5);
-  missed = [];
-  step = 0;
-  question();
-}
-function question() {
-  const c = lesson[step];
-  if (!c) {
-    modal(`<div class="info"><h2 id="modal-title">${lesson.length - missed.length} of ${lesson.length} correct</h2>
-      <p>${missed.length ? 'Review the concepts you missed or try them again.' : 'You matched every concept. Try another set or use one in a prompt.'}</p>
-      <div class="chips choices">${(missed.length ? missed : lesson).map((item) => `<button data-do="open:${item.id}">${esc(item.title)}</button>`).join('')}</div>
-      <button class="primary" data-do="${missed.length ? 'retry' : 'practice'}">${missed.length ? 'Retry missed concepts' : 'Practice again'}</button></div>`);
-    return;
-  }
-  const others = shuffle(concepts.filter((item) => item !== c && item.area === c.area)).slice(0, 3);
-  modal(
-    `<div class="info"><div class="meta">Practice · ${step + 1} of ${lesson.length}</div>
-    <h2 id="modal-title">Which concept fits?</h2><p>${esc(c.definition)}</p>
-    ${shuffle([...others, c])
-      .map((item) => `<button class="starter" data-do="answer:${item.id}">${esc(item.title)}</button>`)
-      .join('')}
-    <div id="feedback" aria-live="polite"></div></div>`,
-    'quiz',
-  );
-}
-function answer(c) {
-  const correct = lesson[step];
-  if (c !== correct) missed.push(correct);
-  for (const btn of dialog.querySelectorAll('.starter')) {
-    btn.disabled = true;
-    if (btn.dataset.do === 'answer:' + correct.id) btn.classList.add('right');
-    else if (btn.dataset.do === 'answer:' + c.id) btn.classList.add('wrong');
-  }
-  $('#feedback').innerHTML =
-    `<h3>${c === correct ? 'Correct' : 'The answer is ' + esc(correct.title)}</h3><p>${esc(correct.apply)}</p>
-    <button class="primary" data-do="next">${step + 1 === lesson.length ? 'See results' : 'Next question'} ${icon('ChevronRight')}</button>`;
-  $('#feedback button').focus();
 }
 async function copy(text) {
   const btn = dialog.querySelector('.actions .primary');
@@ -862,18 +858,9 @@ function act(action) {
     case 'builder':
       builder();
       break;
-    case 'practice':
-      practice(results);
-      break;
-    case 'answer':
-      answer(c);
-      break;
-    case 'next':
-      step++;
-      question();
-      break;
-    case 'retry':
-      practice(missed);
+    case 'autoplay':
+      setAutoplay(!autoplay);
+      write('autoplay', autoplay);
       break;
     case 'copydraft':
       copy(preview);
@@ -909,12 +896,15 @@ function act(action) {
       break;
     case 'help':
       modal(
-        `<div class="info"><h2 id="modal-title">Tweakbook</h2><p>An interactive encyclopedia for people who build things.</p><h3>See it. Tweak it. Prompt it.</h3><p>Search by name, problem or tool. Press / to search, Enter to open the first result or Escape to close a panel.</p><h3>Explore a concept</h3><p>Change parameters to update the visual and the prompt together. Play or scrub animations and press Listen to hear synthesized audio examples. The diagrams use simplified teaching models. Reset restores the original settings for one concept.</p><h3>Build a prompt</h3><p>Use + to combine concepts. Choose Apply, Learn or Review in the builder, add a task, then copy the draft to the tool of your choice.</p><h3>Stored in this browser</h3><p>Parameters, bookmarks, selected concepts and display preferences stay in browser storage when available. Edited prompt text lasts until you reload.</p></div>`,
+        `<div class="info"><h2 id="modal-title">Tweakbook</h2><p>An interactive encyclopedia for people who build things.</p><h3>See it. Tweak it. Prompt it.</h3><p>Search by name, problem or tool. Press / to search, Enter to open the first result or Escape to close a panel.</p><h3>Explore a concept</h3><p>Toggle autoplay beside the result count. Open a concept to pause or scrub its timeline. When a preview varies a parameter, choose Use frame to apply the value to your prompt. You can also edit the controls directly. Reset restores the original settings.</p><p>Examples use simplified teaching models. Press Listen to hear a sound example.</p><h3>Build a prompt</h3><p>Use + to combine concepts. Choose Apply, Learn or Review in the builder, add a task, then copy the draft to the tool of your choice.</p><h3>Stored in this browser</h3><p>Parameters, bookmarks, selected concepts and display preferences stay in browser storage when available. Edited prompt text lasts until you reload.</p></div>`,
       );
       break;
   }
 }
-menu.onclose = () => $('aside').append($('nav'));
+menu.onclose = () => {
+  $('aside').append($('nav'));
+  previews.refresh();
+};
 const mobile = matchMedia('(max-width: 680px)');
 function adjustSearch() {
   q.placeholder = mobile.matches ? 'Search library…' : 'Search concepts, styles, tools…';

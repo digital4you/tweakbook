@@ -16,55 +16,92 @@ import {
 } from './core.js';
 const workers = R('Agents', 2, 5, 3),
   state = P('Run state', 'Running|Blocked|Complete', 1);
-lab('agent-tree', [workers, state, R('Delegation depth', 1, 3, 2)], ({ box, p, d }, n, s, h) => {
-  const col = [blue, gold, mint][s],
-    w = 400 / n;
-  box(210, 25, 'Coordinator', lilac, 123, 29);
-  for (let i = 0; i < n; i++) {
-    const x = 10 + (i + 0.5) * w,
-      highlight = i === n - 1;
-    for (let j = 0; j < h; j++) {
-      const y = 75 + j * 46;
-      p(
-        j
-          ? [
-              [x, y - 32],
-              [x, y - 13],
-            ]
-          : [
-              [210, 40],
-              [210, 50],
-              [x, 50],
-              [x, 62],
-            ],
-        highlight ? col : muted,
+lab(
+  'agent-tree',
+  [workers, state, R('Delegation depth', 1, 3, 2)],
+  ({ box, p, d, r, glow, grad, txt }, n, s, h, t) => {
+    const col = [blue, gold, mint][s],
+      w = 400 / n;
+    const start = 34,
+      step = 128 / h;
+    const bot = (x, y, w, label, f, status) => {
+      glow(x, y, 62, f + '39');
+      r(
+        x - w / 2,
+        y - 16,
+        w,
+        32,
+        grad(x - w / 2, y - 16, x + w / 2, y + 16, '#263956', '#161b32'),
+        9,
+        f + 'bc',
         1.4,
       );
-      box(
-        x,
-        y,
-        j === 0
-          ? ['Search', 'Write', 'Check', 'Edit', 'Ship'][i]
-          : j === 1
-            ? 'Task ' + (i + 1)
-            : 'Tool ' + (i + 1),
-        highlight ? col : mint,
-        Math.min(w - 12, 100),
-        27,
-      );
-      if (highlight) d(x + Math.min(w - 12, 100) / 2 - 2, y - 13, 4, col);
+      let center = x;
+      if (w >= 90) {
+        const X = x - w / 2 + 18;
+        r(X - 9, y - 6, 18, 13, null, 4, f, 1.6);
+        r(X - 4, y - 2, 2, 5, f, 1);
+        r(X + 2, y - 2, 2, 5, f, 1);
+        p(
+          [
+            [X, y - 7],
+            [X, y - 10],
+          ],
+          f,
+          1.6,
+        );
+        d(X, y - 10, 1.8, f);
+        center += 12;
+      }
+      txt(label, center, y + 0.5, white, 13, 'center', w - (w >= 90 ? 39 : 10));
+      d(x + w / 2 - 3, y - 14, 6, ink);
+      d(x + w / 2 - 3, y - 14, 4, status);
+    };
+    const progress = 0.5 - 0.5 * Math.cos(Math.PI * t);
+    bot(210, start, 135, 'Coordinator', blue, [blue, gold, mint][s]);
+    for (let i = 0; i < n; i++) {
+      const x = 10 + (i + 0.5) * w,
+        highlight = i === n - 1;
+      for (let j = 0; j < h; j++) {
+        const y = start + (j + 1) * step,
+          f = palette[(i + 1) % 5];
+        const x0 = j ? x : 210,
+          y0 = y - step + (j ? 14 : 16),
+          y1 = y - (j ? 13 : 16);
+        const at = (u) => [x0 + (x - x0) * u, y0 + (y1 - y0) * u];
+        p([at(0), at(1)], f + '80', 1.5);
+        const u = progress * h - j;
+        if (u >= 0 && u <= 1) {
+          const dot = at(u);
+          p([at(0), dot], f, 1.8);
+          glow(...dot, 12, f);
+          d(...dot, 3, white);
+        }
+        const status = highlight ? col : mint;
+        if (!j) bot(x, y, Math.min(w - 14, 104), ['Search', 'Write', 'Check', 'Edit', 'Ship'][i], f, status);
+        else
+          box(
+            x,
+            y,
+            (j === 1 ? 'Task ' : 'Tool ') + (i + 1),
+            u > 0 ? status : muted,
+            Math.min(w - 18, 79),
+            26,
+          );
+      }
     }
-  }
-  return (
-    n * h +
-    ' descendants. ' +
-    [
-      'The last branch is working.',
-      'A blocked leaf marks its entire branch in amber.',
-      'All branches have completed.',
-    ][s]
-  );
-});
+    return (
+      n * h +
+      ' descendants. ' +
+      [
+        'The last branch is working.',
+        'A blocked leaf marks its entire branch in amber.',
+        'All branches have completed.',
+      ][s]
+    );
+  },
+  3200,
+);
 lab(
   'trace-waterfall',
   [
@@ -97,8 +134,9 @@ lab(
     r(38, 31, w, 122, blue, 6);
     r(42 + w, 31, 338 - w, (119 * b) / (b + 8), mint, 6);
     r(42 + w, 34 + (119 * b) / (b + 8), 338 - w, (119 * 8) / (b + 8), lilac, 6);
-    txt('Files ' + a + 'k', 38 + w / 2, 89, ink, 15, 'center', w - 4);
-    txt('Tools ' + b + 'k', 210 + w / 2, 31 + (59 * b) / (b + 8), ink, 14, 'center', 334 - w);
+    txt('Files ' + a + 'k', 40, 17, blue, 13, 'left');
+    txt('Tools ' + b + 'k', 210, 17, mint, 13);
+    txt('History 8k', 379, 17, lilac, 13, 'right');
     txt(a + b + 8 + 'k / ' + n + 'k', 210, 171, a + b + 8 > n ? pink : white);
     return (
       'Including 8k history tokens, ' +
@@ -152,7 +190,7 @@ lab(
 );
 lab(
   'activity-indicator',
-  [state, R('Published events', 1, 8, 4)],
+  [P('Run state', 'Running|Blocked|Complete'), R('Published events', 1, 8, 4)],
   ({ d, txt, r }, s, n, t) => {
     const f = [blue, gold, mint][s];
     seq(n, (i) => {
@@ -285,7 +323,7 @@ for (const [id, title, opts, states, actions] of cases)
       txt(states.split('|')[a], 65, y + 56, white, 18, 'left', 286);
       if (b) {
         r(64, y + 81, 288, 1, muted + '4e');
-        txt('Run 07   /   ' + opts.split('|')[a], 65, y + 109, muted, 12, 'left', 113);
+        txt(opts.split('|')[a], 65, y + 109, muted, 13, 'left', 113);
         r(188, y + 93, 169, 31, col, 6);
         txt(actions.split('|')[a], 272, y + 109, ink, 14, 'center', 156);
       }

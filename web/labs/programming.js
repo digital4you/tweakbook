@@ -22,7 +22,7 @@ for (const id of ['debouncing', 'throttling'])
       delay('Keystroke spacing', 80),
       R('Keystrokes', 2, 10, 6),
     ],
-    ({ r, d, txt, p }, a, b, n, t) => {
+    ({ r, d, txt, p, glow }, a, b, n, t) => {
       const events = seq(n, (i) => i * b),
         end = events.at(-1) + a;
       const output = [];
@@ -47,10 +47,14 @@ for (const id of ['debouncing', 'throttling'])
         if (pending) output.push(next);
       }
       const x = (v) => 34 + (350 * v) / end;
+      // Hold the final request on screen before the loop restarts.
+      const now = clamp(t / 0.87) * end;
+      const last = x(events.at(-1));
+      r(last, 39, 384 - last, 118, mint + '18');
       for (const [k, arr] of [events, output].entries()) {
         const y = 74 + 82 * k,
           col = k ? mint : blue;
-        txt(k ? 'Requests' : 'Keystrokes', 28, y - 47, col, 14, 'left');
+        txt(k ? 'Requests' : 'Keystrokes', 28, y - 47, col, 15, 'left');
         p(
           [
             [28, y],
@@ -60,32 +64,37 @@ for (const id of ['debouncing', 'throttling'])
           1,
         );
         arr.forEach((e) => {
-          r(x(e) - 3, y - 31, 6, 31, col + '70');
+          const elapsed = now >= e;
+          if (elapsed) glow(x(e), y - 22, 20, col + '68');
+          r(x(e) - 4, y - 31, 8, 31, col + (elapsed ? 'a8' : '35'));
           p(
             [
-              [x(e) - 3, y],
-              [x(e) - 3, y - 31],
-              [x(e) + 3, y - 31],
-              [x(e) + 3, y],
+              [x(e) - 4, y],
+              [x(e) - 4, y - 31],
+              [x(e) + 4, y - 31],
+              [x(e) + 4, y],
             ],
             col,
             2,
           );
         });
       }
-      const last = x(events.at(-1));
-      r(last, 39, 384 - last, 118, mint + '18');
-      txt(a + ' ms', 335, 99, mint, 13);
-      p(
-        [
-          [x(t * end), 23],
-          [x(t * end), 170],
-        ],
-        gold,
-        1,
-        [4, 3],
-      );
-      d(x(t * end), 171, 3, gold);
+      txt(a + ' ms', (384 + last) / 2, 104, mint, 15);
+      for (const [from, to] of [
+        [39, 86],
+        [122, 170],
+      ]) {
+        p(
+          [
+            [x(now), from],
+            [x(now), to],
+          ],
+          gold,
+          1,
+          [4, 3],
+        );
+      }
+      d(x(now), 171, 3, gold);
       return (
         n +
         ' keystrokes produce ' +
@@ -124,10 +133,10 @@ for (const id of ['race-condition', 'cancellation'])
         [80, b, 'B'],
       ].forEach(([x, w, s], i) => {
         txt(s, 30, 58 + i * 65);
-        r(48 + x / 2, 45 + i * 65, w / 2, 26, i ? mint : lag ? pink : blue, 5);
+        r(48 + x * 0.44, 45 + i * 65, w * 0.44, 26, i ? mint : lag ? pink : blue, 5);
         txt(
           !i && a > 80 && f === 2 ? 'Stopped' : x + w + ' ms',
-          53 + (x + w) / 2,
+          55 + (x + w) * 0.44,
           58 + i * 65,
           white,
           12,

@@ -2,7 +2,7 @@
 
 *See it. Tweak it. Prompt it.*
 
-[Open Tweakbook](https://digital4you.github.io/tweakbook/), an interactive encyclopedia for people who build things.
+[Open Tweakbook](https://tweakbook.dev/), an interactive encyclopedia for people who build things.
 
 Explore 548 concepts across 18 disciplines, from typography and game feel to agent interfaces, programming, sound and cinematography. Every entry has a visual example, adjustable parameters, an explanation and a prompt that updates with your choices.
 
@@ -27,13 +27,19 @@ Each push to `master` runs the [Pages workflow](.github/workflows/pages.yml). It
 ## Try an example
 
 1. Search for **Coyote time**. Set the grace window to 100 ms and the jump to 125 ms after the edge. The player misses the jump.
-2. Increase the grace window to 150 ms. Scrub the animation or press Play to see the same input succeed.
+2. Increase the grace window to 150 ms. Watch the next jump or scrub the timeline to see the same input succeed.
 3. Choose **Copy prompt** for the implementation instructions with your settings. **Copy study prompt** asks for a worked example and an exercise.
 4. Add **Input buffering** to the same prompt with **+**. In the builder, choose Apply, Learn or Review and describe your project. Copy the draft into your preferred tool.
 
-For another starting point, search for **ADSR envelope**, press **Listen**, then shorten the release. All 24 sound examples synthesize their samples on demand. Start with your device volume low. The 97 animated examples support playback and scrubbing. Other entries include diagrams, charts, text comparisons, visual patterns and small interface scenarios.
+## Control playback
 
-Use **Practice** to quiz yourself on the current results. Press `/` to search, Enter to open the first result and Escape to close a panel. **Reset** restores one example’s starting parameters.
+Visible examples play automatically. Use the pause button beside the result count to turn off autoplay across the library. If your device requests reduced motion, autoplay starts off. Open any concept to pause, replay or scrub its timeline.
+
+Some examples preview a range of values. For instance, **Rule of thirds** moves the subject across the frame. Pause where you like the composition and choose **Use frame** to apply that value to your prompt. Moving a parameter directly stops the comparison. **Reset** restores the starting parameters.
+
+The 24 sound examples animate their waveforms silently. Open **ADSR envelope**, press **Listen**, then shorten the release and listen again. Start with your device volume low.
+
+Press `/` to search, Enter to open the first result and Escape to close a panel.
 
 Bookmarks, parameters, selected concepts, theme and view preferences use browser storage when available. Moving the HTML file or switching browsers may give you separate preferences. Copy edited drafts before changing the task, mode, selection or parameters, or reloading the page.
 
@@ -49,11 +55,11 @@ Concept name|search terms|Plain-language explanation.|Action to try.|How can you
 
 Keep concept names unique. Names generate the IDs used for bookmarks, illustrations and resource links. If you rename a concept, update its ID references in `web/`.
 
-Register each new example in a module under `web/labs/`. Import new modules in `web/labs/index.js`. Give the example at least two controls using `range` or `pick`. Its draw function receives a 420 × 190 drawing surface, the numeric control values in order, normalized playback time and the concept ID. Draw the example and return a sentence explaining the effect. Supply a duration in milliseconds to enable the timeline. See `web/labs/core.js` for drawing helpers and `web/labs/game.js` for examples.
+Register each new example in a module under `web/labs/`. Import new modules in `web/labs/index.js`. Give the example at least two controls using `range` or `pick`. Its draw function receives a 420 × 190 drawing surface, the numeric control values in order, normalized playback time and the concept ID. Draw the example and return a sentence explaining the effect. Supply a duration in milliseconds for a custom animation. Otherwise, the player previews changes to one parameter. See `web/labs/core.js` for drawing helpers and `web/labs/game.js` for examples.
 
 - `web/catalog.mjs` defines disciplines, source links, sheet names, validation and default ordering.
-- `web/figures.js` maps original sheets to illustration windows and identifies custom diagrams.
-- `web/art.js`, `web/examples.js` and `web/patterns.js` draw featured thumbnails and shared artwork.
+- `web/playback.js` controls visible previews, parameter comparisons and waveform playback.
+- `web/scenery.js` and `web/patterns.js` draw shared scenery and visual patterns.
 - `web/app.js`, `web/labs.css` and `web/style.css` implement the browser and prompt builder.
 
 ## Optional local references

@@ -22,14 +22,28 @@ const hsl = (h, s, l) => 'hsl(' + h + ' ' + s + '% ' + l + '%)';
 lab(
   'visual-hierarchy',
   [px('Headline', 18, 43, 32), P('Primary emphasis', 'Headline|Action|Image')],
-  ({ r, txt, d }, size, k) => {
-    r(35, 20, 350, 150, ink, 9, muted);
+  ({ r, txt, d, grad, ctx, glow, rand }, size, k) => {
+    r(35, 20, 350, 150, grad(35, 20, 380, 174, '#161b37', '#292148'), 11, '#7b78b0');
+    seq(44, () => d(210 + rand() * 160, 29 + rand() * 127, rand() * 1.1, white + '97'));
     txt('Orbit', 56, 60, k === 0 ? gold : white, size, 'left');
     for (let i = 0; i < 3; i++) r(56, 88 + i * 10, 138 - i * 21, 4, muted, 2);
     r(56, 131, 99, 23, k === 1 ? gold : '#384054', 5);
     txt('Explore', 106, 143, k === 1 ? ink : white, 13);
-    d(291, 94, 52, k === 2 ? gold : lilac);
-    d(273, 79, 22, '#fff4');
+    const colors =
+      k === 2 ? ['#ffe7ac', gold, '#d65c4d', '#662951'] : ['#dcc5fe', lilac, '#754ac2', '#312f70'];
+    glow(291, 94, 94, colors[1] + '52');
+    ctx.translate(291, 94);
+    ctx.rotate(-0.38);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 76, 17, 0, 0, tau);
+    ctx.strokeStyle = colors[0];
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    d(0, 0, 49, grad(-16, -44, 18, 43, ...colors));
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 76, 17, 0, 0, tau / 2);
+    ctx.stroke();
+    d(-55, -38, 6, colors[0]);
     return 'Compare where you look first as size and accent move independently.';
   },
 );
@@ -276,8 +290,9 @@ for (const [id, fs] of Object.entries(type))
         return b ? 'Captions share every baseline.' : 'A 3 px mismatch accumulates with each line.';
       case 'font-pairing': {
         const fonts = ['DM', 'Georgia', 'monospace'];
-        txt('Daybreak', 210, 61, gold, 42, 'center', 360, fonts[(a + 1) % 3]);
-        txt(sample, 210, 120, white, 15, 'center', 357, fonts[b]);
+        txt('Daybreak', 210, 58, gold, 42, 'center', 360, ['Georgia', 'DM', 'monospace'][a]);
+        txt('At dawn the town wakes.', 210, 111, white, 16, 'center', 355, fonts[b]);
+        txt('Bikes roll across the bridge.', 210, 134, white, 16, 'center', 355, fonts[b]);
         return 'Compare the lowercase height and shape of the two roles.';
       }
       case 'tabular-figures':

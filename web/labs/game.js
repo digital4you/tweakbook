@@ -15,41 +15,40 @@ import {
   lilac,
   ink,
 } from './core.js';
-import { illustrate } from '../art.js';
+import { platformer } from '../scenery.js';
 import { labs } from './core.js';
 const ms = (n, v, max = 300) => R(n, 0, max, v, 'ms', 5);
 lab(
   'coyote-time',
   [ms('Grace window', 100, 220), ms('Jump after edge', 75, 220)],
   (g, a, b, t) => {
-    const { canvas, p, d, txt, plot, r } = g,
+    const { p, d, txt, plot, r } = g,
       valid = b <= a,
       x = 144 + b * 0.58,
       y = 111 + 22 * (b / 220) ** 2;
-    illustrate(canvas, { id: 'coyote-time', art: 'jump' }, gold, a, ({ jumper }) => {
-      const pos = (u) =>
-        valid ? [mix(x, 342, u), mix(y, 102, u) - 222 * u * (1 - u)] : [x + 90 * u, y + 215 * u * u];
-      const start = 0.14 + b / 1000;
-      r(144, 113, a * 0.58, 14, '#ffc2735e');
-      p(
-        [
-          [144, 110],
-          [144, 130],
-          [144 + 0.58 * a, 130],
-          [144 + 0.58 * a, 110],
-        ],
-        gold,
-        1.8,
-      );
-      txt(a + ' ms', 144 + 0.29 * a, 143, gold, 13);
-      plot(pos, valid ? mint : pink, 2, 60, [4, 4]);
-      d(x, y, 4, valid ? mint : pink);
-      const play = clamp((t - start) / 0.59);
-      if (t < start) jumper(mix(85, x, t / start), 111 + (y - 111) * (t / start) ** 4);
-      else jumper(...pos(play));
-      r(13, 12, 138, 24, ink, 6);
-      txt(valid ? 'Jump accepted' : 'Jump missed', 82, 24, valid ? mint : pink, 13);
-    });
+    const jumper = platformer(g);
+    const pos = (u) =>
+      valid ? [mix(x, 342, u), mix(y, 102, u) - 222 * u * (1 - u)] : [x + 90 * u, y + 215 * u * u];
+    const start = 0.14 + b / 1000;
+    r(144, 113, a * 0.58, 14, '#ffc2735e');
+    p(
+      [
+        [144, 110],
+        [144, 130],
+        [144 + 0.58 * a, 130],
+        [144 + 0.58 * a, 110],
+      ],
+      gold,
+      1.8,
+    );
+    txt(a + ' ms', 144 + 0.29 * a, 143, gold, 13);
+    plot(pos, valid ? mint : pink, 2, 60, [4, 4]);
+    d(x, y, 4, valid ? mint : pink);
+    const play = clamp((t - start) / 0.59);
+    if (t < start) jumper(mix(85, x, t / start), 111 + (y - 111) * (t / start) ** 4);
+    else jumper(...pos(play));
+    r(12, 11, 122, 24, ink + 'ee', 6);
+    txt(valid ? 'Jump accepted' : 'Jump missed', 73, 23, valid ? mint : pink, 13);
     return valid
       ? 'The press lands inside the grace window with ' +
           (a - b) +

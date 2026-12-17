@@ -13,6 +13,7 @@ export function patternArt({
   detail,
   contrast = 1,
   offset = 3,
+  phase = 0,
 }) {
   const k = (value ?? 100) / 100,
     id = c.id;
@@ -165,17 +166,25 @@ export function patternArt({
     const paper = id === 'cyanotype' ? '#143fa3' : print ? '#f5dfb9' : bg;
     const ink = id === 'cyanotype' ? '#faf2d8' : '#211c38';
     rect(-200, -110, 820, 410, paper);
+    const angle = phase * tau + 0.34;
+    const lightX = Math.sin(angle),
+      lightY = Math.cos(angle);
+    // Keep the original dither grid aligned as the light moves across the surface.
+    const startX = -154 + size * Math.floor(152 / size);
+    const startY = -88 + size * Math.floor(88 / size);
     let error = 0;
-    for (let y = -88; y < 270; y += size)
-      for (let x = -154; x < 580; x += size) {
+    for (let y = startY; y < 198; y += size)
+      for (let x = startX; x < 428; x += size) {
         const X = (x - 210) / 105,
           Y = (y - 95) / 68;
         const u = 0.9 * X - 0.46 * Y,
           v = 0.46 * X + 0.9 * Y,
           r = Math.hypot(u, v);
         const z = Math.sqrt(0.4 ** 2 - (r - 0.85) ** 2);
-        let a = Number.isNaN(z) ? 0 : 0.48 + 0.37 * (z * 1.95 - (((0.35 * u + v) * (r - 0.85)) / r) * 2);
-        if (id === 'glyph-field') a = 0.45 + 0.4 * Math.sin(x * 0.04 + Math.cos(y * 0.07));
+        let a = Number.isNaN(z)
+          ? 0
+          : 0.48 + 0.37 * (z * 1.95 - (((lightX * u + lightY * v) * (r - 0.85)) / r) * 2);
+        if (id === 'glyph-field') a = 0.45 + 0.4 * Math.sin(x * 0.04 + Math.cos(y * 0.07 + angle) - angle);
         if (!a) continue;
         a = Math.max(0.08, Math.min(1, (a - 0.54) * contrast + 0.54));
         const tone = 'hsl(' + (150 + y * 0.34) + ' 83% ' + a * 72 + '%)';

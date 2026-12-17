@@ -15,11 +15,13 @@ import {
   ink,
   palette,
 } from './core.js';
-function windowUI({ r, d, txt }, name) {
-  r(43, 14, 334, 162, ink, 9, '#57678d');
+function windowUI({ r, d, txt, grad, glow }, name) {
+  glow(300, 120, 185, '#674b9f55');
+  r(43, 19, 334, 162, '#090c1644', 12);
+  r(43, 14, 334, 162, grad(0, 14, 0, 178, '#243149', '#141b30'), 12, '#60729b');
   for (let i = 0; i < 3; i++) d(61 + i * 11, 31, 3, palette[i]);
-  txt(name, 211, 32, muted, 13, 'center', 210);
-  r(44, 47, 332, 1, '#37435a');
+  txt(name, 211, 32, white, 14, 'center', 210);
+  r(44, 47, 332, 1, '#445373');
 }
 lab(
   'progressive-disclosure',
@@ -28,23 +30,79 @@ lab(
     R('Advanced controls', 1, 4, 2),
     R('Active settings', 0, 1, 1),
   ],
-  (g, a, b, c) => {
-    const { r, d, txt } = g;
-    windowUI(g, 'Export image');
-    txt('Advanced   ' + (c ? '· 1 active' : ''), 67, 68, white, 15, 'left');
-    txt(a ? '−' : '+', 343, 68, lilac, 21);
-    if (a)
-      for (let i = 0; i < b; i++) {
-        let y = 91 + i * 21;
-        txt(['Metadata', 'Interlace', 'Watermark', 'Sharpen'][i], 68, y, muted, 13, 'left');
-        r(311, y - 6, 29, 13, i === 0 && c ? mint : '#586580', 7);
-        d(i === 0 && c ? 333 : 318, y, 5, ink);
-      }
-    else txt('Export PNG', 210, 116, mint, 16);
-    return a
-      ? b + ' additional settings are visible.'
-      : 'The summary keeps active options discoverable while the controls are hidden.';
+  (g, a, b, c, t) => {
+    const { r, d, txt, grad, glow, p, ctx } = g;
+    const smooth = (x) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x));
+    const change = smooth((t - 0.19) / 0.095) - smooth((t - 0.67) / 0.095);
+    const open = a ? 1 - change : change,
+      h = 85 + open * b * 21,
+      top = 95 - h / 2;
+    glow(210, 100, 223, '#6940e689');
+    for (let j = 2; j > 0; j--)
+      r(
+        83 - j * 15,
+        top - j * 5 + 8,
+        245,
+        h - 6,
+        grad(0, top, 0, top + h, '#5c468e', '#291d51'),
+        12,
+        '#b293ff80',
+      );
+    r(83, top, 254, h, grad(120, top, 300, top + h, '#7654c6', '#39237a'), 12, '#b9a3fc', 1.4);
+    txt('Export PNG', 101, top + 22, white, 16, 'left');
+    r(84, top + 42, 252, 1, '#e1d4ff40');
+    txt('Advanced', 101, top + 63, white, 14, 'left');
+    if (c) txt('1 active', 221, top + 63, '#c7f3ed', 12);
+    ctx.save();
+    ctx.translate(308, top + 63);
+    ctx.rotate(open * Math.PI);
+    p(
+      [
+        [-6, -3],
+        [0, 3],
+        [6, -3],
+      ],
+      white,
+      2.2,
+    );
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(85, top + 78, 249, open * b * 21);
+    ctx.clip();
+    for (let i = 0; i < b; i++) {
+      const y = top + 89 + i * 21;
+      txt(['Metadata', 'Interlace', 'Watermark', 'Sharpen'][i], 102, y, '#e6ddff', 13, 'left');
+      r(282, y - 6, 28, 12, i === 0 && c ? mint : '#261e58', 7);
+      d(i === 0 && c ? 304 : 288, y, 4.4, i === 0 && c ? ink : white);
+    }
+    ctx.restore();
+    const hover = Math.min(Math.abs(t - 0.19), Math.abs(t - 0.67));
+    const x = 306 + 32 * smooth(hover / 0.17),
+      y = top + 66 + 25 * smooth(hover / 0.17);
+    if (hover < 0.07) d(x, y, (20 * hover) / 0.07, '#ffffff33');
+    const pointer = [
+      [x, y],
+      [x + 6, y + 23],
+      [x + 11, y + 17],
+      [x + 17, y + 26],
+      [x + 22, y + 23],
+      [x + 16, y + 14],
+      [x + 24, y + 13],
+      [x, y],
+    ];
+    p(pointer, '#382261', 3);
+    p(pointer, white, 0);
+    return (
+      'The panel starts ' +
+      (a ? 'expanded' : 'collapsed') +
+      '. Toggling it reveals or hides ' +
+      b +
+      ' extra ' +
+      (b === 1 ? 'setting.' : 'settings.')
+    );
   },
+  4400,
 );
 lab(
   'optimistic-ui',
@@ -465,8 +523,8 @@ for (const [id, title, cases, plain, help, action] of screens)
       call = b ? action.split('|')[a] : 'Continue';
     const col = id === 'redundant-encoding' ? (a ? pink : mint) : b ? mint : muted;
     g.txt(s, 210, 84, col, 19, 'center', 292);
-    g.r(106, 111, 208, 34, b ? blue : '#384057', 7);
-    g.txt(call, 210, 128, b ? ink : white, 14);
+    g.r(106, 111, 208, 36, b ? g.grad(106, 111, 314, 146, blue, '#acbaff') : '#384057', 8);
+    g.txt(call, 210, 129, b ? ink : white, 14, 'center', 192);
     return (
       'In the ' +
       cases.split('|')[a].toLowerCase() +

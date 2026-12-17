@@ -1,7 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { windows, illustrated, hasFigure } from './figures.js';
 import { labs } from './labs/index.js';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
@@ -91,11 +90,6 @@ for (const area of Object.keys(disciplines)) {
   });
 }
 const includesSheets = sheets.every((sheet) => existsSync(resolve(root, sheet.file)));
-
-for (const id of illustrated) if (!byId.has(id)) throw Error('Unknown diagram ' + id);
-for (const [id, win] of Object.entries(windows)) {
-  if (byId.get(id)?.sheet !== win.sheet) throw Error('Wrong source for ' + id);
-}
 
 // Link resources to a topic, a whole discipline, or a single concept.
 export const resources = [
@@ -271,7 +265,6 @@ const queues = Object.keys(disciplines).map((area) =>
   concepts.filter((c) => c.area === area && !ordered.includes(c)),
 );
 while (queues.some((q) => q.length)) for (const q of queues) if (q.length) ordered.push(q.shift());
-ordered.sort((a, b) => Number(hasFigure(b)) - Number(hasFigure(a)));
 const missing = ordered.filter((c) => !labs.has(c.id));
 if (missing.length) throw Error('Missing examples for ' + missing.map((c) => c.id).join(', '));
 for (const [id, lab] of labs) {

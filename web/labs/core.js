@@ -98,7 +98,7 @@ export function stage(canvas, accent, seed = 127) {
   function glow(x, y, radius, f) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
     g.addColorStop(0, f);
-    g.addColorStop(1, 'transparent');
+    g.addColorStop(1, f[0] === '#' && f.length >= 7 ? f.slice(0, 7) + '00' : 'transparent');
     d(x, y, radius, g);
   }
   function arrow(x, y, X, Y, f = accent) {
@@ -114,9 +114,10 @@ export function stage(canvas, accent, seed = 127) {
     p([[X, Y], ...[a + 0.5, a - 0.5].map((b) => [X - 8 * Math.cos(b), Y - 8 * Math.sin(b)])], f, 0);
   }
   function box(x, y, s, f = accent, w = 106, h = 34) {
-    r(x - w / 2, y - h / 2, w, h, ink, 7, f, 1.25);
-    r(x - w / 2, y - h / 2, w, h, f + '14', 7);
-    txt(s, x, y, f, 14, 'center', w - 11);
+    const panel = grad(x, y - h / 2, x, y + h / 2, f + '32', f + '0f');
+    r(x - w / 2, y - h / 2, w, h, ink, 7);
+    r(x - w / 2, y - h / 2, w, h, panel, 7, f + 'bb', 1.2);
+    txt(s, x, y, f, w < 32 ? 12 : 14, 'center', Math.max(w - 11, w * 0.78));
   }
   function plot(fn, f = accent, w = 2, n = 120, dash = []) {
     p(
@@ -140,15 +141,16 @@ export function stage(canvas, accent, seed = 127) {
       const y = 18 + (i + 0.5) * step,
         f = palette[i % 5];
       txt(labels[i], 106, y, white, 13, 'right', 96);
-      r(120, y - 7, 214, 14, '#293249', 4);
-      r(120, y - 7, 214 * clamp(v / max), 14, f, 4);
+      r(120, y - 7, 214, 14, '#273043', 4);
+      r(120, y - 7, 214 * clamp(v / max), 14, grad(120, y, 334, y, f + 'a6', f), 4);
       txt(Math.round(v * 100) / 100 + unit, 345, y, f, 13, 'left', 67);
     });
   }
-  r(0, 0, 420, 190, ink);
-  glow(185, 85, 248, accent + '29');
-  for (let x = 10; x < 420; x += 20) r(x, 0, 0.65, 190, '#b8ceff10');
-  for (let y = 5; y < 190; y += 20) r(0, y, 420, 0.65, '#b8ceff10');
+  r(0, 0, 420, 190, grad(0, 0, 420, 190, '#151b2d', '#0b1120'));
+  glow(158, 32, 260, accent + '26');
+  for (let x = 0; x <= 420; x += 24) r(x, 0, 0.6, 190, '#b8ceff0d');
+  for (let y = 0; y <= 190; y += 24) r(0, y, 420, 0.6, '#b8ceff0d');
+  ctx.lineJoin = 'round';
   return { canvas, ctx, accent, rand, r, d, p, txt, wrap, grad, glow, arrow, box, plot, flow, bars };
 }
 export function render(canvas, c, color, values, t = 0.6) {

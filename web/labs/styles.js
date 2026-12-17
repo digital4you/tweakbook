@@ -60,7 +60,7 @@ for (const [id, [name, min, max, start, note]] of Object.entries(motifs)) {
     return note;
   });
 }
-function paint(g, id, value, detail, print = false, contrast = 100, offset = 3) {
+function paint(g, id, value, detail, print = false, contrast = 100, offset = 3, phase = 0) {
   patternArt({
     ctx: g.ctx,
     c: { id, art: print ? 'print' : 'grid' },
@@ -75,6 +75,7 @@ function paint(g, id, value, detail, print = false, contrast = 100, offset = 3) 
     detail,
     contrast: contrast / 100,
     offset,
+    phase,
   });
 }
 for (const [
@@ -86,26 +87,32 @@ for (const [
   const print = i >= 8,
     fields = [R('Grid spacing', 3, 12, print ? 4 : 6, 'px'), R('Tonal contrast', 15, 210, 100, '%')];
   if (id === 'risograph') fields.push(R('Plate offset', 0, 12, 3, 'px'));
-  lab(id, fields, (g, a, b, c) => {
-    paint(g, id, 100, a, print, b, id === 'risograph' ? c : 3);
-    return [
-      'Character density encodes brightness. Increase grid spacing to inspect individual characters.',
-      'A single cell carries up to eight dots. Fewer raised dots produce darker values.',
-      'Shaded blocks switch between a small set of character densities.',
-      'Each square snaps to one of a few lightness levels.',
-      'Dark gaps separate neighboring points of light.',
-      'Every other column shifts by half a cell.',
-      'Long horizontal marks approximate the streaks produced by sorting pixel runs.',
-      'Changes in the underlying wave select different symbols across the grid.',
-      'Ink coverage varies with dot radius while spacing stays fixed.',
-      'A repeating two-by-two threshold matrix selects which cells receive ink.',
-      'Each binary decision passes most of its rounding error to the next sample.',
-      'Where two translucent ink layers overlap, a third color appears.',
-      'Darker regions add strokes in the second direction.',
-      'The strokes turn with the curved surface.',
-      'Pale marks build the silhouette against a deep blue ground.',
-      'Every value mixes the same two inks in different proportions.',
-      'Three fixed inks separate the continuous shading into distinct shapes.',
-    ][i];
-  });
+  lab(
+    id,
+    fields,
+    (g, spacing, contrast, ...rest) => {
+      const phase = rest.at(-2);
+      paint(g, id, 100, spacing, print, contrast, id === 'risograph' ? rest[0] : 3, phase);
+      return [
+        'Character density encodes brightness. Increase grid spacing to inspect individual characters.',
+        'A single cell carries up to eight dots. Fewer raised dots produce darker values.',
+        'Shaded blocks switch between a small set of character densities.',
+        'Each square snaps to one of a few lightness levels.',
+        'Dark gaps separate neighboring points of light.',
+        'Every other column shifts by half a cell.',
+        'Long horizontal marks approximate the streaks produced by sorting pixel runs.',
+        'Changes in the underlying wave select different symbols across the grid.',
+        'Ink coverage varies with dot radius while spacing stays fixed.',
+        'A repeating two-by-two threshold matrix selects which cells receive ink.',
+        'Each binary decision passes most of its rounding error to the next sample.',
+        'Where two translucent ink layers overlap, a third color appears.',
+        'Darker regions add strokes in the second direction.',
+        'The strokes turn with the curved surface.',
+        'Pale marks build the silhouette against a deep blue ground.',
+        'Every value mixes the same two inks in different proportions.',
+        'Three fixed inks separate the continuous shading into distinct shapes.',
+      ][i];
+    },
+    8200,
+  );
 }
