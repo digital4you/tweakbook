@@ -1,0 +1,167 @@
+dialog.concept {
+  width: min(1000px, 95vw);
+  max-height: 94dvh;
+}
+.lab-head {
+  padding: 22px 80px 20px 26px;
+}
+.lab-head .save {
+  right: 53px;
+}
+.lab-head h2 {
+  font-size: 29px;
+  letter-spacing: -0.8px;
+  margin: 7px 0;
+}
+.lab-head p {
+  color: var(--copy);
+  line-height: 1.5;
+  max-width: 76ch;
+}
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  padding: 0 26px;
+  gap: 24px;
+}
+.stage {
+  background: #111725;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--rim);
+}
+.stage canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.listen {
+  float: right;
+  margin: 10px 0 12px 14px;
+}
+.reading + div {
+  clear: both;
+}
+.transport {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 3px 14px;
+  background: #0a101ccc;
+  color: #e8ebff;
+}
+.transport input {
+  flex: 1;
+  min-width: 0;
+}
+.transport button {
+  height: 31px;
+  width: 30px;
+}
+.transport button:hover {
+  background: #ffffff1f;
+  color: white;
+}
+.experiment input {
+  accent-color: #b098ff;
+  cursor: pointer;
+  height: 22px;
+}
+.reading {
+  margin: 10px 0 20px;
+  color: var(--copy);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.workbench .info {
+  padding: 0;
+}
+.workbench .snippet {
+  margin: 0;
+}
+.workbench h3 {
+  font-size: 15px;
+}
+.workbench .snippet p {
+  white-space: pre-line;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.workbench .link {
+  font-size: 13px;
+}
+.params {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.params label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+  font-size: 14px;
+  font-weight: 520;
+}
+.params input {
+  grid-column: 1/-1;
+  width: 100%;
+}
+.params output {
+  justify-self: end;
+  font-weight: 670;
+  font-variant-numeric: tabular-nums;
+}
+.params select {
+  justify-self: end;
+  width: min(100%, 215px);
+  padding: 7px 10px;
+  background: var(--bar);
+  border: 1px solid var(--rim);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.related {
+  padding: 20px 26px 23px;
+}
+.concept .actions {
+  justify-content: flex-end;
+}
+.concept .actions button {
+  flex: 0 1 194px;
+}
+@media (max-width: 810px) {
+  .workbench {
+    grid-template-columns: 1fr;
+    padding: 0 17px;
+    gap: 19px;
+  }
+  .lab-head {
+    padding: 17px;
+  }
+  .lab-head h2 {
+    font-size: 24px;
+  }
+  .lab-head .meta {
+    margin: 3px 64px 13px 0;
+    flex-wrap: wrap;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .lab-head p {
+    font-size: 14px;
+  }
+  .related {
+    padding: 16px 17px;
+  }
+  .workbench .snippet {
+    padding: 14px;
+  }
+  .workbench .snippet .between {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .params select {
+    font-size: 13px;
+  }
+}

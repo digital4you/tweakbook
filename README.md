@@ -1,0 +1,63 @@
+# Tweakbook
+
+*See it. Tweak it. Prompt it.*
+
+An interactive encyclopedia for people who build things.
+
+Explore 548 concepts across 18 disciplines, from typography and game feel to agent interfaces, programming, sound and cinematography. Every entry has a visual example, adjustable parameters, an explanation and a prompt that updates with your choices.
+
+![Tweakbook gallery with interactive concepts from game design, user experience, programming, photography, agent interfaces and animation](tweakbook.png)
+
+## Run locally
+
+Use Node.js 22 or newer. From the project folder, run
+
+```sh
+npm ci
+npm run check
+npm run build
+```
+
+Open `index.html` in a modern browser. The file works offline without a server, API key or connector. External resources only load if you follow a link.
+
+## Try an example
+
+1. Search for **Coyote time**. Set the grace window to 100 ms and the jump to 125 ms after the edge. The player misses the jump.
+2. Increase the grace window to 150 ms. Scrub the animation or press Play to see the same input succeed.
+3. Choose **Copy prompt** for the implementation instructions with your settings. **Copy study prompt** asks for a worked example and an exercise.
+4. Add **Input buffering** to the same prompt with **+**. In the builder, choose Apply, Learn or Review and describe your project. Copy the draft into your preferred tool.
+
+For another starting point, search for **ADSR envelope**, press **Listen**, then shorten the release. All 24 sound examples synthesize their samples on demand. Start with your device volume low. The 97 animated examples support playback and scrubbing. Other entries include diagrams, charts, text comparisons, visual patterns and small interface scenarios.
+
+Use **Practice** to quiz yourself on the current results. Press `/` to search, Enter to open the first result and Escape to close a panel. **Reset** restores one example’s starting parameters.
+
+Bookmarks, parameters, selected concepts, theme and view preferences use browser storage when available. Moving the HTML file or switching browsers may give you separate preferences. Copy edited drafts before changing the task, mode, selection or parameters, or reloading the page.
+
+Examples are simplified teaching models with illustrative data. Physics, shading and statistical examples isolate specific relationships. Check the settings against your target engine, input data or device before using them in production.
+
+## Edit the collection
+
+Each file in `library/` represents one discipline. A section begins with `# Topic|art key`. A third field can identify one of the numbered reference sheets. Add a line under the relevant topic using five pipe-separated fields.
+
+```text
+Concept name|search terms|Plain-language explanation.|Action to try.|How can you tell whether it worked?
+```
+
+Keep concept names unique. Names generate the IDs used for bookmarks, illustrations and resource links. If you rename a concept, update its ID references in `web/`.
+
+Register each new example in a module under `web/labs/`. Import new modules in `web/labs/index.js`. Give the example at least two controls using `range` or `pick`. Its draw function receives a 420 × 190 drawing surface, the numeric control values in order, normalized playback time and the concept ID. Draw the example and return a sentence explaining the effect. Supply a duration in milliseconds to enable the timeline. See `web/labs/core.js` for drawing helpers and `web/labs/game.js` for examples.
+
+- `web/catalog.mjs` defines disciplines, source links, sheet names, validation and default ordering.
+- `web/figures.js` maps original sheets to illustration windows and identifies custom diagrams.
+- `web/art.js`, `web/examples.js` and `web/patterns.js` draw featured thumbnails and shared artwork.
+- `web/app.js`, `web/labs.css` and `web/style.css` implement the browser and prompt builder.
+
+## Optional local references
+
+The repository includes every interactive example. If all 14 original JPEGs listed in `web/catalog.mjs` are present beside `package.json`, the build also enables a reference gallery. These local inputs are excluded from Git. The default build loads them by relative path. To create an additional standalone copy with any enabled sheets embedded, pass an output path in an existing directory.
+
+```sh
+npm run build -- Tweakbook.html
+```
+
+The build includes DM Sans and Lucide with their license notices.
