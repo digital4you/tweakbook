@@ -1,0 +1,93 @@
+import { fmt, initial, labs } from './labs/index.js';
+import { examplePrompt } from './instructions.js';
+import { origin, conceptPath, areaPath } from './pages.js';
+
+const alphabetical = (a, b) => a.title.localeCompare(b.title, 'en');
+const list = (lines) => lines.map((line) => '- ' + line).join('\n');
+const conceptLink = (c) => `[${c.title}](${origin}${conceptPath(c.id)}index.md)`;
+const entry = (c) => conceptLink(c) + ': ' + c.description;
+const disciplineLink = (area, name) => `[${name}](${origin}${areaPath(area)}index.md)`;
+
+function control(field) {
+  const choices = field.options
+    ? field.options.join(' / ')
+    : field.unit === 'powers of two'
+      ? Array.from({ length: (field.max - field.min) / field.step + 1 }, (_, i) =>
+          fmt(field, field.min + i * field.step),
+        ).join(' / ')
+      : fmt(field, field.min) +
+        ' to ' +
+        fmt(field, field.max) +
+        ' in steps of ' +
+        (field.unit === 'f/' || field.unit === '1/s' ? field.step : fmt(field, field.step));
+  return `**${field.name}** (${fmt(field, field.start)} by default) · ${choices}`;
+}
+
+function conceptPage(c, areaName, siblings, resources) {
+  const lab = labs.get(c.id);
+  const related = siblings.filter((item) => item.topic === c.topic && item !== c).slice(0, 6);
+  return (
+    [
+      '# ' + c.title,
+      disciplineLink(c.area, areaName) +
+        ' / ' +
+        c.topic +
+        ' · [Interactive example](' +
+        origin +
+        conceptPath(c.id) +
+        ')',
+      '> ' + c.description,
+      c.definition,
+      c.aliases?.length && 'Also called ' + c.aliases.join(' or ') + '.',
+      '## Example prompt',
+      '```text\n' + examplePrompt(c, initial(c.id)) + '\n```',
+      '## Settings',
+      list(lab.fields.map(control)),
+      '## Check the result',
+      c.check,
+      related.length && '## Related concepts',
+      list(related.map(conceptLink)),
+      c.resources.length && '## References',
+      list(
+        c.resources.map((id) => {
+          const r = resources.get(id);
+          return `[${r.title}](${r.url})`;
+        }),
+      ),
+    ]
+      .filter(Boolean)
+      .join('\n\n') + '\n'
+  );
+}
+
+// Keep the full list searchable in one fetch. The alternate route through
+// index.md lets readers with smaller context windows fetch one subject at a time.
+export function publishMarkdown(write, { concepts, disciplines, resources }) {
+  const links = new Map(resources.map((r) => [r.id, r]));
+  const summary = `> Tweakbook is an interactive encyclopedia of ${concepts.length} concepts across ${Object.keys(disciplines).length} disciplines. Find a term from a description, try its settings and adapt a prompt.`;
+  const home = ['# Tweakbook', summary, '## Disciplines'];
+  const full = [
+    '# Tweakbook',
+    summary,
+    'For a shorter index, [browse by discipline](' +
+      origin +
+      '/index.md). Each concept page includes a definition, example prompt, settings, a question to check the result and a link to the interactive version.',
+  ];
+  const menus = [];
+  for (const [area, [name]] of Object.entries(disciplines)) {
+    const items = concepts.filter((c) => c.area === area).sort(alphabetical);
+    menus.push(disciplineLink(area, name) + ' (' + items.length + ')');
+    full.push('## ' + name, list(items.map(entry)));
+    const overview = [
+      '# ' + name,
+      '[All disciplines](' + origin + '/index.md) · [Browse examples](' + origin + areaPath(area) + ')',
+    ];
+    for (const topic of [...new Set(items.map((c) => c.topic))].sort()) {
+      overview.push('## ' + topic, list(items.filter((c) => c.topic === topic).map(entry)));
+    }
+    write(areaPath(area) + 'index.md', overview.join('\n\n') + '\n');
+    for (const item of items) write(conceptPath(item.id) + 'index.md', conceptPage(item, name, items, links));
+  }
+  write('index.md', [...home, list(menus)].join('\n\n') + '\n');
+  write('llms.txt', full.join('\n\n') + '\n');
+}

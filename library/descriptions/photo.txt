@@ -1,0 +1,60 @@
+rule-of-thirds|Place the subject off center on a three by three grid
+leading-lines|Use roads or edges to draw the eye toward a subject
+frame-within-a-frame|Frame a person through a doorway or window
+layered-depth|Make a flat photo feel deeper with foreground and background
+vanishing-point|Make parallel lines meet on the horizon
+look-room|Leave empty space in front of a face looking sideways
+dutch-angle|Tilt the horizon to make a scene feel uneasy
+establishing-shot|Show where the scene takes place before the action starts
+180-degree-rule|Keep people facing the right direction when cutting between cameras
+match-cut|Cut between similar shapes in two different scenes
+j-cut|Hear the next scene before seeing it
+l-cut|Keep hearing the previous scene after the picture changes
+camera-pan|Turn the camera left or right from one spot
+camera-tilt|Point the camera up or down without moving it
+truck-shot|Slide the camera sideways past the subject
+pedestal-shot|Raise or lower the camera while keeping it level
+dolly-in|Move the camera closer to the subject|push in
+dolly-out|Pull the camera back to reveal the surroundings
+zoom-shot|Make the subject bigger without moving the camera
+dolly-zoom|Stretch the background while the subject stays the same size|vertigo effect zoom move camera away
+tracking-shot|Follow a moving person with the camera
+whip-pan|Turn the camera so fast the scene becomes a blur
+camera-roll|Rotate the whole view around the lens
+foreground-reveal|Move past something nearby to uncover the subject
+three-point-lighting|Light a portrait with a main light fill and backlight
+motivated-lighting|Make scene lighting look like it comes from a believable source
+practical-lighting|Use visible lamps in the shot to light the scene
+rim-lighting|Add a glowing outline around a person against a dark background
+bounce-light|Soften light by reflecting it off a wall
+hard-and-soft-light|Make shadows sharper or softer
+gobo|Cast patterned shadows like sunlight through blinds
+low-key-lighting|Make a portrait dark moody and dramatic
+depth-of-field|Make the background blurry but keep the subject sharp|blur background portrait shallow focus
+bokeh|Turn blurry lights in the background into soft circles
+focal-length|Choose between a wide view and a tightly framed subject
+shutter-speed|Freeze fast action or leave streaks of motion blur
+white-balance|Fix photos that look too yellow or blue
+exposure-triangle|Balance brightness motion blur and noise in a photo
+dynamic-range|Keep detail in bright skies and dark shadows
+tone-mapping|Fit very bright and very dark parts on a normal screen
+color-grading|Give footage a consistent cinematic color mood|movie look
+lookup-table|Apply the same preset color transformation to many shots
+bloom|Make bright lights glow past their edges
+anamorphic-flare|Make horizontal streaks across bright lights
+vignette|Darken the corners of a photo
+film-grain|Give an image a grainy analog film texture
+chromatic-aberration|Show tiny red and blue fringes at image edges
+auto-exposure|Adjust brightness when moving from a dark room into sunlight
+extreme-wide-shot|Make a person look tiny in a vast landscape
+wide-shot|Show a subject and plenty of their surroundings
+full-shot|Fit a person from head to toe
+cowboy-shot|Frame a person from the thighs up
+medium-shot|Frame a person from the waist up
+medium-close-up|Frame someone from the chest up
+close-up|Fill the frame with a face
+extreme-close-up|Fill the screen with one small detail like an eye
+two-shot|Frame two people together in a conversation
+three-shot|Fit three people into one shot
+over-the-shoulder-shot|Film someone from behind another person's shoulder
+dirty-single|Leave a sliver of another person at the edge of a portrait

@@ -1,0 +1,70 @@
+debouncing|My search fires on every keystroke|stop sending requests until I finish typing wait pause api spam letter delayed
+throttling|Limit how often a scroll handler runs|continuous resize events rate
+finite-state-machine|Stop a screen from being loading and finished at once
+derived-state|Calculate the total from the cart whenever it changes
+single-source-of-truth|Two parts of my app show different values for the same thing
+event-delegation|Handle clicks on many list items with one listener
+cancellation|Stop a request when the user leaves the page|abort fetch obsolete
+race-condition|Old search results replace the new ones|stale responses arrive out of order
+backpressure|Data comes in faster than I can process it
+separation-of-concerns|Keep display code separate from business rules
+dependency-inversion|Keep business logic independent of the database
+dependency-injection|Pass in a service so I can swap it for a fake
+single-responsibility|My class does too many unrelated jobs
+open-closed-principle|Add new behavior without modifying working code
+interface-segregation|Stop forcing clients to implement methods they never use
+liskov-substitution|A subclass breaks code that works with its parent
+encapsulation|Prevent outside code from changing internal state directly
+composition-over-inheritance|Combine small behaviors without a deep class hierarchy
+pure-functions|Get the same output from the same input without side effects
+immutability|Update data without changing the original object
+guard-clauses|Simplify deeply nested if statements with early returns
+dry|I keep copying the same logic in different places|duplicate code repeat
+yagni|Avoid building features nobody needs yet
+law-of-demeter|Avoid long chains of calls through other objects
+functional-core-imperative-shell|Keep calculations separate from reading and writing files
+big-o-notation|How much slower does my code get as input grows
+binary-search|Find a value quickly in a sorted list by halving it
+hash-table|Look up a value quickly by its key
+breadth-first-search|Find the shortest route when every step costs the same
+depth-first-search|Follow one branch all the way before trying another
+topological-sort|Put tasks in order so prerequisites run first
+sliding-window|Keep a running total for the last few items
+two-pointers|Find a pair in a sorted list from both ends
+dynamic-programming|Solve overlapping smaller problems once and combine their answers
+memoization|Avoid repeating expensive calculations for the same inputs|cache function result
+lazy-evaluation|Delay a calculation until its result is needed
+amortized-analysis|Estimate average cost when an occasional operation is expensive
+minimal-reproduction|Strip a bug down to the smallest failing example
+invariant|Check that a rule stays true after every change
+boundary-value-analysis|Find bugs at the edges of an allowed range|off by one
+property-based-testing|Try many generated inputs to find broken assumptions
+contract-testing|Check that two services agree on request and response formats
+profiling|Find which part of my code is slow|performance bottleneck website app
+strangler-pattern|Replace a legacy system one feature at a time
+feature-flags|Turn a feature on for selected users without redeploying
+resource-lifetime|Release memory and connections when work ends|memory leak cleanup
+array-map|Transform every item in a list
+array-filter|Keep only the items that match a condition
+left-fold|Combine a whole list into one value from left to right|reduce
+prefix-sum|Calculate totals up to every position in a list
+array-rotation|Move items from one end of a list to the other
+array-slicing|Copy part of a list without changing it
+flat-map|Turn each item into several and flatten the result
+zip-operation|Pair items from two lists by position
+linear-search|Check items one at a time until I find a match
+adjacent-differences|Calculate the change between each pair of neighboring values
+stride-sampling|Take every third item in a list
+array-splice|Remove or insert items in the middle of a list
+stack|Take the newest item out first like a pile of plates
+queue|Serve requests in the order they arrived
+max-priority-queue|Always process the highest priority job first
+min-heap|Keep the smallest value ready to remove
+ordered-set|Keep values unique and in order
+ring-buffer|Keep only the last few readings in fixed memory
+insertion-sort|Insert each new card into the right place in a sorted hand
+bubble-sort|Sort a list by swapping neighboring values repeatedly
+selection-sort|Repeatedly move the smallest remaining value to the front
+merge-sort|Sort two halves and combine them in order
+odd-even-sort|Alternate which neighboring pairs are compared in each pass
+shellsort|Sort distant items first and gradually shrink the gaps

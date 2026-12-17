@@ -1,0 +1,47 @@
+level-of-detail|Use simpler models when objects are far away|performance distance trees suddenly appear pop in lod
+hierarchical-lod|Replace a distant group of buildings with one simpler model
+virtual-geometry|Draw only the tiny pieces of geometry needed at this distance
+meshlets|Divide a large model into small groups of triangles
+instancing|Draw thousands of copies of the same tree efficiently
+indirect-drawing|Let the GPU decide how many objects to draw
+billboards|Make a flat sprite always face the camera
+impostors|Replace a complex object with pictures from different angles
+weighted-normals|Keep flat faces smooth next to beveled edges
+kitbashing|Build new models by combining existing parts
+frustum-culling|Skip drawing objects outside the camera view
+occlusion-culling|Skip drawing objects hidden behind walls
+mipmapping|Stop distant textures shimmering with smaller texture versions
+virtual-texturing|Load only the visible pieces of a huge texture
+multisample-anti-aliasing|Smooth jagged polygon edges with extra coverage samples
+fast-approximate-anti-aliasing|Smooth stair step edges in the final image quickly
+temporal-anti-aliasing|Reduce flickering jagged edges by combining several frames|taa ghosting
+temporal-reprojection|Reuse a previous frame after the camera moves
+subpixel-jitter|Shift the sample position slightly every frame
+motion-vectors|Track how far each pixel moved between frames
+temporal-upscaling|Reconstruct a sharper image from several lower resolution frames
+dynamic-resolution|Lower resolution during demanding scenes to keep frame rate stable
+frame-generation|Create extra frames between rendered images
+multiply-blending|Darken a picture like laying colored ink on top
+screen-blending|Lighten a picture while making black disappear
+overlay-blending|Increase contrast based on the brightness of the bottom layer
+darken-blending|Keep the darker color from two layers
+lighten-blending|Keep the lighter color from two layers
+color-dodge-blending|Brighten highlights dramatically with a light layer
+color-burn-blending|Intensify shadows with a dark layer
+hard-light-blending|Use the top layer to strongly lighten or darken an image
+soft-light-blending|Add gentle contrast like diffused light
+difference-blending|Reveal changed pixels by comparing two images
+exclusion-blending|Create a softer inverted effect where layers overlap
+luminosity-blending|Change brightness while keeping the original colors
+source-over|Place a translucent shape over the existing picture
+destination-over|Draw a new shape behind existing artwork
+source-in|Keep the new shape only inside the existing shape
+destination-in|Use a new shape to mask existing artwork
+source-out|Show only the part of a new shape outside the old one
+destination-out|Cut a transparent hole in existing artwork|erase
+source-atop|Paint over an existing shape without going outside it
+destination-atop|Keep existing artwork over the new shape within its outline
+exclusive-compositing|Keep both shapes except where they overlap
+additive-compositing|Add overlapping light colors together for a brighter glow
+copy-compositing|Replace the current picture with the new layer
+scissor-rectangle|Restrict drawing to a rectangular area

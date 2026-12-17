@@ -1,0 +1,76 @@
+squash-and-stretch|Make a bouncing ball flatten on impact and stretch in flight
+anticipation|Make a character wind up before a big movement
+follow-through|Let hair and clothes keep moving after the body stops
+arcs|Make a gesture follow a natural curved path
+ease-in-and-out|Make an animation start and stop smoothly|jerky robotic acceleration slow fast slow
+overshoot|Move a bit past the target then settle back
+staging|Make the main action easy to see in a busy scene
+pose-to-pose|Plan the main poses before filling in the movement
+timing-and-spacing|Control the sense of speed by spacing frames differently
+staggered-motion|Make cards in a list appear one after another|elements items come in sequence delayed entrances fade one by one successively
+spring-motion|Make a button bounce gently into place|bouncy elastic snappy springy animation
+scene-graph|Move a group of objects with their parent
+tweening|Fill in the steps between two positions automatically
+easing-curve|Control how fast a transition moves at each point|smooth acceleration bezier
+animation-timeline|Coordinate several animations so they overlap at the right time
+layout-transition|Animate cards into new positions when the grid changes|smooth reorder list
+exit-animation|Let an item fade out before removing it
+continuous-interpolation|Chase a moving target smoothly without jumping
+interactive-canvas|Detect which drawn shape I clicked
+declarative-3d|Describe a 3D scene using nested components
+programmatic-animation|Create an explanatory animation with code
+vector-animation-playback|Play a scalable animation exported from a design tool
+scroll-linked-motion|Make an animation follow how far I scroll|scrub progress position scrolling elements fade appear reveal slide header
+path-animation|Move an object along a drawn line
+duration|My transitions take too long
+shared-element-transition|Make a thumbnail grow into the full image between pages|same element card expands detail
+interruptible-animation|Reverse an animation halfway through without snapping
+origin-aware-animation|Make the menu open from the button I pressed
+keyframe-offset|Place a pose partway through the animation
+parallax-scrolling|Make the background scroll slower than the foreground|layers move different speeds depth
+skeletal-animation|Move a character by posing bones
+control-rig|Add handles for posing a character
+inverse-kinematics|Make a hand reach a target by bending the elbow|feet planted ground
+full-body-ik|Move the whole body to reach something while keeping feet planted
+motion-matching|Choose a movement clip that fits the next step
+blend-space|Blend smoothly between walking running and turning
+root-motion|Make the character move as far as the animation travels|feet slide
+motion-warping|Adjust a recorded jump to land on a specific spot
+retargeting|Reuse the same animation on characters with different proportions
+procedural-animation|Generate character movement from live inputs
+additive-animation|Layer breathing or aiming over a walk cycle
+ragdoll-physics|Let a character go limp and tumble after impact
+blend-shapes|Change a face from a smile to a frown
+secondary-motion|Make small parts sway in response to a larger movement
+cloth-simulation|Make fabric fold and sway naturally
+hair-grooming|Shape groups of hair strands
+border-beam|Make a glowing line travel around a button border
+voice-reactive-ring|Make a circle pulse when someone speaks|audio waveform voice orb
+liquid-metal|Create a moving shiny chrome surface
+metaballs|Make gooey blobs merge and pull apart
+magnetic-hover|Make a button move toward the cursor on hover|follows mouse pointer attracts
+morphing-loader|Turn a loading placeholder into the finished content
+figure-eight-motion|Move in a looping infinity shape
+elliptical-orbit|Move around an oval path
+pendulum-swing|Swing back and forth from a fixed point
+rolling-motion|Make a wheel roll without sliding
+sine-wave-motion|Move up and down in a smooth repeating wave
+sawtooth-motion|Move steadily forward then snap back to the start
+zigzag-motion|Bounce between alternating straight diagonals
+spiral-entrance|Spin inward while approaching a destination
+damped-oscillation|Make each wobble smaller until the object stops
+random-walk|Wander in small unpredictable steps
+motion-on-twos|Give animation a hand drawn feel by holding each pose for two frames
+backtracking-motion|Retrace the same path in reverse
+cascade-entrance|Bring items in like a falling cascade
+wave-propagation|Pass a wave of movement through a row of dots
+center-out-reveal|Reveal the middle first and work toward the edges
+orbit-formation|Arrange objects in a rotating circle
+breathing-motion|Make a shape gently grow and shrink like breathing
+counter-rotation|Spin two groups in opposite directions
+accordion-motion|Expand and compress a row of objects together
+fan-spread|Spread cards out like a hand of playing cards
+domino-motion|Have one falling piece knock over the next
+elastic-trail|Make a stretchy tail follow a moving point
+alternating-motion|Move neighboring items in opposite directions
+radial-burst|Send shapes flying outward in every direction

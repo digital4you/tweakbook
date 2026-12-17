@@ -1,0 +1,53 @@
+archipelago|Generate a cluster of islands
+island-falloff|Make land slope into the sea around the map edges
+ridged-noise|Generate sharp mountain ridges
+terrain-terracing|Turn a smooth hillside into stepped levels
+domain-warping|Bend a regular terrain pattern into more organic shapes
+fractal-brownian-motion|Layer fine and coarse noise for natural terrain
+atoll|Build a ring of land around a lagoon
+volcanic-caldera|Create a mountain with a sunken crater
+river-meander|Make a river wind naturally across the map
+mountain-pass|Carve a low route between two peaks
+coastal-plain|Make flat low land along a coastline
+sand-dunes|Model repeated wind shaped hills of sand
+gerstner-waves|Make ocean waves roll forward with sharper crests
+fft-ocean|Simulate a large ocean with many overlapping wave sizes
+shoreline-waves|Make waves change as they reach the beach
+flow-maps|Paint the direction of water currents around rocks
+refraction|Make objects look bent through water or glass
+depth-based-water-color|Make water darker where it gets deeper
+underwater-fog|Fade distant objects when the camera is underwater
+foam|Create white froth where water touches rocks
+ripples|Make expanding rings where a drop hits water
+wet-surfaces|Make a road look dark and shiny after rain
+aerial-perspective|Make distant mountains look pale blue and hazy
+rayleigh-scattering|Make the sky blue and sunsets red
+mie-scattering|Create bright haze around the sun
+height-fog|Keep mist low in valleys
+volumetric-fog|Make lights visible inside thick mist
+light-shafts|Make rays of sunlight stream through trees|god rays sunbeams light beams fog
+volumetric-clouds|Make clouds look fluffy with depth and internal shadows
+cloud-shadows|Move patches of shade across the landscape
+weather-transitions|Change gradually from clear skies to a storm
+heat-shimmer|Make the air ripple above a hot road
+vertex-wind|Make grass sway in the wind
+pivot-painting|Make connected branches bend around their own joints
+grass-interaction|Make grass bend away as the player walks through
+foliage-translucency|Let sunlight glow through leaves
+alpha-to-coverage|Soften jagged cutout edges on leaves
+procedural-scattering|Place trees and rocks naturally across a landscape
+biome-transitions|Blend a forest into a different environment
+terrain-blending|Hide the seam between a rock and the ground
+ground-cover|Fill bare terrain with small plants and stones
+phyllotaxis|Arrange leaves in a spiral around a stem
+opposite-branching|Grow branches in pairs across from one another
+whorled-leaves|Grow several leaves in a ring at the same height
+alternate-branching|Grow branches on alternating sides of a stem
+pinnate-leaf|Arrange small leaflets along a central stalk
+palmate-leaf|Spread leaf lobes out like fingers on a hand
+fern-frond|Build a fern from repeating smaller branches
+needle-cluster|Group thin pine needles around a twig
+rosette-growth|Grow leaves in a tight circle close to the ground
+grass-tussock|Grow blades of grass in a dense clump
+umbel|Spread flower stems from a single point like an umbrella
+raceme|Arrange small flowers along a central stalk

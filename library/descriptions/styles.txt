@@ -1,0 +1,51 @@
+ascii-art|Make a picture out of keyboard characters|text art letters symbols terminal
+voxel-art|Build a 3D scene from tiny cubes|blocky pixels
+braille-graphics|Draw pictures with tiny groups of raised dots|text made from dots symbols
+block-characters|Shade a terminal image with solid text blocks
+pixel-art|Give an image a retro blocky game look|8 bit sprite
+led-matrix|Make an image look like a glowing dot display
+hexagonal-mosaic|Turn a picture into honeycomb tiles
+pixel-sorting|Stretch pixels into glitchy streaks
+truchet-tiles|Rotate simple tiles to make winding maze patterns
+op-art|Make a still pattern appear to move
+glyph-field|Fill a surface with a grid of repeating symbols
+kaleidoscopic-symmetry|Mirror a pattern around a center like a kaleidoscope
+topographic-contours|Draw wavy elevation lines like a terrain map
+radial-repetition|Repeat the same shape around a center
+seamless-repeat|Make a pattern tile without visible seams
+marbling|Swirl colors like ink floating on water
+voronoi-pattern|Divide a surface into irregular cells like cracked earth
+isometric-lattice|Draw a grid for a 3D view without perspective
+rose-curve|Draw a flower with looping mathematical petals
+lissajous-figure|Trace looping patterns by combining two oscillations
+archimedean-spiral|Draw a spiral with evenly spaced turns
+logarithmic-spiral|Draw a shell spiral that grows wider each turn
+fermat-spiral|Arrange dots like seeds in a sunflower
+superellipse|Draw a soft square between a rectangle and a circle|squircle
+hypocycloid|Draw a pointed curve by rolling inside a circle
+epicycloid|Draw scalloped loops by rolling outside a circle
+hypotrochoid|Make intricate loops like a drawing toy with gears
+cycloid|Trace the path of a point on a rolling wheel
+damped-harmonograph|Draw shrinking loops like a swinging pen
+spirolateral|Repeat a series of turns and line lengths
+halftone|Shade a picture with different sized dots like newspaper print
+ordered-dithering|Fake more colors with a regular pixel pattern
+error-diffusion|Spread color errors to nearby pixels for smoother shading
+risograph|Make an imperfect layered print with bright misaligned inks
+crosshatching|Build shadows from crossing pen strokes
+engraving|Make a picture look etched with fine parallel lines
+cyanotype|Create a deep blue print with white silhouettes
+duotone|Recolor a photo using only two inks
+screen-print|Print flat colors one layer at a time
+herringbone|Arrange broken zigzags like a wooden floor
+chevron-pattern|Repeat rows of connected V shapes
+polka-dots|Cover a surface in evenly spaced round dots
+checkerboard|Alternate light and dark squares
+gingham|Cross translucent stripes to make a picnic cloth
+basket-weave|Make strips look woven over and under each other
+argyle|Repeat diamonds with thin diagonal lines
+quatrefoil|Make a four lobed clover ornament
+fish-scale-pattern|Overlap rows of round scales
+pinwheel-tiling|Repeat triangles around a spinning center
+brick-bond|Offset each row like a brick wall
+greek-key|Draw a repeating square spiral border

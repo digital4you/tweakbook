@@ -1,0 +1,71 @@
+fresnel-effect|Make a surface more reflective when seen at a shallow angle
+physically-based-rendering|Keep materials believable under different lighting
+roughness|Make a shiny surface look more matte|glossy blurry reflections
+metalness|Make a material reflect light like metal instead of plastic
+albedo|Set a surface color without baking in shadows
+normal-mapping|Add tiny bumps without changing the mesh
+displacement-mapping|Use a texture to raise the actual surface geometry
+parallax-occlusion-mapping|Fake deep grooves that shift as the viewer moves
+triplanar-mapping|Wrap rock textures around a shape without stretched seams
+height-blending|Let the highest stones poke through a layer of mud
+texture-atlas|Pack many small textures into one image
+trim-sheet|Reuse a strip of detail along many model edges
+anisotropy|Stretch highlights like brushed metal
+clear-coat|Give paint a glossy transparent top layer
+thin-film-interference|Make rainbow colors like a soap bubble or oil slick
+subsurface-scattering|Let light shine softly through skin or wax
+decals|Add stains or stickers on top of an existing surface
+procedural-materials|Generate varied surface textures with rules
+edge-wear|Make exposed corners look scratched and worn
+torus|Model a ring shaped like a doughnut
+ellipsoid|Stretch a sphere into an oval
+superellipsoid|Blend a sphere into a rounded box
+conical-frustum|Make a cone with the tip cut off
+catenoid|Shape a curved neck between two rings
+helicoid|Create a twisting surface like a spiral ramp
+m-bius-strip|Twist a ribbon into a loop with only one side|mobius strip
+hyperbolic-paraboloid|Make a saddle surface that curves in opposite directions
+elliptic-paraboloid|Create a smooth oval bowl shape
+one-sheet-hyperboloid|Build a cooling tower shape with a narrow waist
+twisted-prism|Rotate the top of a prism relative to the bottom
+corrugated-tube|Make a pipe with repeated ridges
+path-tracing|Simulate light bouncing around a room along random paths
+bounding-volume-hierarchy|Skip groups of objects a ray cannot hit
+importance-sampling|Spend more rays on directions that contribute more light
+blue-noise|Spread samples irregularly without obvious clumps
+denoising|Remove grain from a render while keeping edges sharp
+caustics|Create moving patterns of focused light on a pool floor
+hardware-ray-tracing|Speed up ray intersection work using dedicated hardware
+screen-space-reflections|Reflect only what the camera can already see
+reflection-probes|Capture nearby surroundings to fake reflections
+box-projection|Align a captured reflection with the walls of a room
+planar-reflections|Give a flat mirror or lake an accurate reflected view
+ray-traced-reflections|Show reflections of objects outside the camera view
+hybrid-reflections|Combine cheap reflections with rays for missing details
+specular-anti-aliasing|Stop tiny shiny highlights from sparkling as the camera moves
+shadow-mapping|Use the view from a light to decide what is in shadow
+cascaded-shadow-maps|Keep nearby outdoor shadows sharp across large distances
+percentage-closer-filtering|Soften jagged shadow edges with nearby samples
+contact-hardening|Make shadows sharp near the feet and softer farther away
+shadow-bias|Fix striped shadows or shadows detached from objects|shadow acne peter panning
+ambient-occlusion|Darken creases and corners where light is blocked
+screen-space-ambient-occlusion|Add subtle corner shading using the depth image
+contact-shadows|Stop objects looking like they float above the floor
+global-illumination|Light a room indirectly with light bouncing off surfaces
+lightmaps|Bake lighting into textures for a static scene
+light-probes|Make moving objects pick up baked lighting
+color-bleeding|Let a red wall tint nearby white surfaces
+image-based-lighting|Light a model using a panoramic photo
+emissive-materials|Make a surface give off light
+translation|Move an object without rotating it
+uniform-scaling|Resize an object while keeping its proportions
+non-uniform-scaling|Stretch an object along one axis
+shear-transform|Slant a box sideways without rotating it
+yaw-rotation|Turn an object left and right
+pitch-rotation|Tilt an object up and down
+roll-rotation|Bank an object like a turning airplane
+pivot-rotation|Rotate a door around its hinge
+taper-deformation|Make one end of a model narrower
+bend-deformation|Curve a straight model into an arch
+twist-deformation|Wind a shape around its own axis
+lattice-deformation|Reshape a model by moving a surrounding cage

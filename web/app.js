@@ -53,6 +53,9 @@ import { page, areaPath, conceptPath, credit, logo } from './pages.js';
 import { dropdown } from './dropdown.js';
 import { agentExample } from './agent-example.js';
 import { mountExample, interactive } from './live/index.js';
+import { examplePrompt, parameterText } from './instructions.js';
+import { createSearch, normalize } from './search.js';
+import { examples, describeMenu } from './descriptions.js';
 
 const $ = (s) => document.querySelector(s);
 const icons = {
@@ -143,6 +146,7 @@ let current = document.body.dataset.area || 'all',
   count = 24,
   results = [],
   goal = '',
+  goalFromSearch = false,
   mode = 'Apply',
   preview = '',
   edited = false;
@@ -160,7 +164,8 @@ $('#app').innerHTML = `
   ${routeLink('nav:all', '/', logo + '<span>Tweakbook<small>See it. Tweak it. Prompt it.</small></span>', 'class="brand"')}
   ${button('menu', 'Menu', 'Browse library', 'mobile')}
   <div class="toolbar">
-    <label class="search">${icon('Search', 20)}<input id="q" autocomplete="off" aria-label="Search library" placeholder="Search concepts, styles, tools…"><kbd>/</kbd>${button('clear', 'X', 'Clear search')}</label>
+    <div class="search">${icon('Search', 20)}<input id="q" autocomplete="off" aria-label="Search library by name or description" role="combobox" aria-controls="sample-queries" aria-expanded="false" aria-autocomplete="list"><kbd>/</kbd>${button('clear', 'X', 'Clear search')}
+    <div id="examples" hidden><h2>Try a description</h2><div id="sample-queries" role="listbox" aria-label="Example searches"></div></div></div>
     <div class="tools">
     <button class="shuffle surprise" data-do="random" aria-label="Surprise me" title="Surprise me">${icon('Shuffle')}<span>Surprise me</span></button>
     <button class="primary" data-do="builder" aria-label="Prompt builder">${icon('Layers', 19)}<span>Prompt builder</span><b id="basket"></b></button></div>
@@ -223,53 +228,38 @@ function navigation() {
   $('nav .scroll').scrollTop = before;
   $('#basket').textContent = selected.size || '';
 }
-const normalize = (s) =>
-  s
-    .toLowerCase()
-    .replace(/[’']/g, '')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
-const toolNames = new Map(resources.map((r) => [normalize(r.title).replaceAll(' ', ''), r.id]));
-const keywords = new Map(
-  concepts.map((c) => [
-    c.id,
-    normalize(
-      [
-        areas[c.area][0],
-        c.topic,
-        c.tags,
-        ...(c.aliases || []),
-        ...c.resources.map((k) => library.get(k).title),
-        c.definition,
-        c.apply,
-        c.check,
-      ].join(' '),
-    ),
-  ]),
-);
-function rank(item, query) {
-  const title = normalize(item.title),
-    tags = normalize(item.tags || item.topic || '');
-  if (item.aliases?.some((name) => normalize(name) === query)) return 1001;
-  const exactTool = toolNames.get(query.replaceAll(' ', ''));
-  if (exactTool && item.resources) {
-    if (item.resources.includes(exactTool)) return 1000;
-    if (!title.split(' ').includes(query)) return 0;
-  }
-  const text = keywords.get(item.id) ?? normalize([item.description, item.topic, item.url].join(' '));
-  const words = query
-    .split(' ')
-    .filter((w) => !['a', 'the', 'to', 'is', 'my', 'and', 'i', 'in', 'for', 'how'].includes(w));
-  let score = 0;
-  for (const term of words) {
-    const word = term.length > 4 && !term.endsWith('ss') ? term.replace(/s$/, '') : term;
-    if (title.includes(word)) score += 12;
-    else if (tags.includes(word)) score += 7;
-    else if (text.includes(word)) score += 2;
-    else if (words.length < 3) return 0;
-    else score -= 2;
-  }
-  return title === query ? 1000 : title.includes(query) ? 100 + score : score;
+// Keep index construction off the first gallery paint, including on slow devices.
+let search;
+function prepareSearch() {
+  search ??= createSearch(window.tweakbook);
+}
+window.requestIdleCallback?.(prepareSearch);
+let suggestions = [],
+  match;
+function tryDescription(c) {
+  q.value = c.description;
+  browse();
+  q.focus();
+  q.select();
+}
+const closeExamples = describeMenu(q, () => suggestions, icon, tryDescription);
+function searchContext(query) {
+  const all =
+    query && (current !== 'all' || topic)
+      ? `<button class="link" data-do="search-all">Search all concepts for “${esc(q.value)}” ${icon('ArrowUpRight', 16)}</button>`
+      : '';
+  if (!match) return all;
+  const term = routeLink(
+    'open:' + match.id,
+    conceptPath(match.id),
+    esc(match.title) + icon('ChevronRight', 16),
+  );
+  return (
+    all +
+    `<section class="suggestion" aria-label="Suggested concept">
+    <div><div class="suggested-name">You might mean ${term}</div><p>${esc(match.apply)}</p></div>
+    <button class="secondary" data-do="use-match">${selected.has(match.id) ? icon('Layers', 16) + ' Open builder' : icon('Plus', 16) + ' Add to prompt'}</button></section>`
+  );
 }
 function browse(reset = true) {
   if (reset) {
@@ -301,12 +291,12 @@ function browse(reset = true) {
   const query = normalize(q.value);
   q.parentElement.classList.toggle('filled', !!q.value);
   results = source.filter((item) => !topic || item.topic === topic);
-  if (query)
-    results = results
-      .map((c) => [c, rank(c, query)])
-      .filter((pair) => pair[1] > 0)
-      .sort((a, b) => b[1] - a[1])
-      .map((pair) => pair[0]);
+  suggestions = examples(results);
+  match = null;
+  if (query) {
+    prepareSearch();
+    ({ items: results, match } = search(results, query));
+  }
   if (sort !== 'Curated') results.sort((a, b) => a.title.localeCompare(b.title) * (sort === 'A–Z' ? 1 : -1));
   setOrdering(
     ['Curated', 'A–Z', 'Z–A'].map((value) => ({
@@ -317,10 +307,7 @@ function browse(reset = true) {
   );
   $('h1').textContent = (mainNav[current] || areas[current])[0];
   $('#count').textContent = results.length;
-  $('#filter').innerHTML =
-    query && current !== 'all'
-      ? `<button class="link" data-do="search-all">Search all concepts for “${esc(q.value)}” ${icon('ArrowUpRight', 16)}</button>`
-      : '';
+  $('#filter').innerHTML = searchContext(query);
   $('.surprise').disabled = !results.length;
   updateAutoplay();
   paint();
@@ -438,6 +425,24 @@ function paint() {
     const empty = current === 'saved' && !saved.size;
     cards.innerHTML = `<div class="empty">${icon(empty ? 'Bookmark' : 'Search', 32)}<h2>${empty ? 'No saved concepts yet' : 'No matches found'}</h2>
     <p>${empty ? 'Use the bookmark on any concept to keep it here.' : 'Try a shorter search or clear the filters.'}</p>
+    ${
+      !empty && suggestions.length
+        ? '<div class="retry-search">' +
+          suggestions
+            .slice(0, 2)
+            .map(
+              (c) =>
+                '<button class="link" data-do="try:' +
+                c.id +
+                '">' +
+                icon('Search', 15) +
+                esc(c.description) +
+                '</button>',
+            )
+            .join('') +
+          '</div>'
+        : ''
+    }
     <button class="secondary" data-do="${empty ? 'nav:all' : 'reset'}">${empty ? 'Explore concepts' : 'Clear filters'}</button></div>`;
     return;
   }
@@ -511,16 +516,10 @@ dialog.addEventListener('close', () => {
   previews.refresh();
 });
 function parameters(c) {
-  const vals = settings(c);
-  return labs
-    .get(c.id)
-    .fields.map((f, i) => f.name + ' = ' + fmt(f, vals[i]))
-    .join('\n');
+  return parameterText(c, settings(c));
 }
 function instruction(c) {
-  const example = labs.get(c.id);
-  const action = example.prompt ? example.prompt(...settings(c)) : c.apply;
-  return 'Apply ' + c.title + '. ' + action + '\n\n' + parameters(c);
+  return examplePrompt(c, settings(c));
 }
 const pairings = [
   ['coyote-time', 'input-buffering', 'variable-jump-height', 'perceived-latency'],
@@ -859,6 +858,7 @@ function builder() {
     };
   $('#goal').oninput = (e) => {
     goal = e.target.value;
+    goalFromSearch = false;
     edited = false;
     update();
   };
@@ -893,11 +893,23 @@ async function copy(text) {
 function setSelection(ids) {
   selected.clear();
   for (const id of ids) selected.add(id);
+  if (!selected.size && goalFromSearch) {
+    goal = '';
+    goalFromSearch = false;
+  }
   edited = false;
   write('selected', [...selected]);
   navigation();
   for (const btn of cards.querySelectorAll('.add'))
     btn.outerHTML = selectButton(index.get(btn.dataset.do.split(':')[1]));
+  if (match) $('#filter').innerHTML = searchContext(normalize(q.value));
+}
+function addFromSearch(c) {
+  if (match && results.includes(c) && !goal.trim() && !edited) {
+    goal = q.value.trim();
+    goalFromSearch = true;
+  }
+  if (!selected.has(c.id)) setSelection([...selected, c.id]);
 }
 function act(action) {
   const [op, key] = action.split(':'),
@@ -939,10 +951,13 @@ function act(action) {
       topic = '';
       browse();
       break;
+    case 'try':
+      tryDescription(c);
+      break;
     case 'clear':
       q.value = '';
-      q.focus();
       browse();
+      q.focus();
       break;
     case 'grid':
     case 'list':
@@ -965,11 +980,17 @@ function act(action) {
       notify(saved.has(key) ? 'Saved to library' : 'Removed from saved');
       break;
     case 'add':
-      setSelection(selected.has(key) ? [...selected].filter((id) => id !== key) : [...selected, key]);
+      if (selected.has(key)) setSelection([...selected].filter((id) => id !== key));
+      else addFromSearch(c);
       notify(selected.has(key) ? 'Added to prompt' : 'Removed from prompt');
       break;
+    case 'use-match':
+      if (!match) break;
+      addFromSearch(match);
+      builder();
+      break;
     case 'pick':
-      if (!selected.has(key)) setSelection([...selected, key]);
+      addFromSearch(c);
       builder();
       break;
     case 'remove':
@@ -1032,7 +1053,8 @@ function act(action) {
     case 'help':
       modal(
         `<div class="info"><h2 id="modal-title">Tweakbook</h2><p>An interactive encyclopedia for people who build things.</p>
-        <h3>See it. Tweak it. Prompt it.</h3><p>Search by name, problem or tool. Use All topics to find a topic by name. Press / to search, Enter to open the first result or Escape to close a panel.</p>
+        <h3>Find the words</h3><p>Describe a problem like “the page jumps when images load” or search by term or tool. Choose a suggested concept to explore it. Add to prompt beside a suggestion uses your search as the task if the task is empty. Search works locally.</p>
+        <p>Press / to search. Use the arrow keys and Enter to try a description. With text in the box, Enter opens the first result. Escape closes a panel. Use All topics to narrow your search.</p>
         <h3>Explore a concept</h3><p>Follow the tip above a hands-on example. Try a keyboard shortcut, drag a subject in a photo or approve a request in Agentic UI. The examples run locally. Reset restores the original settings.</p>
         <p>Toggle autoplay beside the result count. Reduced motion in the sidebar stops animations and disables playback. You can still drag the timeline to inspect a frame. Choose Use frame to apply a preview value to your prompt. Press Listen in a sound example to hear it.</p>
         <h3>Build a prompt</h3><p>Use + to combine concepts. Choose Apply, Learn or Review in the builder, add a task, then copy the draft to the tool of your choice.</p>
@@ -1047,7 +1069,7 @@ menu.onclose = () => {
 };
 const mobile = matchMedia('(max-width: 680px)');
 function adjustSearch() {
-  q.placeholder = mobile.matches ? 'Search library…' : 'Search concepts, styles, tools…';
+  q.placeholder = mobile.matches ? 'Describe or search…' : 'Search by name or describe what you want…';
 }
 mobile.onchange = adjustSearch;
 adjustSearch();
@@ -1085,6 +1107,7 @@ const setOrdering = dropdown($('#ordering'), 'Sort by', 'ArrowUpDown', icon, (va
   browse();
 });
 q.oninput = () => browse();
+window.addEventListener('popstate', closeExamples);
 document.addEventListener('keydown', (e) => {
   if (dialog.open || menu.open || e.target.closest('.topic-query')) return;
   if (e.key === 'Escape' && document.activeElement === q) {
@@ -1120,6 +1143,7 @@ function visit(item, replace = false) {
 function updateMetadata(meta) {
   document.title = meta.title;
   $('link[rel="canonical"]').href = meta.url;
+  $('link[rel="alternate"]').href = meta.url + 'index.md';
   $('meta[name="description"]').content = meta.description;
   for (const key of ['title', 'url', 'description']) $('meta[property="og:' + key + '"]').content = meta[key];
   $('script[type="application/ld+json"]').textContent = JSON.stringify(meta.structured);

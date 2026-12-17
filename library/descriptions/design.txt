@@ -1,0 +1,73 @@
+visual-hierarchy|Everything looks equally important and nothing stands out|no focus busy layout draw attention website pop
+negative-space|My page feels cluttered and needs breathing room|cramped crowded too busy messy clean minimalist whitespace screen layout interface
+asymmetrical-balance|Balance a big image with a small bold heading
+figure-and-ground|The subject disappears into the background
+gestalt-proximity|Show which label belongs to which value without borders
+gestalt-similarity|Make related items look like they belong together
+common-region|Group related controls inside a shared box
+visual-rhythm|Repeat shapes and gaps to guide the eye
+modular-grid|Line up cards in consistent rows and columns
+optical-alignment|The icon looks crooked even though the edges line up
+closure|Let the eye fill in missing parts of a shape
+continuation|Guide the eye along an implied line
+information-hierarchy|Decide what readers need first and what can wait
+visual-weight|Make one element draw more attention than the rest
+optical-center|The play icon is centered but looks off|misaligned centre triangle
+alignment|Line up text and pictures along one edge
+gutters|Adjust the space between columns
+aspect-ratio|Keep an image in proportion when resizing
+spacing-scale|Make padding and margins consistent across screens
+type-scale|Make headings and body text look distinct|font sizes hierarchy
+line-length|My paragraphs are too wide to read comfortably|characters per line
+leading|My text feels cramped between lines|line spacing vertical paragraph tight close together readable
+tracking|Space out cramped letters across a whole word|font text even gaps close together crowded
+kerning|Fix the space between two letters|uneven gap letters too close logo pair font
+baseline-grid|Line up rows of text across columns
+font-pairing|Choose two fonts that work well together
+tabular-figures|The numbers move when they change|jumping digits counter timer shifting price widths aligned updates slider label
+hanging-punctuation|Let quotation marks sit outside the text edge
+widows-and-orphans|Avoid a single word stranded on the last line
+x-height|Why do two fonts at the same size look different
+cap-height|Match an icon to the height of capital letters
+ascenders-and-descenders|Leave room for the tails of letters above and below
+variable-fonts|Change font weight or width smoothly
+line-clamping|Cut long text off after three lines with dots|ellipsis truncate
+complementary-colors|Pair opposite colors so they pop
+color-temperature|Make a palette feel warmer or cooler
+analogous-colors|Choose neighboring colors that blend together
+value-grouping|Simplify a scene into light and dark shapes
+chroma-hierarchy|Make one vivid color stand out against muted tones
+simultaneous-contrast|The same color looks different on two backgrounds
+semantic-color|Use consistent colors for success warnings and errors
+perceptual-color-scales|Make the steps between shades look equally spaced
+60-30-10-balance|Choose how much of each of three colors to use
+design-tokens|Change shared colors and spacing in one place
+component-variants|Create sizes and states of the same button
+atomic-design|Build a whole page from reusable small pieces
+content-stress-testing|Check if long names or translations break the layout
+icon-family|Make icons look like a matching set
+responsive-composition|Rearrange content to fit a phone screen|responsive layout mobile desktop
+linear-gradient|Fade one color into another across a straight line
+radial-gradient|Fade color out from the center like a glow
+conic-gradient|Wrap colors around a circle like a color wheel
+hard-color-stops|Create sharp stripes with a gradient
+reflected-gradient|Mirror the fade on both sides of a line
+off-center-radial-gradient|Move a soft spot of light toward a corner
+corner-radius|Round the corners of a box
+chamfer|Cut the corners off at an angle
+inset-border|Put an outline inside the edge of a shape
+offset-outline|Leave a gap between a shape and its outline
+cast-shadow|Make a card look lifted off the page|drop shadow elevation
+dashed-stroke|Break an outline into small dashes
+triadic-palette|Choose three evenly spaced colors on a wheel
+square-palette|Choose four evenly spaced colors
+split-complementary-palette|Pair a color with two near its opposite
+tetradic-rectangle|Combine two pairs of opposite colors
+monochromatic-palette|Build a palette from shades of one color
+saturation-ramp|Go from dull gray to a vivid color
+regular-polygon|Draw a shape with equal sides and angles
+star-polygon|Change the number and length of star points
+scalloped-edge|Give a badge a wavy rounded edge
+concentric-rings|Draw nested circles around the same center
+sunburst|Draw rays spreading out from the center
+dot-matrix-logo|Build a logo from a grid of dots

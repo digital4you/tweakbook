@@ -1,0 +1,44 @@
+agent-tree|See which agent started each subtask|hierarchy workers parent children
+trace-waterfall|Find which tool call made the agent slow
+tool-call-card|Show what a tool received and what it returned
+task-timeline|Show what the agent has done so far in order
+context-map|See which files and messages the agent is using
+artifact-preview|Inspect the file the agent created without leaving chat
+streaming-response|Show an answer word by word as it arrives
+activity-indicator|Tell if the agent is working or stuck
+evidence-links|Link each claim in an answer to its evidence
+run-summary|Show what changed after an agent finished
+approval-gate|Make the agent ask me for permission before changing files|confirm approve approval human pause action
+agent-handoff|Pass a task to another agent without losing progress
+decision-inbox|Collect all requests waiting for my approval
+change-preview|See exactly what the AI wants to edit before accepting|diff changes
+run-cancellation|Stop a running agent safely
+checkpoint-and-resume|Continue a long task from the last saved step
+scoped-retry|Retry just the failed step without repeating successful work
+editable-plan|Let me change the agent plan before it starts
+budget-indicator|Show how much time or money the agent has left
+clarification-request|Have the AI ask a question instead of guessing
+permission-scope|Limit which tools or folders an agent can access
+batch-approval|Approve several similar actions at once
+dry-run|See what would happen without making real changes
+input-redaction|Hide sensitive details before sending text to an agent
+conflict-resolution|The agent changed a file I was also editing
+human-escalation|Hand a difficult case to a person
+tool-fallback|Use another tool when the first one fails
+replay-from-event|Run again from a specific point in the history
+run-branching|Try two different paths from the same saved state
+undo-window|Give me a few seconds to reverse an agent action
+context-pinning|Keep important instructions visible throughout a long chat
+structured-output-repair|Fix an AI response that contains invalid JSON
+dependency-gate|Wait until earlier tasks finish before starting a step
+intent-routing|Send each request to the right specialist
+parallel-sectioning|Split a document between agents working at the same time
+majority-voting|Choose the answer most agents agree on
+evaluator-loop|Have one agent review another until the result passes
+dynamic-delegation|Decide which workers to call as new tasks appear
+tool-selection|Help the agent choose the right tool for a task
+context-compaction|Shorten a long chat without losing key decisions
+state-snapshot|Save the entire agent state at a point in time
+state-delta|Show only what changed in the last step
+run-termination|Stop an agent from looping forever
+critic-disagreement|Show where two reviewers disagree

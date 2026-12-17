@@ -1,0 +1,55 @@
+coyote-time|Let players jump just after walking off a ledge|late jump edge platform fall forgiving missed
+hitstop|Make punches feel heavier by freezing briefly on impact|combat hits attacks lack weight weak pause
+impact-frame|Flash a bold pose at the exact moment a hit lands
+input-buffering|Remember a jump pressed too early before landing|missed inputs unresponsive forgiving
+variable-jump-height|Jump higher when I hold the button longer
+apex-hang-time|Let the player float briefly at the top of a jump
+air-control|Steer a character while jumping
+corner-correction|Stop the player catching their head on a platform edge
+jump-arc|Tune how high and far the character jumps
+camera-dead-zone|Keep the camera still when the player moves a little|jitter shaky
+camera-look-ahead|Show more of the path in front of the player
+fixed-timestep|My game runs faster on high frame rate displays|physics framerate independent
+telegraphing|Warn the player before an enemy attacks
+invincibility-frames|Prevent repeated damage immediately after getting hit|iframes dodge
+hitbox-and-hurtbox|Attacks hit when they look like they missed
+animation-canceling|Let a player interrupt an attack with a dodge
+stagger|Make an enemy flinch and lose their action
+damage-falloff|Reduce weapon damage over long distances
+difficulty-curve|Make a game harder without sudden spikes
+checkpoint-placement|Avoid replaying too much after dying
+risk-and-reward|Make a dangerous shortcut worth taking
+core-loop|What does the player keep doing over and over
+positive-feedback-loop|Winning gives the leader an even bigger advantage|snowball
+negative-feedback-loop|Help losing players catch up|rubber banding
+sources-and-sinks|Balance how much currency players earn and spend|game economy inflation
+horizontal-progression|Unlock new ways to play without just getting stronger
+emergent-gameplay|Let simple rules create surprising player strategies
+environmental-storytelling|Tell a story through objects and clues in the level
+level-landmarks|Help players navigate using distinctive scenery
+fog-of-war|Hide unexplored parts of a game map
+procedural-generation|Create different levels from a random seed
+manhattan-distance|Count grid steps without moving diagonally
+chebyshev-distance|Count diagonal steps the same as straight ones
+euclidean-range|Show everything inside a circular attack radius
+octile-distance|Make diagonal travel cost a bit more on a grid
+minimum-attack-range|Prevent a ranged attack from hitting nearby tiles
+cone-targeting|Attack everything in a fan in front of the character
+line-attack|Hit a straight row of enemies
+cross-blast|Make an explosion travel in four directions
+cardinal-movement|Move only up down left and right
+diagonal-movement|Move between tiles that touch at the corners
+leaper-movement|Jump over pieces like a chess knight
+movement-cost|Make walking through mud use more movement points
+health-regeneration|Recover lost health over time
+shield-recharge-delay|Wait after taking damage before the shield refills
+stamina-drain|Limit how long the player can sprint
+mana-cost|Spend magic points to cast a spell
+ability-cooldown|Make players wait before using an ability again
+magazine-reload|Balance shots per clip against time spent reloading
+combo-multiplier|Reward a streak of successful hits
+critical-hit|Give attacks a chance to deal extra damage
+armor-mitigation|Reduce incoming damage with armor
+damage-over-time|Make poison hurt a little every second
+resource-decay|Lose unused resources gradually over time
+experience-curve|Make later levels require more experience points

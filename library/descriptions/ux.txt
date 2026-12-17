@@ -1,0 +1,74 @@
+progressive-disclosure|Hide advanced options until people need them|too many settings simplify form show more
+optimistic-ui|Make a like feel instant before the server replies|update immediately slow save rollback
+perceived-latency|Make a slow app feel faster while waiting
+information-scent|Help people predict where a link will take them
+touch-target|My buttons are hard to tap on a phone|tiny fingers miss clickable area click small
+layout-shift|The page jumps when images load|content shifts buttons move while loading
+hover-intent|Menus open accidentally when the mouse passes over
+scroll-snapping|Make scrolling stop exactly on each card
+drag-threshold|A small movement turns my click into a drag
+long-press|Hold a button down to reveal extra actions
+fittss-law|Make important controls quicker to reach and click
+hicks-law|Too many choices make it hard to decide|menu options overwhelming
+affordance|People cannot tell the button is clickable
+signifier|Show where to grab an item to drag it
+natural-mapping|Arrange controls to match what they operate
+recognition-over-recall|Let people pick from visible choices instead of remembering
+forgiving-input|Accept phone numbers with or without spaces
+undo|Let me reverse an accidental delete
+error-prevention|Stop people from making costly mistakes before they happen
+inline-validation|Show what is wrong next to each form field
+empty-states|What should people see when there is no data yet|no results blank screen first use
+skeleton-loading|Show gray placeholder shapes while content loads|loading shimmer skeleton screen
+direct-manipulation|Drag items to rearrange a list|drag drop reorder
+command-palette|Press a shortcut to search and run actions|command k launcher
+breadcrumbs|Show where I am in a nested site
+contextual-help|Explain a confusing field right beside it
+peak-end-rule|Make the most memorable moment and ending count
+sensible-defaults|Preselect the most useful settings for new users
+keyboard-navigation|Use the whole page without a mouse
+focus-management|Return focus to the button after closing a dialog
+visible-focus|Show which control is selected when I press Tab
+accessible-names|Give icon buttons a name screen readers can say
+reduced-motion|Stop animations for people who get motion sick|disable movement dizziness
+alternative-text|Describe images for people who cannot see them|alt text
+live-regions|Announce updates to screen readers without moving focus
+text-contrast|The text is too faint to read on this background
+reflow|Keep text readable when zooming without horizontal scrolling
+redundant-encoding|Show errors without relying on color alone|color blind
+onboarding-flow|Help new users complete their first task
+file-upload|Let people pick files and retry failed uploads
+filter-controls|Narrow results and show which filters are active
+form-submission|Keep my answers when submitting a form fails
+settings-page|Organize preferences and explain what each setting affects
+modal-dialog|Ask for a decision in a popup over the page
+accordion|Expand and collapse answers in an FAQ
+notification-center|Keep unread alerts together in one place
+pricing-comparison|Help people compare plans and prices side by side
+subscription-cancellation|Let customers stop a recurring subscription
+dashboard-review|Show what needs attention on a dashboard
+missing-page-recovery|Help people recover from a broken link|404 page not found
+radio-group|Let people select only one of several visible options
+mixed-checkbox|Show that only some items are checked|indeterminate select all
+switch-control|Turn a setting on or off instantly
+tab-list|Switch between sections in the same space using tabs
+listbox|Choose an option from a keyboard navigable list
+combobox|Search inside a dropdown as I type|autocomplete suggestions
+menu-button|Open a list of actions from a single button
+tooltip|Show a short hint on hover or focus
+spinbutton|Adjust a number with plus and minus controls
+multi-thumb-slider|Drag two handles to set a price range
+tree-view|Browse folders that expand to show children
+data-grid-navigation|Move between spreadsheet cells with the arrow keys
+carousel|Swipe through a row of pictures one at a time
+toolbar|Group editing actions in a compact row
+window-splitter|Drag a divider to resize two panels
+toggle-button|Press the same button to turn a mode on and off
+alert-banner|Show an important warning across the top of a page
+progress-bar|Show how much of a task is finished
+meter-control|Show how close a value is to a limit
+pagination|Split long results into numbered pages
+skip-link|Jump straight past navigation to the main content
+disclosure-navigation|Open a group of navigation links on demand
+keyboard-shortcut-hint|Teach shortcuts next to menu actions
+password-visibility|Let me check the password I just typed

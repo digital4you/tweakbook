@@ -1,0 +1,48 @@
+few-shot-prompting|Show the AI examples of the replies I want|match format sample input output
+context-selection|Decide what background information the model needs
+output-contract|Make the AI return valid JSON in a consistent format|structured response schema
+source-grounding|Stop the AI making up facts and fake citations|hallucinations invents sources use only documents
+constraint-priority|Tell the model which instruction wins when requirements conflict
+task-decomposition|Break a complex request into smaller manageable steps
+contrast-examples|Show a good and bad answer so the model sees the difference
+evaluation-rubric|Give clear criteria for scoring AI answers
+critique-and-revision|Ask the AI to review and improve its own draft
+assumption-tracking|Make the model state what it is assuming
+prompt-ablation|Find which part of a prompt actually helps
+structured-extraction|Pull names dates and amounts out of unstructured text
+zero-shot-prompting|Ask for a task without giving examples
+role-prompting|Ask the model to respond as a specific expert
+prompt-chaining|Use one AI response as the input to the next step
+retrieval-augmented-generation|Find relevant documents before answering a question|rag knowledge base
+prompt-delimiters|Separate instructions from quoted text clearly
+self-consistency-sampling|Ask several times and compare the answers
+abstention-rule|Have the AI say it does not know when evidence is missing|avoid guessing
+negative-constraints|Tell the AI what to avoid in the output
+prompt-templates|Reuse a prompt with blanks for changing details
+pairwise-evaluation|Choose between two answers using the same criteria
+multimodal-grounding|Ask the model to point to details in an image
+meta-prompting|Get the AI to help me write a better prompt|improve my prompt
+first-principles|Start from basic facts and build an explanation
+counterexample|Find one case that disproves a general claim
+inversion|Work backwards from what would make a plan fail
+second-order-effects|Think through what happens after the immediate result
+opportunity-cost|Consider what I give up by choosing this option
+vacuous-truth|A rule holds because nothing meets its condition
+retrieval-practice|Test what I remember without looking at my notes
+spaced-repetition|Review material at increasing intervals so I remember it
+interleaving|Mix different types of exercises during practice
+worked-example|Show me a solved problem step by step
+teach-back|Check understanding by explaining it in my own words
+transfer-of-learning|Apply what I learned to a different situation
+modus-ponens|Use a true condition to conclude the predicted result
+modus-tollens|Rule out a condition because its required result is absent
+affirming-the-consequent|Mistake a possible cause for the only explanation
+denying-the-antecedent|Assume a result cannot happen in any other way
+disjunctive-syllogism|Eliminate one of two possibilities to establish the other
+hypothetical-syllogism|Chain two if then statements together
+false-dilemma|Someone presents only two choices when there are more
+circular-reasoning|An argument assumes the very thing it tries to prove
+hasty-generalization|Draw a broad conclusion from too few examples
+appeal-to-popularity|Assume something is true because everyone believes it
+post-hoc-fallacy|Assume the first event caused the next just because it came earlier
+equivocation|The same word changes meaning halfway through an argument

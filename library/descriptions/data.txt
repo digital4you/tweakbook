@@ -1,0 +1,48 @@
+small-multiples|Compare groups with a separate mini chart for each
+position-encoding|Make small differences easy to compare on the same scale
+direct-labeling|Put names next to lines instead of using a legend
+zero-baseline|The bars exaggerate small differences because the axis is cut off
+logarithmic-scale|Show very small and very large values on the same chart
+slope-chart|Compare how rankings change between two dates
+diverging-bars|Show gains and losses on opposite sides of zero
+heatmap|Use colored cells to show busy times and hot spots
+histogram|Group measurements into ranges to show their distribution
+scatterplot|See if two measurements are related using dots
+uncertainty-band|Show a range around a forecast line
+annotation|Point out an important event on a graph
+selection-bias|The people in my sample do not represent everyone
+survivorship-bias|We only looked at successes and missed the failures
+confounding|A third factor might explain why two values move together
+simpsons-paradox|The overall trend reverses when I split the data into groups
+base-rate|Account for how common something was before seeing the evidence
+median|Find the middle value when outliers distort the average
+interquartile-range|Measure how spread out the middle half of the data is
+regression-to-the-mean|Extreme results become more ordinary on the next attempt
+random-assignment|Divide participants into test groups by chance
+holdout-data|Keep examples aside to evaluate a model on unseen data
+data-leakage|My model used information it would not have at prediction time
+cohort-analysis|Compare users who signed up in different months
+line-chart|Show a trend over time
+area-chart|Fill the area under a trend line
+lollipop-chart|Compare categories with a dot at the end of each stick
+bubble-chart|Show a third measurement through the size of each dot
+radar-chart|Compare many traits on axes around a circle
+pie-chart|Show shares of a whole as slices
+donut-chart|Show percentages in a ring with a number in the center
+stacked-bar|Show how each total breaks down into parts
+waffle-chart|Show a percentage by filling a grid of squares
+bullet-chart|Compare a result against a target on a compact bar
+waterfall-chart|Explain how increases and decreases add up to the final total
+step-chart|Show a value that stays flat then jumps at specific times
+arithmetic-mean|Add the values and divide by how many there are
+geometric-mean|Find the average growth factor over several periods
+harmonic-mean|Calculate average speed for equal distances
+population-variance|Average the squared distances from the mean
+standard-deviation|Measure typical spread around the average in the original units
+range-statistic|Find the difference between the highest and lowest values
+root-mean-square|Measure signal strength without positive and negative values cancelling
+mean-absolute-deviation|Find the average absolute distance from the mean
+coefficient-of-variation|Compare relative spread across different scales
+z-score|How many standard deviations from average is this value
+percentage-change|How much did the value rise or fall in percent
+trimmed-mean|Remove extreme values from both ends before averaging

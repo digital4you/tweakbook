@@ -1,0 +1,48 @@
+three-act-structure|Give my story a beginning a confrontation and a resolution
+inciting-incident|Start the story with an event that changes everything
+setup-and-payoff|Plant a detail early that matters later
+dramatic-irony|Let the audience know something a character does not
+subtext|Have characters say one thing while meaning another
+character-foil|Reveal a character's traits by contrasting them with someone else
+unreliable-narrator|Make the reader doubt the person telling the story
+in-medias-res|Start the story in the middle of the action
+scene-and-sequel|Give a character time to react and decide after a setback
+show-through-action|Show a character's feelings through actions instead of explaining|show dont tell
+narrative-distance|Bring the reader closer to a character's inner thoughts
+motif|Repeat an image throughout a story to build meaning
+inverted-pyramid|Put the most important news first
+active-voice|Make it clear who did what|passive writing direct sentences
+parallel-structure|Make every item in a list follow the same grammar
+concrete-language|Replace vague claims with details people can picture|generic text specific examples
+topic-sentences|Start each paragraph with its main point
+sentence-rhythm|My writing sounds robotic and every sentence feels the same|vary length flow
+reverse-outline|Find gaps by summarizing each paragraph after writing
+audience-design|Explain a technical idea to beginners without jargon|simple language understand child reader
+microcopy|Write clearer button labels and error messages
+problem-solution-structure|Explain the problem before pitching the fix
+analogy|Explain a new idea by comparing it to something familiar
+voice-and-tone|Make the wording sound warmer and less formal|friendly human conversational characters dialogue all sound same
+anaphora|Repeat the same words at the beginning of each sentence
+epistrophe|End several sentences with the same phrase
+anadiplosis|Start the next sentence with the last word of the previous one
+chiasmus|Repeat an idea with the order reversed
+asyndeton|Leave out conjunctions to speed up a list
+polysyndeton|Put and between every item for emphasis
+antithesis|Put opposite ideas side by side in matching phrases
+alliteration|Use words that start with the same sound
+assonance|Repeat vowel sounds across nearby words
+onomatopoeia|Use words that sound like the noises they describe
+caesura|Put a strong pause in the middle of a line
+internal-rhyme|Make words rhyme inside a single line
+metaphor|Describe one thing as if it were another
+simile|Compare two things using like or as
+personification|Give a nonhuman object human feelings or actions
+hyperbole|Exaggerate wildly for emphasis
+litotes|Make a point by denying its opposite
+oxymoron|Put two contradictory words together
+metonymy|Refer to something by a closely associated name
+synecdoche|Use one part of something to represent the whole
+apostrophe|Address someone absent as if they could hear
+synaesthesia|Describe one sense using another like a loud color
+zeugma|Use a single verb in two different senses at once
+rhetorical-question|Ask a question to make a point without expecting an answer

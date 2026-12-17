@@ -1,0 +1,226 @@
+export const normalize = (s) =>
+  s
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[’']/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+const filler = new Set(
+  (
+    'a an the to is am are was were be being do does did dont doesnt didnt ' +
+    'i me my mine im we our you your it its he she they them this that these those there ' +
+    'for of on at in as by with from and or but about into out up so can cant could would should ' +
+    'how what whats why which where when while if then than please get gets got want need like make ' +
+    'help show feel feels look looks just call called thing things name term effect known people ' +
+    'very too really more much some something stuff have has had still keep keeps'
+  ).split(' '),
+);
+
+// Normalize common ways of describing the same thing. Keep meaningful distinctions
+// (before vs after, one vs all) for queries such as early and late jumps.
+const forms = new Map();
+for (const group of [
+  'photo photograph photos photographs picture pictures image images',
+  'hallucination hallucinate hallucinations hallucinating hallucinates',
+  'element elements items item',
+  'website site webpage page pages websites',
+  'app application apps',
+  'layout layouts',
+  'ai model llm chatbot gpt chatgpt',
+  'agent assistant agents',
+  'answer reply replies response answers responses',
+  'button buttons btn',
+  'cursor pointer mouse',
+  'move moving moves moved movement movements motion',
+  'change changing changes changed',
+  'shift shifts shifting shifted',
+  'jump jumps jumped jumping',
+  'type typing typed types',
+  'key keystroke keystrokes keypress keypresses keys',
+  'run runs running fired firing fires trigger triggers triggered triggering',
+  'press pressing presses pressed',
+  'search searching searches searched',
+  'replace replacing replaces replaced overwrite overwrites overwriting',
+  'slow slower slowly sluggish laggy',
+  'fast faster quickly quick',
+  'return returns returning returned',
+  'ask asking asks asked',
+  'edit editing edits edited',
+  'file files',
+  'clutter cluttered crowded busy messy',
+  'cramped tight tightly squished squeezed',
+  'gap gaps space spaces spaced spacing',
+  'letter letters',
+  'blurry blur blurred blurring fuzzy',
+  'focus focused focussed',
+  'send sent sends sending',
+  'spam spammed spamming',
+  'toward towards',
+  'make made making makes',
+  'delay delays delayed delaying wait waiting waits',
+  'color colors colour colours',
+  'center centered centre centred',
+  'grey gray',
+  'size sizes sizing',
+  'small smaller tiny little',
+  'large larger big bigger huge',
+  'number numbers digit digits numerals',
+  'animate animates animated animation animations animating',
+  'smooth smoothly smoother fluid',
+  'background backgrounds backdrop',
+  'appear appearing appears appeared reveal reveals enter entrance entrances',
+  'bounce bounces bouncing bouncy springy',
+  'fade fading fades faded',
+  'swipe swiping swipes',
+  'line lines',
+  'load loads loading loaded',
+  'ledge ledges edge edges',
+  'leave leaves leaving',
+  'stop stops stopped stopping prevent prevents avoid avoiding',
+  'walk walks walking',
+  'land landing lands',
+  'switch switching switches',
+  'limit limits limiting',
+  'error errors mistakes mistake',
+  'talk talks talking speak speaking speaks speech',
+  'quiet quieter lower softer',
+  'loud louder noisy',
+  'write writing written writes',
+  'word words wording',
+  'repeat repeated repeating repeats',
+  'important importance',
+  'scroll scrolling scrolled scrolls',
+  'equal equally same',
+  'turn turning turns',
+  'click clicks clicking clicked',
+  'drag dragging drags dragged',
+  'save saves saving saved',
+  'draw drawing draws drawn',
+  'prompt prompts prompting',
+  'proof evidence',
+  'fact facts factual',
+]) {
+  const [base, ...others] = group.split(' ');
+  for (const word of others) forms.set(word, base);
+}
+function terms(s) {
+  const words = s
+    .replace(/\bone (by one|after (the other|another))\b/g, 'one sequence')
+    .split(' ')
+    .filter((w) => w && !filler.has(w));
+  return [
+    ...new Set(
+      words.map((w) => forms.get(w) ?? (w.length > 4 && !w.endsWith('ss') ? w.replace(/s$/, '') : w)),
+    ),
+  ];
+}
+
+// One insertion, deletion, substitution or adjacent transposition.
+function near(word, other) {
+  if (Math.abs(word.length - other.length) > 1) return false;
+  if (word.length < other.length) return near(other, word);
+  let i = 0;
+  while (i < other.length && word[i] === other[i]) i++;
+  if (word.length !== other.length) return word.slice(i + 1) === other.slice(i);
+  return (
+    word.slice(i + 1) === other.slice(i + 1) ||
+    (word[i] === other[i + 1] && word[i + 1] === other[i] && word.slice(i + 2) === other.slice(i + 2))
+  );
+}
+
+// Titles, descriptions and tags are intentional search terms. A passing
+// mention in a check or a resource title should carry much less weight.
+const titleWeight = 9,
+  tagWeight = 6;
+export function createSearch({ concepts, disciplines, resources, sheets }) {
+  const tools = new Map(resources.map((r) => [normalize(r.title).replaceAll(' ', ''), r]));
+  const library = new Map(resources.map((r) => [r.id, r.title]));
+  const names = new Map(),
+    postings = new Map(),
+    titleWords = new Set();
+  const add = (c, text, weight) => {
+    if (!text) return;
+    for (const word of terms(normalize(text))) {
+      if (weight === titleWeight) titleWords.add(word);
+      if (!postings.has(word)) postings.set(word, new Map());
+      const matches = postings.get(word);
+      matches.set(c, Math.max(weight, matches.get(c) ?? 0));
+    }
+  };
+  for (const c of [...concepts, ...resources, ...sheets]) {
+    const title = normalize(c.title),
+      aliases = (c.aliases || []).map(normalize);
+    names.set(c, { title, aliases, phrase: normalize(c.description || '') });
+    add(c, [title, ...aliases].join(' '), titleWeight);
+    add(c, c.description, 8);
+    add(c, c.tags, tagWeight);
+    add(
+      c,
+      [c.topic, disciplines[c.area]?.[0], c.url, ...(c.resources || []).map((id) => library.get(id))].join(
+        ' ',
+      ),
+      4,
+    );
+    add(c, c.definition, 4);
+    add(c, [c.apply, c.check].join(' '), 2);
+  }
+  function lookup(word) {
+    if (postings.has(word)) return postings.get(word);
+    if (word.length < 5 || word.length > 30) return;
+    for (const candidate of titleWords) if (near(word, candidate)) return postings.get(candidate);
+  }
+  return (source, query) => {
+    const words = terms(query).slice(0, 32);
+    const tool = tools.get(query.replaceAll(' ', ''));
+    const hits = new Map();
+    for (const word of words) {
+      const matches = lookup(word);
+      if (!matches) continue;
+      const rarity = Math.log(1 + concepts.length / matches.size);
+      for (const [item, weight] of matches) {
+        let hit = hits.get(item);
+        if (!hit) hits.set(item, (hit = { score: 0, count: 0, strong: 0 }));
+        hit.score += weight * rarity;
+        hit.count++;
+        if (weight >= tagWeight) hit.strong++;
+      }
+    }
+    const ranked = [];
+    // Allow extra words in a sentence but avoid guesses based on one word.
+    const minimum = Math.min(words.length, Math.max(2, Math.ceil(words.length * 0.4)));
+    for (const item of source) {
+      const { title, aliases, phrase } = names.get(item);
+      const hit = hits.get(item);
+      // Literal lookups always precede word matches, regardless of query length.
+      let priority = 0;
+      if (title === query) priority = 6;
+      else if (aliases.includes(query)) priority = 5;
+      else if (tool && item.resources) {
+        if (!item.resources.includes(tool.id)) continue;
+        priority = 4;
+      } else if (phrase === query) priority = 3;
+      else if (title.startsWith(query) || aliases.some((a) => a.startsWith(query))) priority = 2;
+      else if (title.includes(' ' + query)) priority = 1;
+      else if (!hit || hit.count < minimum || (!hit.strong && hit.count < words.length)) continue;
+      let score = hit ? hit.score * (1 + hit.count / words.length) + hit.strong * 5 : 0;
+      if (phrase.includes(query)) score += 20;
+      ranked.push({ item, score, hit, priority });
+    }
+    // Keep curated order among matching title prefixes. A single letter
+    // shouldn't push a visible preview out of the first page of results.
+    ranked.sort((a, b) => b.priority - a.priority || (a.priority ? 0 : b.score - a.score));
+    const best = ranked[0];
+    const describe =
+      best?.item.area &&
+      !tool &&
+      (best.priority === 3 ||
+        (best.priority === 0 && best.hit.strong && best.hit.count >= Math.max(2, words.length * 0.5)));
+    const cutoff = describe ? best.score * 0.43 : 0;
+    return {
+      items: ranked.filter((r) => r.score >= cutoff).map((r) => r.item),
+      match: describe ? best.item : null,
+    };
+  };
+}

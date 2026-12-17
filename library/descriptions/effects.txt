@@ -1,0 +1,39 @@
+particle-systems|Make lots of small sparks appear move and fade
+gpu-particles|Simulate thousands of particles without slowing the CPU
+modular-emitters|Control flames smoke and embers separately in one effect
+flipbook-textures|Play an explosion from a grid of animation frames
+soft-particles|Remove the hard line where smoke meets the ground
+fluid-simulation|Make liquid flow around an obstacle
+smoke-and-fire|Make hot flames rise and turn into smoke
+impact-effects|Show sparks and dust where something hits
+screen-space-effects|Apply an effect directly to the camera image
+rigid-body-dynamics|Make solid objects fall spin and collide
+vehicle-suspension|Make a car bounce over bumps and settle
+soft-body-dynamics|Make a soft object deform and wobble on impact
+structural-destruction|Make a building collapse when its supports break
+fracture|Split a solid object into broken pieces
+debris|Scatter small fragments after a collision
+cone-emission|Spray particles forward within an angle
+line-emitter|Emit particles along an entire edge
+radial-explosion|Blast fragments outward from a single point
+vortex-field|Pull particles into a swirling whirlpool
+fountain-spray|Shoot droplets upward and let them arc back down
+turbulent-drift|Let smoke wander in irregular currents
+particle-attraction|Pull particles toward a point
+particle-repulsion|Push particles away from the cursor
+ribbon-trail|Leave a continuous streak behind a moving object
+wind-shear|Make particles drift at different speeds depending on height
+orbital-particles|Make particles circle a central point
+spark-shower|Send glowing sparks raining down
+projectile-motion|Predict the curved path of a thrown ball
+free-fall|Calculate how far something falls under gravity
+terminal-velocity|Make a falling object stop accelerating
+coefficient-of-restitution|Decide how high a ball bounces after hitting the floor
+kinetic-friction|Make a sliding object slow down on a rough surface
+simple-harmonic-motion|Make a mass oscillate on an ideal spring
+critical-damping|Settle as quickly as possible without bouncing past the target
+centripetal-acceleration|Calculate the inward acceleration needed to turn in a circle
+oblique-reflection|Bounce off an angled wall
+inclined-plane|Calculate how fast an object slides down a ramp
+uniform-acceleration|Change speed by the same amount each second
+quadratic-drag|Make air resistance increase with the square of speed

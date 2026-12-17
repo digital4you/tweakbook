@@ -1,0 +1,40 @@
+jobs-to-be-done|Find out what customers are really trying to accomplish
+problem-statement|Explain who has a problem and why it matters
+contextual-inquiry|Watch someone work in their normal environment
+usability-testing|See where people struggle while trying a task
+journey-mapping|Map each step a customer takes and where it hurts
+service-blueprint|Connect what customers see to work behind the scenes
+assumption-mapping|Find the riskiest untested beliefs about our product
+concierge-prototype|Test a service by doing it manually before building software
+minimum-viable-product|Choose the smallest version worth testing|mvp first release
+north-star-metric|Choose one number that represents value for customers
+guardrail-metric|Check whether improving one number hurts something else
+activation|Do new users reach their first meaningful success
+time-to-value|How long before a new user gets something useful
+retention|How many users keep coming back
+funnel-analysis|Find where people drop out of signup or checkout|abandon conversion steps
+pre-mortem|Imagine the project failed and work out why
+lead-time|Measure how long customers wait from request to delivery
+cycle-time|Measure how long a task takes after work starts
+work-item-age|How long has an unfinished task been open
+throughput|How many tasks does the team finish each week
+work-in-progress-limit|Stop the team starting too many tasks at once
+pull-system|Start a new task only when capacity opens up
+blocked-time|Measure how long work is stuck waiting
+flow-efficiency|Compare active work with time spent waiting
+sprint-burndown|Show remaining work during a sprint
+release-burnup|Track work completed against changing project scope
+littles-law|Estimate waiting time from work in progress and completion rate
+cumulative-flow-diagram|See where work piles up between stages
+rice-scoring|Prioritize features by reach impact confidence and effort
+ice-scoring|Rank ideas by impact confidence and ease
+weighted-shortest-job-first|Choose which task to do first based on delay cost and size
+opportunity-scoring|Find important customer needs that are poorly served
+conversion-rate|What fraction of visitors take the desired action
+churn-rate|How many customers are leaving
+feature-adoption|What share of users try a new feature
+task-success-rate|How many people finish the task successfully
+net-promoter-score|How likely are customers to recommend us
+customer-satisfaction-score|Measure how happy customers are after an interaction
+viral-coefficient|Estimate how many new users each existing user brings
+experiment-lift|Measure the improvement of one version over another

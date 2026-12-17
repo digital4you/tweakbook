@@ -1,0 +1,59 @@
+idempotency|Stop a retry from charging someone twice|double click duplicate payment submit
+exponential-backoff|Wait longer after each failed retry
+jitter|Stop all clients retrying at exactly the same time
+circuit-breaker|Stop calling a failing service until it recovers
+bulkhead-isolation|Keep one overloaded service from taking down the rest
+timeout-budget|Split the time allowed for a request between several calls
+load-shedding|Reject less important work when a server is overwhelmed
+dead-letter-queue|Set aside messages that keep failing
+health-checks|Detect when a server is ready to take traffic
+observability|Find why a live service is failing from logs and traces
+graceful-degradation|Keep the main features working during an outage
+liveness|Check that waiting requests eventually make progress
+deadlock-freedom|Stop processes waiting on each other forever
+linearizability|Make concurrent operations look like they happened one at a time
+eventual-consistency|Copies of the same data disagree briefly then catch up
+read-your-writes|Show my own edit immediately after saving
+optimistic-concurrency|Stop two editors from overwriting each other's changes
+atomic-transaction|Save several database changes together or roll them all back
+database-normalization|Avoid storing the same fact in several rows
+composite-index|Speed up a query that filters on multiple columns
+n-1-queries|Loading a list runs another database query for each row
+cursor-pagination|Load the next results without skipping items as data changes
+cache-aside|Only fetch from the database when a cached copy is missing
+cache-stampede|Too many requests hit the database when a cached item expires
+write-ahead-logging|Recover database changes from a log after a crash
+sharding|Split a large dataset across servers by key
+transactional-outbox|Make sure a saved change also sends its event
+saga|Undo earlier steps when part of a distributed operation fails
+event-sourcing|Rebuild current data from its entire change history
+publish-subscribe|Notify many listeners whenever something happens
+consistent-hashing|Move as few keys as possible when adding servers
+token-bucket|Allow short bursts while limiting the average request rate
+backward-compatibility|Keep older clients working when an API changes
+service-level-objective|Set a measurable target for speed or reliability
+tail-latency|Most requests are fast but a few are painfully slow
+round-robin|Give each server a turn handling a request
+weighted-round-robin|Give faster servers more turns
+least-connections|Send traffic to the server with the fewest active connections
+session-affinity|Keep sending one user to the same server
+active-passive-failover|Switch to a standby server when the main one fails
+canary-release|Test a release on a small group before everyone gets it
+blue-green-deployment|Switch traffic between two complete versions for easy rollback
+read-replica|Move read traffic to a database copy
+geographic-routing|Send users to the closest region
+priority-queue|Serve urgent requests before ordinary ones
+competing-consumers|Share queued work among several workers
+content-based-routing|Route a message according to its contents
+queue-backlog|How much work is waiting to be processed
+queue-drain-time|How long until the workers catch up
+bounded-buffer|Set a hard limit on how many items can wait
+request-batching|Combine many small calls into one request
+fixed-window-rate-limiting|Allow a set number of requests per minute
+leaky-bucket|Turn uneven bursts into a steady stream of requests
+replication-lag|How far behind is the database copy
+time-to-live|Decide when cached data should expire
+connection-pooling|Reuse open database connections across requests
+retry-budget|Limit how many extra attempts a service makes
+cold-start|The first request after a quiet period is slow
+horizontal-scaling|Handle more traffic by adding servers

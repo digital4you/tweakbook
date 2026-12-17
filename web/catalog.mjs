@@ -109,6 +109,23 @@ for (const [id, { study, fields }] of labs) {
   concepts.push(item);
   byId.set(id, item);
 }
+// Match everyday wording to stable concept IDs, independently of catalog order.
+for (const area of Object.keys(disciplines)) {
+  const file = 'library/descriptions/' + area + '.txt';
+  const lines = readFileSync(resolve(root, file), 'utf8').trim().split(/\r?\n/);
+  for (const line of lines) {
+    const [id, description, extra, ...rest] = line.split('|').map((s) => s.trim());
+    const c = byId.get(id);
+    if (c?.area !== area || c.description || !description || rest.length)
+      throw Error('Invalid or duplicate description for ' + id + ' in ' + file);
+    c.description = description;
+    if (extra) c.tags += ' ' + extra;
+  }
+}
+const missingDescriptions = concepts.filter((c) => !c.description);
+if (missingDescriptions.length)
+  throw Error('Missing descriptions for ' + missingDescriptions.map((c) => c.id).join(', '));
+
 const includesSheets =
   !process.argv.includes('--site') && sheets.every((sheet) => existsSync(resolve(root, sheet.file)));
 

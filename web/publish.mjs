@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { labs, fmt } from './labs/index.js';
 import { origin, page, areaPath, conceptPath, credit, logo } from './pages.js';
+import { publishMarkdown } from './markdown.mjs';
 
 const escape = (value) =>
   String(value)
@@ -18,6 +19,8 @@ export function head({ title, description, url, structured }, icon = '/favicon.s
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${url}">
+<link rel="alternate" type="text/markdown" href="${url}index.md">
+<link rel="describedby" href="${origin}/llms.txt">
 <link rel="icon" type="image/svg+xml" sizes="any" href="${icon}">
 <meta name="theme-color" content="#12141a">
 <meta property="og:type" content="website">
@@ -39,7 +42,7 @@ function initialView({ concepts, disciplines }, area, item) {
   const title = disciplines[area]?.[0] ?? 'All concepts';
   const row = (key, s) =>
     `<div data-do="" aria-current="${key === area ? 'page' : 'false'}">${escape(s)}</div>`;
-  const header = `<header><a href="/" class="brand">${logo}<span>Tweakbook<small>See it. Tweak it. Prompt it.</small></span></a><span class="icon mobile"></span><div class="toolbar"><div class="search">Search concepts, styles, tools…</div><div class="bar"></div></div></header>`;
+  const header = `<header><a href="/" class="brand">${logo}<span>Tweakbook<small>See it. Tweak it. Prompt it.</small></span></a><span class="icon mobile"></span><div class="toolbar"><div class="search">Search by name or describe what you want…</div><div class="bar"></div></div></header>`;
   if (item)
     return (
       header +
@@ -126,6 +129,7 @@ export function publish(root, data, { script, css, license, favicon }) {
   const js = asset('js', script),
     style = asset('css', css);
   write('favicon.svg', favicon);
+  publishMarkdown(write, data);
   write('licenses.txt', license);
   copyFileSync(join(root, 'tweakbook.png'), join(out, 'tweakbook.png'));
   const urls = [];

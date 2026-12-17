@@ -1,0 +1,48 @@
+adsr-envelope|Make a note start sharply and fade slowly after release
+transient|Make the first instant of a drum hit punchier
+harmonic-series|Build the tone of a note from multiples of its frequency
+subtractive-synthesis|Shape a bright sound by filtering out frequencies
+granular-synthesis|Turn tiny fragments of recorded sound into a new texture
+foley|Record footsteps and everyday sounds to match the action
+diegetic-sound|Make music sound like it comes from a radio in the scene
+audio-leitmotif|Give a character a recognizable recurring musical theme
+audio-layering|Combine several sounds to make one richer effect
+round-robin-variation|Keep repeated footsteps from sounding identical
+seamless-loop|Make a sound repeat without a click or obvious seam
+call-and-response|Have one musical phrase answer another
+frequency-masking|Two instruments drown each other out in the mix
+equalization|Boost the bass or cut harsh high frequencies|eq muddy audio
+compression|Even out loud and quiet parts of a recording
+sidechain-ducking|Make music quieter when someone talks|lower background volume automatically voice speech podcast
+headroom|Leave enough space for loud peaks without distortion
+stereo-image|Make a mix feel wider between the left and right speakers
+phase-cancellation|My sound disappears when the channels are combined
+reverb-pre-delay|Leave a gap before the room sound begins
+early-reflections|Make a listener hear how close the walls are
+delay-feedback|Make echoes repeat and gradually fade
+psychoacoustic-contrast|Make a sound feel louder by making the moment before it quiet
+automation|Change volume or another setting over time
+sine-oscillator|Generate a pure smooth tone
+pulse-width|Change how long a pulse stays high each cycle
+triangle-wave|Make a mellow tone from a zigzag waveform
+sawtooth-wave|Make a bright buzzy rising waveform
+tremolo|Make the volume pulse regularly
+vibrato|Make the pitch wobble gently
+ring-modulation|Combine two tones for a metallic robot sound
+frequency-modulation|Change one tone's frequency rapidly with another tone
+beating|Two slightly different pitches create a slow pulsing sound
+glissando|Slide smoothly from one note to another
+soft-clipping|Round off loud peaks for gentle distortion
+bit-depth-reduction|Make audio sound crunchy like an old video game
+major-triad|Build a bright simple chord with three notes
+minor-triad|Build a sadder three note chord
+diminished-triad|Stack two minor thirds to create tension
+augmented-triad|Stack two major thirds for an unsettled chord
+suspended-fourth|Replace the third in a chord with a fourth
+dominant-seventh|Make a chord that wants to resolve back home
+octave-doubling|Play a melody an octave higher at the same time
+chromatic-scale|Play every half step in order
+whole-tone-scale|Make a floating scale of equal whole steps
+major-pentatonic|Build a melody from five notes of a major scale
+blues-scale|Add a blue note to a minor pentatonic scale
+ostinato|Repeat a short musical pattern under a melody

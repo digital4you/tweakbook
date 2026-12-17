@@ -218,6 +218,7 @@ a.brand {
   flex-shrink: 0;
 }
 .search {
+  position: relative;
   background: var(--soft);
   height: 42px;
   max-width: 535px;
@@ -262,6 +263,49 @@ kbd {
 .search .icon {
   width: 24px;
   height: 26px;
+}
+#examples {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 0;
+  z-index: 1;
+  width: max(100%, 370px);
+  padding: 8px;
+  border: 1px solid var(--rim);
+  border-radius: 13px;
+  color: var(--text);
+  background: var(--card);
+  box-shadow: 0 12px 40px #0003;
+  max-height: calc(100dvh - var(--top) - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#examples h2 {
+  color: var(--copy);
+  font-size: 13px;
+  font-weight: 560;
+  margin: 7px 11px 6px;
+}
+#sample-queries [role='option'] {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 12px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#sample-queries span {
+  flex: 1;
+}
+#sample-queries svg {
+  color: var(--dim);
+}
+#sample-queries [role='option']:hover,
+#sample-queries [aria-selected='true'] {
+  background: var(--tint);
+  color: var(--accent);
 }
 .primary,
 .secondary,
@@ -713,6 +757,59 @@ option {
 #filter:not(:empty) {
   margin: -7px 0 18px;
   overflow-wrap: anywhere;
+}
+#filter > .link + .suggestion {
+  margin-top: 12px;
+}
+.suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 19px;
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+  background: color-mix(in srgb, var(--tint) 42%, var(--card));
+  border-radius: 13px;
+  font-size: 14px;
+}
+.suggested-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.suggested-name :is(button, a) {
+  gap: 2px;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 680;
+  text-align: left;
+}
+.suggested-name :is(button, a):hover {
+  text-decoration: underline;
+}
+.suggestion p {
+  color: var(--copy);
+  max-width: 85ch;
+  margin-top: 5px;
+}
+.suggestion .secondary {
+  flex: none;
+  height: 37px;
+  background: var(--card);
+}
+.suggestion .secondary:hover {
+  border-color: var(--accent);
+}
+.retry-search {
+  display: grid;
+  gap: 9px;
+  margin: 0 auto 20px;
+}
+.retry-search .link {
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
 }
 #cards {
   display: grid;
@@ -1332,6 +1429,18 @@ textarea {
     --pad: 16px;
     --top: 62px;
     --gap: 15px;
+  }
+  #examples {
+    position: fixed;
+    top: calc(var(--top) - 3px);
+    left: var(--pad);
+    width: calc(100% - 2 * var(--pad));
+  }
+  .suggestion {
+    flex-direction: column;
+    align-items: start;
+    gap: 12px;
+    padding: 15px;
   }
   header {
     padding-left: 7px;

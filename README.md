@@ -28,6 +28,20 @@ Every discipline and concept has a link you can share, such as [Visual Design](h
 
 The public build generates a [sitemap](https://tweakbook.dev/sitemap.xml), crawler instructions, page metadata and structured data. It excludes local reference sheets.
 
+## Find a concept without knowing its name
+
+Describe what you see or want to change. Try **the page jumps when images load** to find **Layout shift**, or **my search fires on every keystroke** to find **Debouncing**. Focus the empty search box to try examples from the current topic. Use the arrow keys and Enter to choose one.
+
+Open a suggestion to experiment with it. **Add to prompt** uses the search as your task when the task is empty. Edit that wording, combine concepts and copy the result. Search runs locally using the catalog's descriptions, aliases and keywords. It can miss unfamiliar phrasing. Try naming the object and what happens to it.
+
+## Read with an agent
+
+The Pages build publishes [llms.txt](https://tweakbook.dev/llms.txt) with one description and Markdown link per concept. For a shorter route, start with the [discipline index](https://tweakbook.dev/index.md), then open a subject such as [Animation](https://tweakbook.dev/disciplines/motion/index.md). Each [concept page in Markdown](https://tweakbook.dev/concepts/staggered-motion/index.md) includes a prompt using the default settings, available controls, a check and a link to the interactive example.
+
+Try giving a browsing agent this request.
+
+> Use https://tweakbook.dev/llms.txt to find the term for cards appearing one after another. Open the matching Markdown page. Write a prompt for a six-card gallery, explain the settings and link to the interactive example.
+
 ## Try an example
 
 1. Search for **Coyote time**. Set the grace window to 100 ms and the jump to 125 ms after the edge. The player misses the jump.
@@ -64,6 +78,8 @@ Concept name|search terms|Plain-language explanation.|Action to try.|How can you
 ```
 
 Keep concept names unique. Names generate the IDs used for bookmarks, illustrations and resource links. If you rename a concept, update its ID references in `web/`.
+
+Give each concept a line in `library/descriptions/<discipline>.txt` using `id|plain-language description|optional extra keywords`. Write it in the words someone might type before learning the term. Both the browser search and agent index use this text. Run `bun run check` to catch missing, misplaced or duplicate IDs.
 
 Register each new example in a module under `web/labs/`. Import new modules in `web/labs/index.js`. Give the example at least two controls using `range` or `pick`. Its draw function receives a 420 × 190 drawing surface, the numeric control values in order, normalized playback time and the concept ID. Draw the example and return a sentence explaining the effect. Supply a duration in milliseconds for a custom animation. Otherwise, the player previews changes to one parameter. See `web/labs/core.js` for drawing helpers and `web/labs/game.js` for examples.
 
