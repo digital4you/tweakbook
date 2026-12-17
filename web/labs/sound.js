@@ -263,13 +263,17 @@ register(
   'A linear gain ride changes the loudness of repeated notes across the phrase.',
   (a, b) => (x) => ((wave(287, x) * mix(a, b, x / 1.6)) / 100) * (0.5 + 0.5 * wave(2, x)),
 );
-let context, source;
+let context, source, gain;
 export function silence() {
-  source?.stop();
+  if (!source) return;
+  const now = context.currentTime;
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setValueAtTime(gain.gain.value, now);
+  gain.gain.linearRampToValueAtTime(0, now + 0.012);
+  source.stop(now + 0.012);
   source = null;
 }
-export function listen(id, values, done) {
-  silence();
+export function listen(id, values, position) {
   context ??= new AudioContext();
   context.resume();
   const { make, seconds } = labs.get(id),
@@ -281,17 +285,17 @@ export function listen(id, values, done) {
     let data = audio.getChannelData(c);
     for (let i = 0; i < n; i++) data[i] = 0.14 * sample(i / rate, c) * clamp(Math.min(i, n - 1 - i) / 80);
   }
+  // Crossfade edits at the same point in the phrase.
+  const offset = position() % 1;
+  silence();
   source = context.createBufferSource();
   source.buffer = audio;
-  source.connect(context.destination);
-  const playing = source;
-  source.onended = () => {
-    if (source === playing) {
-      source = null;
-      done();
-    }
-  };
+  source.loop = true;
+  gain = context.createGain();
+  source.connect(gain).connect(context.destination);
   const start = context.currentTime;
-  source.start(start);
-  return () => clamp((context.currentTime - start) / seconds);
+  gain.gain.setValueAtTime(0, start);
+  gain.gain.linearRampToValueAtTime(1, start + 0.012);
+  source.start(start, offset * audio.duration);
+  return () => (offset + (context.currentTime - start) / audio.duration) % 1;
 }

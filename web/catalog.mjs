@@ -5,9 +5,10 @@ import { labs } from './labs/index.js';
 import { interactive } from './live/index.js';
 import { slug } from './labs/core.js';
 import { reading } from './reading.mjs';
+import { queries } from './computer/queries.mjs';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
-export const disciplines = {
+const original = {
   design: ['Visual Design', 'PenTool', '#b49aff'],
   ux: ['UX & Interaction', 'MousePointer2', '#8eb2ff'],
   code: ['Programming', 'CodeXml', '#57dbc1'],
@@ -26,6 +27,16 @@ export const disciplines = {
   effects: ['VFX & Physics', 'Sparkles', '#ec86ad'],
   render: ['Rendering', 'ScanLine', '#94bfff'],
   world: ['Environments', 'MountainSnow', '#87d897'],
+};
+export const disciplines = {
+  ...original,
+  vision: ['Computer Vision', 'ScanLine', '#68dfd0'],
+  desktop: ['Desktop Control', 'MousePointer2', '#96baff'],
+  speech: ['Voice & Speech', 'AudioLines', '#fc9eca'],
+  automation: ['Agent Systems', 'Network', '#beacff'],
+  inference: ['AI & Performance', 'BrainCircuit', '#fdbe76'],
+  mac: ['macOS Engineering', 'CodeXml', '#74d9ff'],
+  evaluation: ['Agent Reliability', 'ChartColumn', '#a1d989'],
 };
 export const sheets = [
   'VFX & Physics',
@@ -51,7 +62,7 @@ export const sheets = [
 export const concepts = [];
 export { slug };
 const byId = new Map();
-for (const area of Object.keys(disciplines)) {
+for (const area of Object.keys(original)) {
   const rows = readFileSync(resolve(root, 'library', area + '.txt'), 'utf8')
     .trim()
     .split(/\r?\n/);
@@ -110,7 +121,7 @@ for (const [id, { study, fields }] of labs) {
   byId.set(id, item);
 }
 // Match everyday wording to stable concept IDs, independently of catalog order.
-for (const area of Object.keys(disciplines)) {
+for (const area of Object.keys(original)) {
   const file = 'library/descriptions/' + area + '.txt';
   const lines = readFileSync(resolve(root, file), 'utf8').trim().split(/\r?\n/);
   for (const line of lines) {
@@ -136,12 +147,39 @@ const aliases = {
   'modular-grid': ['Grid'],
   'easing-curve': ['Easing'],
   'staggered-motion': ['Stagger', 'Animation stagger'],
-  'spring-motion': ['Spring'],
+  'spring-motion': ['Spring', 'Spring physics'],
+  'interactive-canvas': ['Hit testing', 'Coordinate space transformation'],
+  'fittss-law': ['Target acquisition'],
+  cancellation: ['Task cancellation'],
+  idempotency: ['Duplicate action prevention'],
+  'retry-budget': ['Bounded retries'],
+  'checkpoint-and-resume': ['Checkpointing'],
+  'optimistic-ui': ['Optimistic update', 'Rollback'],
+  'permission-scope': ['Action-level permissions'],
+  'input-redaction': ['Sensitive data redaction'],
+  'approval-gate': ['Human approval gates'],
+  'timeout-budget': ['Timeout budgets'],
+  'finite-state-machine': ['Finite state machines'],
+  'interruptible-animation': ['Interruptible animations'],
+  'retrieval-augmented-generation': ['Retrieval-Augmented Generation (RAG)', 'RAG'],
   'visible-focus': ['Focus state', 'Focus ring'],
   'empty-states': ['Empty state'],
-  'optimistic-ui': ['Optimistic update'],
 };
 for (const [id, names] of Object.entries(aliases)) byId.get(id).aliases = names;
+for (const [id, query] of Object.entries(queries)) {
+  if (!byId.has(id)) throw Error('Unknown search example ' + id);
+  byId.get(id).query = query;
+}
+
+// Expose connections in both directions, including from the earlier lessons.
+for (const item of concepts) {
+  for (const id of item.connections || []) {
+    const target = byId.get(id);
+    if (!target || target === item) throw Error('Invalid related concept ' + id + ' on ' + item.id);
+    const back = (target.connections ??= []);
+    if (!back.includes(item.id)) back.push(item.id);
+  }
+}
 
 // Link resources to a topic, a whole discipline, or a single concept.
 export const resources = [
@@ -290,6 +328,7 @@ const featured = [
   'rule-of-thirds',
   'agent-tree',
   'squash-and-stretch',
+  'intersection-over-union',
   'ascii-art',
   'fresnel-effect',
   'visual-hierarchy',
@@ -301,6 +340,7 @@ const featured = [
   'truchet-tiles',
   'rose-curve',
   'adsr-envelope',
+  'voice-orbs',
   'gerstner-waves',
   'small-multiples',
   'idempotency',
@@ -359,7 +399,16 @@ for (const [id, lab] of labs) {
 const handsOn = ordered.filter((c) => c.area === 'agent' || interactive(c)).length;
 console.log(handsOn + ' hands-on examples and ' + (ordered.length - handsOn) + ' timelines.');
 if (!includesSheets) for (const concept of ordered) concept.sheet = 0;
-export const data = { disciplines, concepts: ordered, resources, sheets: includesSheets ? sheets : [] };
+// Alphabetize all navigation surfaces without affecting the curated gallery rotation.
+const navigation = Object.fromEntries(
+  Object.entries(disciplines).sort(([, a], [, b]) => a[0].localeCompare(b[0], 'en')),
+);
+export const data = {
+  disciplines: navigation,
+  concepts: ordered,
+  resources,
+  sheets: includesSheets ? sheets : [],
+};
 console.log(
   concepts.length +
     ' concepts in ' +

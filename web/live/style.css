@@ -546,6 +546,13 @@
   touch-action: none;
   cursor: crosshair;
 }
+.practice-space:empty {
+  display: none;
+}
+.practice-space {
+  display: grid;
+  gap: 10px;
+}
 .sample .numbers b {
   background: var(--tint);
   color: var(--accent);

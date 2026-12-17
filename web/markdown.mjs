@@ -5,7 +5,12 @@ import { origin, conceptPath, areaPath } from './pages.js';
 const alphabetical = (a, b) => a.title.localeCompare(b.title, 'en');
 const list = (lines) => lines.map((line) => '- ' + line).join('\n');
 const conceptLink = (c) => `[${c.title}](${origin}${conceptPath(c.id)}index.md)`;
-const entry = (c) => conceptLink(c) + ': ' + c.description;
+const entry = (c) =>
+  conceptLink(c) +
+  ': ' +
+  c.description +
+  (c.aliases?.length ? ' (' + c.aliases.join(', ') + ')' : '') +
+  (c.query ? ' · ' + c.query : '');
 const disciplineLink = (area, name) => `[${name}](${origin}${areaPath(area)}index.md)`;
 
 function control(field) {
@@ -23,9 +28,14 @@ function control(field) {
   return `**${field.name}** (${fmt(field, field.start)} by default) · ${choices}`;
 }
 
-function conceptPage(c, areaName, siblings, resources) {
+function conceptPage(c, areaName, siblings, resources, byId) {
   const lab = labs.get(c.id);
-  const related = siblings.filter((item) => item.topic === c.topic && item !== c).slice(0, 6);
+  const related = [
+    ...new Set([
+      ...(c.connections || []).map((id) => byId.get(id)),
+      ...siblings.filter((item) => item.topic === c.topic && item !== c),
+    ]),
+  ].slice(0, 6);
   return (
     [
       '# ' + c.title,
@@ -38,6 +48,8 @@ function conceptPage(c, areaName, siblings, resources) {
         ')',
       '> ' + c.description,
       c.definition,
+      c.simulation &&
+        'This interactive simulation uses sample data. Results illustrate the concept and do not measure a live system.',
       c.aliases?.length && 'Also called ' + c.aliases.join(' or ') + '.',
       '## Example prompt',
       '```text\n' + examplePrompt(c, initial(c.id)) + '\n```',
@@ -63,6 +75,7 @@ function conceptPage(c, areaName, siblings, resources) {
 // Keep the full list searchable in one fetch. The alternate route through
 // index.md lets readers with smaller context windows fetch one subject at a time.
 export function publishMarkdown(write, { concepts, disciplines, resources }) {
+  const byId = new Map(concepts.map((c) => [c.id, c]));
   const links = new Map(resources.map((r) => [r.id, r]));
   const summary = `> Tweakbook is an interactive encyclopedia of ${concepts.length} concepts across ${Object.keys(disciplines).length} disciplines. Find a term from a description, try its settings and adapt a prompt.`;
   const home = ['# Tweakbook', summary, '## Disciplines'];
@@ -86,7 +99,8 @@ export function publishMarkdown(write, { concepts, disciplines, resources }) {
       overview.push('## ' + topic, list(items.filter((c) => c.topic === topic).map(entry)));
     }
     write(areaPath(area) + 'index.md', overview.join('\n\n') + '\n');
-    for (const item of items) write(conceptPath(item.id) + 'index.md', conceptPage(item, name, items, links));
+    for (const item of items)
+      write(conceptPath(item.id) + 'index.md', conceptPage(item, name, items, links, byId));
   }
   write('index.md', [...home, list(menus)].join('\n\n') + '\n');
   write('llms.txt', full.join('\n\n') + '\n');

@@ -4,7 +4,7 @@
 
 [Open Tweakbook](https://tweakbook.dev/), an interactive encyclopedia for people who build things.
 
-Explore 1,004 concepts across 18 disciplines, from typography and game feel to agent interfaces, programming, sound and cinematography. Every entry has a visual example, adjustable parameters, an explanation and a prompt that updates with your choices.
+Explore 1,353 concepts across 25 disciplines, from typography and game feel to computer vision, agent interfaces, programming, sound and cinematography. Every entry has a visual example, adjustable parameters, an explanation and a prompt that updates with your choices.
 
 ![Tweakbook gallery with interactive concepts from game design, user experience, programming, photography, agent interfaces and animation](tweakbook.png)
 
@@ -32,6 +32,8 @@ The public build generates a [sitemap](https://tweakbook.dev/sitemap.xml), crawl
 
 Describe what you see or want to change. Try **the page jumps when images load** to find **Layout shift**, or **my search fires on every keystroke** to find **Debouncing**. Focus the empty search box to try examples from the current topic. Use the arrow keys and Enter to choose one.
 
+Try **the bot cuts me off when I pause** for **Semantic VAD**, **understand a screenshot** for **Screen Parsing**, or **keep track of who said what** for **Speaker Diarization**. You can also use an abbreviation like **OCR** or **MCP**.
+
 Open a suggestion to experiment with it. **Add to prompt** uses the search as your task when the task is empty. Edit that wording, combine concepts and copy the result. Search runs locally using the catalog's descriptions, aliases and keywords. It can miss unfamiliar phrasing. Try naming the object and what happens to it.
 
 ## Read with an agent
@@ -55,13 +57,15 @@ Visible animations play automatically. Search keeps matching previews running. A
 
 **Reduced motion** in the sidebar stops gallery previews, timeline playback, animated effects and interface transitions. Drag a timeline to inspect individual frames. The switch follows your device setting until you make a choice. Your preference persists across reloads.
 
-376 examples respond directly to your input. Try all 74 in **UX & Interaction**, from choosing a command in **Command palette** to dragging items in **Direct manipulation**. In **Rule of thirds**, drag the subject across the photo to change the framing. In **Debouncing**, type quickly and see when a search runs. Adjust the settings below an example to see how the prompt changes. Text entered into a sample form or scratchpad stays in that example.
+725 examples respond directly to your input. Try all 74 in **UX & Interaction**, from choosing a command in **Command palette** to dragging items in **Direct manipulation**. In **Rule of thirds**, drag the subject across the photo to change the framing. In **Debouncing**, type quickly and see when a search runs. Adjust the settings below an example to see how the prompt changes. Text entered into a sample form or scratchpad stays in that example.
 
-All 44 **Agentic UI** examples wait for your input. Inspect a branch in **Agent tree**, approve one request in **Decision inbox**, or select a step in **State delta** and compare inputs. Actions are local simulations. They update the prompt without contacting an agent or changing files.
+All 66 **Agentic UI** examples wait for your input. Inspect a branch in **Agent tree**, approve one request in **Decision inbox**, or type a command in **Floating Command Palette**.
+
+The 349 computer-use lessons cover perception, desktop control, speech, agent decisions, memory, performance, macOS, local inference, interaction, safety and evaluation. Drag the boxes in [Intersection over Union](https://tweakbook.dev/concepts/intersection-over-union/) to measure their overlap. Swap the button in [Stale Element Detection](https://tweakbook.dev/concepts/stale-element-detection/) to see when a reference expires. These are local simulations with illustrative data. They never capture your screen, use a microphone, operate another app or run a live benchmark.
 
 The other 628 examples have timelines. Some preview a range of values. Pause on a frame you like and choose **Use frame** to apply that value to your prompt. Moving a parameter directly stops the comparison. **Reset** restores the starting parameters.
 
-The 48 sound examples animate their waveforms silently. Open **ADSR envelope**, press **Listen**, then shorten the release and listen again. Start with your device volume low.
+The 48 **Sound & Music** examples start muted. Open **ADSR envelope**, select **Unmute** and shorten the release while the audio loops. **Mute** silences playback. Your choice carries between examples until you reload the page. Closing a lesson or hiding the tab stops playback. Gallery cards stay silent. Reduced motion lets you hear a loop with a stationary waveform. Start with your device volume low.
 
 Press `/` to search, Enter to open the first result and Escape to close a panel. Open **All topics** to search the topics in the current discipline. The arrow keys move through matching topics. The neighboring menu sorts the results.
 
@@ -87,6 +91,7 @@ For a related set of examples, use `series` from `web/studies/series.js` to regi
 
 - `web/catalog.mjs` defines disciplines, search aliases, source links, sheet names, validation and default ordering. Add further reading by concept ID or topic in `web/reading.mjs`.
 - `web/agent-example.js` renders the agent simulations and their available actions.
+- `web/computer/` registers interactive simulations by topic. Each lesson supplies its title, plain-language description, definition, prompt, experiment and optional links to existing lessons. Add alternate search phrases in `queries.mjs`. The same descriptions and phrases appear in `llms.txt`.
 - `web/live/` adds hands-on interactions to existing examples. Register a concept with `teach` or an entire topic with `topic`. The gallery uses the original drawing as a still preview.
 - `web/pages.js` and `web/publish.mjs` define the public URLs, metadata and static HTML.
 - `web/playback.js` controls visible previews, parameter comparisons and waveform playback.

@@ -42,6 +42,8 @@ import {
   RotateCcw,
   Play,
   Pause,
+  Volume2,
+  VolumeX,
   ZoomIn,
   ZoomOut,
   CircleHelp,
@@ -101,6 +103,8 @@ const icons = {
   RotateCcw,
   Play,
   Pause,
+  Volume2,
+  VolumeX,
   ZoomIn,
   ZoomOut,
   CircleHelp,
@@ -497,6 +501,8 @@ for (const [id, values] of Object.entries(read('settings', {}))) {
 }
 const settings = (c) => tuned.get(c.id) ?? initial(c.id);
 let animation;
+// Sound is opt-in once per page session. Gallery cards never produce audio.
+let soundOn = false;
 let disposeExample;
 function stopPlayback() {
   disposeExample?.();
@@ -540,6 +546,7 @@ function show(c, restoring = false) {
   if (hosted && !restoring) visit(c);
   const related = [
     ...new Set([
+      ...(c.connections || []),
       ...(pairings.find((g) => g.includes(c.id)) || []),
       ...concepts.filter((item) => item.topic === c.topic).map((item) => item.id),
     ]),
@@ -557,7 +564,7 @@ function show(c, restoring = false) {
   modal(
     `
     <div class="lab-head">${saveButton(c)}
-      <div class="meta">${category(c)} ${icon('ChevronRight', 13)} ${c.topic}</div>
+      <div class="meta">${category(c)} ${icon('ChevronRight', 13)} ${c.topic}${c.simulation ? ' · Simulation' : ''}</div>
       <h2 id="modal-title">${esc(c.title)}</h2><p>${esc(c.definition)}</p>
       ${c.aliases ? '<small>Also called ' + esc(c.aliases.join(' or ')) + '</small>' : ''}
     </div>
@@ -572,7 +579,7 @@ function show(c, restoring = false) {
         <div class="variation" hidden><span></span><button>Use frame</button></div>
       </div>`
       }
-      ${seconds ? '<button class="listen secondary">' + icon('Play', 16) + 'Listen</button>' : ''}
+      ${seconds ? '<button class="listen secondary"></button>' : ''}
       <div class="reading" id="reading" ${manual ? 'aria-live="polite"' : ''}></div>
       <div class="between">${c.id === 'decision-inbox' ? '<span></span>' : '<h3>' + (live ? 'Example settings' : manual ? 'Scenario' : 'Parameters') + '</h3>'}<button class="link reset">${icon('RotateCcw', 14)}${c.id === 'decision-inbox' ? 'Reset inbox' : 'Reset'}</button></div>
       <div class="params">${
@@ -677,38 +684,48 @@ function show(c, restoring = false) {
     draw();
   };
   const listenButton = $('.listen');
-  let resumeAfterSound = false;
+  let audioTimer;
   function stopSound() {
-    const restorePause = audioPosition && !resumeAfterSound;
+    clearTimeout(audioTimer);
     silence();
     audioPosition = null;
-    if (restorePause && animation) pause();
-    if (listenButton) listenButton.innerHTML = icon('Play', 16) + 'Listen';
   }
-  if (listenButton)
+  function soundLabel() {
+    listenButton.innerHTML = soundOn ? icon('Volume2', 16) + 'Mute' : icon('VolumeX', 16) + 'Unmute';
+  }
+  function syncSound() {
+    if (!listenButton) return;
+    if (!soundOn || document.hidden || !dialog.open || (!animation && !reduced)) return stopSound();
+    try {
+      audioPosition = listen(c.id, settings(c), audioPosition ?? (() => position));
+    } catch {
+      soundOn = false;
+      stopSound();
+      soundLabel();
+      notify('Audio unavailable');
+    }
+  }
+  if (listenButton) {
+    soundLabel();
     listenButton.onclick = () => {
-      if (listenButton.textContent === 'Stop') return stopSound();
-      try {
-        resumeAfterSound = Boolean(animation);
-        audioPosition = listen(c.id, settings(c), () => {
-          stopSound();
-          if (!resumeAfterSound && !reduced) {
-            position = 1;
-            draw();
-          }
-        });
-        if (!reduced) position = 0;
-        if (!animation && !reduced) play.click();
-        listenButton.innerHTML = icon('Pause', 16) + 'Stop';
-      } catch {
-        stopSound();
-        listenButton.textContent = 'Audio unavailable';
-      }
+      soundOn = !soundOn;
+      soundLabel();
+      if (soundOn && !animation && !reduced) play.click();
+      else syncSound();
     };
+    document.addEventListener('visibilitychange', syncSound);
+    disposeExample = () => {
+      document.removeEventListener('visibilitychange', syncSound);
+      stopSound();
+    };
+  }
   const change = (reset) => {
-    stopSound();
     save(reset ? null : controls.map((el) => Number(el.value)));
     update();
+    if (audioPosition) {
+      clearTimeout(audioTimer);
+      audioTimer = setTimeout(syncSound, 60);
+    }
   };
   controls.forEach(
     (node) =>
@@ -735,7 +752,7 @@ function show(c, restoring = false) {
     change(true);
   };
   scrub.oninput = () => {
-    pause();
+    if (!reduced) pause();
     position = Number(scrub.value) / 1000;
     draw();
   };
@@ -762,12 +779,14 @@ function show(c, restoring = false) {
       animation = requestAnimationFrame(tick);
     };
     animation = requestAnimationFrame(tick);
+    syncSound();
   };
   update();
   if (autoplay && !reduced) play.click();
   else {
     position = scene.still;
     draw();
+    syncSound();
   }
 }
 function showSheet(s) {
@@ -1056,7 +1075,7 @@ function act(action) {
         <h3>Find the words</h3><p>Describe a problem like “the page jumps when images load” or search by term or tool. Choose a suggested concept to explore it. Add to prompt beside a suggestion uses your search as the task if the task is empty. Search works locally.</p>
         <p>Press / to search. Use the arrow keys and Enter to try a description. With text in the box, Enter opens the first result. Escape closes a panel. Use All topics to narrow your search.</p>
         <h3>Explore a concept</h3><p>Follow the tip above a hands-on example. Try a keyboard shortcut, drag a subject in a photo or approve a request in Agentic UI. The examples run locally. Reset restores the original settings.</p>
-        <p>Toggle autoplay beside the result count. Reduced motion in the sidebar stops animations and disables playback. You can still drag the timeline to inspect a frame. Choose Use frame to apply a preview value to your prompt. Press Listen in a sound example to hear it.</p>
+        <p>Toggle autoplay beside the result count. Reduced motion in the sidebar stops animations. You can still drag the timeline to inspect a frame. Choose Use frame to apply a preview value to your prompt. Unmute a sound example to hear it loop as you tweak it. Mute silences other examples too.</p>
         <h3>Build a prompt</h3><p>Use + to combine concepts. Choose Apply, Learn or Review in the builder, add a task, then copy the draft to the tool of your choice.</p>
         <h3>Stored in this browser</h3><p>Parameters, bookmarks, selected concepts and display preferences stay in browser storage when available. Edited prompt text lasts until you reload.</p></div>`,
       );

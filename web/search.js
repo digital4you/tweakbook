@@ -29,7 +29,18 @@ for (const group of [
   'app application apps',
   'layout layouts',
   'ai model llm chatbot gpt chatgpt',
-  'agent assistant agents',
+  'agent assistant agents bot bots assistants',
+  'screen screens display displays',
+  'screenshot screenshots screengrab screencaps',
+  'recording recordings',
+  'detect detects detecting detection',
+  'interrupt interrupts interrupting interrupted interruption',
+  'finish finishes finished finishing',
+  'delete deleting deletes deleted deletion',
+  'memory ram',
+  'cut cuts cutting',
+  'pause pauses pausing paused',
+  'heard hear hearing',
   'answer reply replies response answers responses',
   'button buttons btn',
   'cursor pointer mouse',
@@ -151,10 +162,16 @@ export function createSearch({ concepts, disciplines, resources, sheets }) {
   };
   for (const c of [...concepts, ...resources, ...sheets]) {
     const title = normalize(c.title),
-      aliases = (c.aliases || []).map(normalize);
-    names.set(c, { title, aliases, phrase: normalize(c.description || '') });
+      aliases = [...(c.aliases || []), ...(c.shortNames || [])].map(normalize);
+    names.set(c, {
+      title,
+      aliases,
+      phrase: normalize(c.description || ''),
+      alternative: normalize(c.query || ''),
+    });
     add(c, [title, ...aliases].join(' '), titleWeight);
     add(c, c.description, 8);
+    add(c, c.query, 8);
     add(c, c.tags, tagWeight);
     add(
       c,
@@ -191,7 +208,7 @@ export function createSearch({ concepts, disciplines, resources, sheets }) {
     // Allow extra words in a sentence but avoid guesses based on one word.
     const minimum = Math.min(words.length, Math.max(2, Math.ceil(words.length * 0.4)));
     for (const item of source) {
-      const { title, aliases, phrase } = names.get(item);
+      const { title, aliases, phrase, alternative } = names.get(item);
       const hit = hits.get(item);
       // Literal lookups always precede word matches, regardless of query length.
       let priority = 0;
@@ -200,12 +217,12 @@ export function createSearch({ concepts, disciplines, resources, sheets }) {
       else if (tool && item.resources) {
         if (!item.resources.includes(tool.id)) continue;
         priority = 4;
-      } else if (phrase === query) priority = 3;
+      } else if (phrase === query || (alternative && alternative === query)) priority = 3;
       else if (title.startsWith(query) || aliases.some((a) => a.startsWith(query))) priority = 2;
       else if (title.includes(' ' + query)) priority = 1;
       else if (!hit || hit.count < minimum || (!hit.strong && hit.count < words.length)) continue;
       let score = hit ? hit.score * (1 + hit.count / words.length) + hit.strong * 5 : 0;
-      if (phrase.includes(query)) score += 20;
+      if (phrase.includes(query) || alternative.includes(query)) score += 20;
       ranked.push({ item, score, hit, priority });
     }
     // Keep curated order among matching title prefixes. A single letter

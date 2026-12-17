@@ -104,7 +104,12 @@ function reading(data, area, item) {
   const fields = lab.fields
     .map((f) => '<li>' + escape(f.name) + ' = ' + escape(fmt(f, f.start)) + '</li>')
     .join('');
-  const related = siblings.filter((c) => c.topic === item.topic && c !== item).slice(0, 6);
+  const related = [
+    ...new Set([
+      ...(item.connections || []).map((id) => concepts.find((c) => c.id === id)),
+      ...siblings.filter((c) => c.topic === item.topic && c !== item),
+    ]),
+  ].slice(0, 6);
   return `<div class="trail">${home} / ${link(areaPath(area), name)}</div>
     <h1>${escape(item.title)}</h1><p>${escape(item.definition)}</p>
     ${item.aliases ? '<p>Also called ' + escape(item.aliases.join(' or ')) + '</p>' : ''}
