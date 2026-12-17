@@ -132,7 +132,8 @@ add(
       footer(g, (score >= t ? 'Recognized' : 'Different') + ' · require ' + t + '%');
       return 12 - n + ' matching cells · ' + (score >= t ? 'recognized' : 'different') + '.';
     },
-    (x, y) => [1 + clamp(Math.floor((x - 245) / 33), 0, 3) + 4 * clamp(Math.floor((y - 44) / 33), 0, 2)],
+    (x, y) =>
+      x < 245 ? [0] : [1 + clamp(Math.floor((x - 245) / 33), 0, 3) + 4 * clamp(Math.floor((y - 44) / 33), 0, 2)],
   ),
 );
 option(

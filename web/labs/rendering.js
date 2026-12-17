@@ -304,7 +304,8 @@ lab(
       mip = id === 'mipmapping';
     seq(n, (i) =>
       seq(n, (j) => {
-        let inView = Math.abs(i / n - b / 100) < 0.24 && j / n > 0.25 && j / n < 0.75;
+        let inView =
+          Math.abs((i + 0.5) / n - b / 100) <= 0.25 && (j + 0.5) / n >= 0.25 && (j + 0.5) / n <= 0.75;
         g.r(
           35 + i * w,
           17 + j * w,
@@ -324,7 +325,7 @@ lab(
           32 + j * u,
           u - 0.38,
           u - 0.38,
-          Math.abs(i / m - b / 100) < 0.24 && j / m > 0.25 && j / m < 0.75
+          Math.abs((i + 0.5) / m - b / 100) <= 0.25 && (j + 0.5) / m >= 0.25 && (j + 0.5) / m <= 0.75
             ? mint
             : mip
               ? '#897abf'

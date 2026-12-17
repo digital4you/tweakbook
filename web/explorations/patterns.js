@@ -20,6 +20,7 @@ import {
   tau,
   abs,
   circle,
+  clip,
   percent,
   fade,
 } from './kit.js';
@@ -139,20 +140,22 @@ art(
   [R('Bundles', 30, 460, 287), R('Strokes per bundle', 2, 6, 4)],
   (g, n, s) => {
     g.r(0, 0, 420, 153, '#f8e5bf');
-    for (let i = 0; i < n; i++) {
-      const x = g.rand() * 420,
-        y = g.rand() * 155,
-        a = g.rand() * tau;
-      if ((x > 108 && x < 276 && y > 35 && y < 120) || (x > 235 && y > 53 && y < 98)) continue;
-      for (let j = 0; j < s; j++) {
-        const d = (j - s / 2) * 2;
-        g.p(
-          [-5, 5].map((t) => [x + t * cos(a) - d * sin(a), y + t * sin(a) + d * cos(a)]),
-          ink,
-          1.3,
-        );
+    clip(g, 0, 0, 420, 153, () => {
+      for (let i = 0; i < n; i++) {
+        const x = g.rand() * 420,
+          y = g.rand() * 155,
+          a = g.rand() * tau;
+        if ((x > 108 && x < 276 && y > 35 && y < 120) || (x > 235 && y > 53 && y < 98)) continue;
+        for (let j = 0; j < s; j++) {
+          const d = (j - s / 2) * 2;
+          g.p(
+            [-5, 5].map((t) => [x + t * cos(a) - d * sin(a), y + t * sin(a) + d * cos(a)]),
+            ink,
+            1.3,
+          );
+        }
       }
-    }
+    });
     g.p(
       [
         [420, 63],

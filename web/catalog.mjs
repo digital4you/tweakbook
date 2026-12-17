@@ -39,6 +39,12 @@ export const disciplines = {
   inference: ['AI & Performance', 'BrainCircuit', '#fdbe76'],
   mac: ['macOS Engineering', 'CodeXml', '#74d9ff'],
   evaluation: ['Agent Reliability', 'ChartColumn', '#a1d989'],
+  seo: ['SEO & Search', 'Globe', '#6ee08e'],
+  web: ['Web & CSS', 'PanelsTopLeft', '#4fc3f7'],
+  security: ['Security & Networking', 'ShieldCheck', '#ff758f'],
+  gamedev: ['Game Engineering', 'Cpu', '#b8e968'],
+  aesthetics: ['UI Aesthetics', 'SwatchBook', '#f4a2e8'],
+  growth: ['Growth & Copy', 'TrendingUp', '#ffd166'],
 };
 export const sheets = [
   'VFX & Physics',

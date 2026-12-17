@@ -58,7 +58,7 @@ const surfaces = {
   anisotropy: [
     'Stretch',
     'Brush direction',
-    'An elongated highlight follows the direction of the brush marks.',
+    'An elongated highlight runs perpendicular to the direction of the brush marks.',
   ],
   'clear-coat': [
     'Coat strength',
@@ -199,8 +199,9 @@ for (const [id, [A, B, note]] of Object.entries(surfaces)) {
         let dx = nx - l * 0.62,
           dy = ny + 0.32;
         if (id === 'anisotropy') {
-          const u = dx * cos(b * 3.14) + dy * sin(b * 3.14);
-          dy = (dy * cos(b * 3.14) - dx * sin(b * 3.14)) * (1 + a * 3);
+          const ang = b * 3.14 + tau / 4,
+            u = dx * cos(ang) + dy * sin(ang);
+          dy = (dy * cos(ang) - dx * sin(ang)) * (1 + a * 3);
           dx = u / (1 + a * 2);
         }
         const dist = dx * dx + dy * dy;
@@ -535,8 +536,9 @@ const shadows = {
   'contact-shadows': ['Ray distance', 'Darkness', 'A short local shadow restores contact at the base.'],
 };
 for (const [id, [A, B, note]] of Object.entries(shadows)) {
-  let cascade = id === 'cascaded-shadow-maps';
-  lab(id, [cascade ? R(A, 1, 6, 3) : pc(A, 42), pc(B, 58)], (g, a, b) => {
+  let cascade = id === 'cascaded-shadow-maps',
+    ssao = id === 'screen-space-ambient-occlusion';
+  lab(id, [cascade ? R(A, 1, 6, 3) : pc(A, 42), ssao ? R(B, 4, 40, 16) : pc(B, 58)], (g, a, b) => {
     g.r(0, 104, 420, 86, '#546078');
     if (cascade) {
       let left = 24;
@@ -552,17 +554,30 @@ for (const [id, [A, B, note]] of Object.entries(shadows)) {
     }
     g.r(97, 38, 73, 98, g.grad(97, 0, 170, 0, lilac, blue), 3);
     if (id.includes('occlusion') || id === 'contact-shadows') {
-      g.ctx.globalAlpha = 0.22 + b * 0.007;
+      const jitter = ssao ? 1 / sqrt(b) : 0;
+      g.ctx.globalAlpha = ssao ? 0.6 : 0.22 + b * 0.007;
       g.d(134, 137, 40 + a * 0.65, ink, 3 + a * 0.14);
       if (id.includes('occlusion')) g.glow(170, 136, 14 + a * 0.72, ink);
-      if (id.startsWith('screen'))
-        seq(2 + b * 0.4, (i) => g.d(170 + g.rand() * a, 135 - g.rand() * a, 2, mint));
+      if (ssao) {
+        g.ctx.globalAlpha = 0.85;
+        seq(b, (i) => {
+          const ang = clamp((tau * (i + 0.5)) / (4 * b) + (g.rand() - 0.5) * jitter, 0, tau / 4);
+          const rad = a * clamp(0.15 + 0.85 * ((i * 0.618) % 1) + (g.rand() - 0.5) * 0.25 * jitter);
+          g.d(170 + cos(ang) * rad, 135 - sin(ang) * rad, 2, mint);
+        });
+      }
+      g.ctx.globalAlpha = 1;
     } else {
       let bias = id === 'shadow-bias' ? a * 0.42 : 0;
       if (id === 'shadow-bias')
         for (let i = 0; i < b - a; i++) g.r(97, 38 + g.rand() * 96, 72, 1, ink + '70');
       let step =
         id === 'shadow-mapping' ? 22 - a * 0.2 : id === 'percentage-closer-filtering' ? 22 - b * 0.2 : 2;
+      const tilt = id === 'shadow-mapping' || id === 'shadow-bias' ? 0.1 + b * 0.0015 : 0.16;
+      g.ctx.save();
+      g.ctx.beginPath();
+      g.ctx.rect(0, 104, 420, 86);
+      g.ctx.clip();
       for (let j = 0; j < 157; j += step) {
         const spread =
           id === 'percentage-closer-filtering'
@@ -570,11 +585,12 @@ for (const [id, [A, B, note]] of Object.entries(shadows)) {
             : id === 'contact-hardening'
               ? a * 0.0012 * (j + b)
               : 0;
-        const y = 136 - j * (0.1 + b * 0.0015) - spread,
+        const y = 136 - j * tilt - spread,
           h = 15 + 2 * spread;
         const shade = spread ? g.grad(0, y, 0, y + h, ink + '00', ink + 'a8', ink + '00') : ink + 'a8';
         g.r(170 + j + bias, y, step + 0.4, h, shade);
       }
+      g.ctx.restore();
     }
     return note;
   });
@@ -597,20 +613,34 @@ for (const [id, A, B, note] of [
   ['emissive-materials', 'Emission', 'Light spread', 'A glowing strip casts light onto nearby surfaces.'],
 ]) {
   lab(id, [pc(A, 54), pc(B, 62)], (g, a, b) => {
-    const wall = id === 'color-bleeding' ? 'hsl(326 ' + a + '% 60%)' : 'hsl(' + b * 3.6 + ' 72% 68%)';
+    const wall =
+      id === 'color-bleeding'
+        ? 'hsl(326 ' + a + '% 60%)'
+        : id === 'global-illumination'
+          ? 'hsl(' + b * 3.6 + ' 72% 68%)'
+          : id === 'emissive-materials'
+            ? gold
+            : muted;
     g.r(42, 30, 336, 134, '#343553', 5);
     g.r(42, 30, 31, 134, wall);
     let x = 205,
       hue = wall;
     if (id === 'lightmaps') {
       let n = 5 + Math.floor(a / 3),
-        w = 304 / n;
+        w = 304 / n,
+        rows = Math.max(1, Math.round(130 / w)),
+        h = 130 / rows;
+      g.ctx.save();
+      g.ctx.beginPath();
+      g.ctx.rect(42, 30, 336, 134);
+      g.ctx.clip();
       seq(n, (i) =>
-        seq(Math.ceil(0.43 * n), (j) => {
-          let dist = hypot(i * w - b * 3, j * w - 72);
-          g.r(74 + i * w, 32 + j * w, w - 1, w - 1, 'hsl(45 68% ' + (16 + 68 * exp(-dist / 64)) + '%)');
+        seq(rows, (j) => {
+          let dist = hypot(i * w - b * 3, j * h - 65);
+          g.r(74 + i * w, 32 + j * h, w - 1, h - 1, 'hsl(45 68% ' + (16 + 68 * exp(-dist / 64)) + '%)');
         }),
       );
+      g.ctx.restore();
     } else if (id === 'light-probes') {
       x = 91 + b * 2.4;
       let n = 2 + Math.floor(a * 0.09),

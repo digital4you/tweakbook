@@ -194,7 +194,7 @@ touch(
   'Eyes follow the mouse without leaving the sockets',
   'Pointer tracking eyes aim each pupil along the line to the pointer. Limiting the displacement keeps each pupil inside its eye even at the screen edge.',
   'Are both eyes aimed at the pointer without crossing the rim? Compute a separate direction for each pupil and cap its distance from the eye center.',
-  [R('Pointer X', 4, 416, 327, 'px'), R('Pointer Y', 4, 150, 41, 'px')],
+  [R('Pointer X', 4, 406, 327, 'px'), R('Pointer Y', 4, 136, 41, 'px')],
   (g, x, y) => {
     g.d(210, 83, 88, '#aa8afa', 67);
     for (const u of [178, 242]) {

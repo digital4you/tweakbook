@@ -1,6 +1,6 @@
 import { teach, btn, primary, each, clamp, drag, arrows } from './kit.js';
 
-teach('touch-target', ({ view, one, act, say, set, icon }, size, offset) => {
+teach('touch-target', ({ view, one, act, say, set, icon, values }, size, offset) => {
   view(
     'Aim just outside the bookmark or try the preset tap.',
     '<div class="field target">' +
@@ -13,17 +13,24 @@ teach('touch-target', ({ view, one, act, say, set, icon }, size, offset) => {
       btn('try', 'Tap ' + offset + ' px from center'),
   );
   const field = one('.field'),
-    mark = one('i');
-  function test(x, y) {
-    const hit = Math.max(Math.abs(x), Math.abs(y)) <= size / 2;
+    mark = one('i'),
+    sampleBtn = one('[data-act=try]');
+  let currentOffset = offset;
+  function test(x, y, record = true) {
+    const dist = Math.max(Math.abs(x), Math.abs(y)),
+      hit = dist <= size / 2;
     mark.style.cssText =
       'left:calc(50% + ' + x + 'px);top:calc(50% + ' + y + 'px);background:' + (hit ? '#63ebbd' : '#ff879c');
     field.querySelector('button').setAttribute('aria-pressed', String(hit));
-    set(1, Math.hypot(x, y));
+    if (record) {
+      set(1, dist);
+      currentOffset = values[1];
+      sampleBtn.textContent = 'Tap ' + currentOffset + ' px from center';
+    }
     say(
       (hit ? 'Hit' : 'Miss') +
         ' · ' +
-        Math.round(Math.hypot(x, y)) +
+        Math.round(dist) +
         ' px from the center. The active square is ' +
         size +
         ' px wide.',
@@ -31,11 +38,11 @@ teach('touch-target', ({ view, one, act, say, set, icon }, size, offset) => {
   }
   field.onclick = (e) => {
     const r = field.getBoundingClientRect();
-    if (!e.detail) test(0, 0);
+    if (!e.detail) test(0, 0, false);
     else test(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
   };
   act((k) => {
-    if (k === 'try') test(offset, 0);
+    if (k === 'try') test(currentOffset, 0);
   });
 });
 
@@ -48,11 +55,17 @@ teach('fittss-law', ({ view, one, act, say }, w, d) => {
       '</div><p>Ready for your first attempt</p>',
   );
   const start = one('[data-act=start]'),
-    goal = one('[data-act=goal]');
+    goal = one('[data-act=goal]'),
+    minLeft = 40 + (start.offsetWidth || 72) / 2 + 8 + w / 2;
   goal.style.width = w + 'px';
   goal.style.minWidth = '0';
   goal.style.padding = '0';
-  goal.style.left = 'min(calc(40px + ' + d + 'px),calc(100% - ' + (w / 2 + 4) + 'px))';
+  goal.style.display = 'grid';
+  goal.style.placeItems = 'center';
+  goal.style.lineHeight = '1';
+  goal.style.fontSize = Math.min(14, Math.max(8, w - 2)) + 'px';
+  goal.style.left =
+    'min(max(calc(40px + ' + d + 'px),' + minLeft + 'px),calc(100% - ' + (w / 2 + 4) + 'px))';
   let time, misses;
   one('.field').onclick = (e) => {
     if (time && e.target !== goal && e.target !== start) one('p').textContent = ++misses + ' missed attempts';
@@ -99,14 +112,32 @@ teach('hicks-law', ({ view, one, act, say }, n, g) => {
     'Berlin',
     'Zurich',
     'Dublin',
-  ].slice(0, n);
-  one('.stack').innerHTML = each(
-    Math.min(n, g),
-    (i) =>
-      '<div class="sheet row">' + places.map((s, j) => (j % g === i ? btn(j, s) : '')).join('') + '</div>',
-  );
+  ]
+    .slice(0, n)
+    .sort();
+  const groups = Math.min(n, g);
+  one('.stack').innerHTML =
+    groups === 1
+      ? '<div class="sheet row">' + places.map((s, j) => btn(j, s)).join('') + '</div>'
+      : each(groups, (i) => {
+          const from = Math.floor((i * n) / groups),
+            to = Math.floor(((i + 1) * n) / groups),
+            chunk = places.slice(from, to),
+            first = chunk[0][0],
+            last = chunk.at(-1)[0];
+          return (
+            '<div class="sheet"><small>' +
+            (first === last ? first : first + '–' + last) +
+            '</small><div class="row">' +
+            chunk.map((s, k) => btn(from + k, s)).join('') +
+            '</div></div>'
+          );
+        });
+  const gcd = (x, y) => (y ? gcd(y, x % y) : x);
+  let step = Math.max(1, Math.ceil(n * 0.53));
+  while (gcd(step, n) !== 1) step++;
   function start() {
-    target = (target + Math.ceil(n * 0.53)) % n;
+    target = n === 2 ? 1 - target : (target + step) % n;
     one('b').textContent = 'Find ' + places[target];
     t = performance.now();
   }
@@ -116,12 +147,12 @@ teach('hicks-law', ({ view, one, act, say }, n, g) => {
     else if (+k === target) {
       one('b').textContent = Math.round(performance.now() - t) + ' ms';
       t = 0;
-      say('Found ' + places[target] + ' among ' + n + ' destinations. Try another group size.');
+      say('Found ' + places[target] + ' among ' + n + ' destinations. Try another number of groups.');
     } else say('Look for ' + places[target] + '.');
   });
 });
 
-teach('hover-intent', ({ view, one, set, say, after, act, root }, delay, dwell) => {
+teach('hover-intent', ({ view, one, set, say, after, act, root, values }, delay, dwell) => {
   view(
     'Cross the menu quickly, then linger. Click or press Enter to open it.',
     '<div class="hover-space">' +
@@ -129,11 +160,16 @@ teach('hover-intent', ({ view, one, set, say, after, act, root }, delay, dwell) 
       '<div hidden class="sheet">Recent drafts · Favorites · Shared</div></div>' +
       btn('sample', 'Try a ' + dwell + ' ms hover'),
   );
-  const trigger = one('[data-act=menu]');
-  let pending, t;
+  const trigger = one('[data-act=menu]'),
+    sampleBtn = one('[data-act=sample]');
+  let currentDwell = dwell,
+    pending,
+    t;
   function open(v) {
     clearTimeout(pending);
+    t = null;
     trigger.setAttribute('aria-expanded', String(v));
+    trigger.textContent = 'Collections ' + (v ? '▴' : '▾');
     one('.sheet').hidden = !v;
     say(v ? 'Collections opened. Choose a shorter delay to make it more sensitive.' : 'The menu is closed.');
   }
@@ -148,6 +184,8 @@ teach('hover-intent', ({ view, one, set, say, after, act, root }, delay, dwell) 
     if (t) {
       const ms = performance.now() - t;
       set(1, ms);
+      currentDwell = values[1];
+      sampleBtn.textContent = 'Try a ' + currentDwell + ' ms hover';
       if (ms < delay) say('Crossed in ' + Math.round(ms) + ' ms. The menu stayed closed.');
       t = null;
     }
@@ -159,9 +197,9 @@ teach('hover-intent', ({ view, one, set, say, after, act, root }, delay, dwell) 
     if (k === 'menu') open(one('.sheet').hidden);
     else {
       open(false);
-      say('Testing a ' + dwell + ' ms hover…');
-      pending = after(Math.min(delay, dwell), () => {
-        if (dwell >= delay) open(true);
+      say('Testing a ' + currentDwell + ' ms hover…');
+      pending = after(Math.min(delay, currentDwell), () => {
+        if (currentDwell >= delay) open(true);
         else say('Left before the ' + delay + ' ms threshold.');
       });
     }
@@ -175,7 +213,7 @@ teach('hover-intent', ({ view, one, set, say, after, act, root }, delay, dwell) 
   };
 });
 
-teach('drag-threshold', ({ view, one, say, set, act }, threshold, travel) => {
+teach('drag-threshold', ({ view, one, say, set, act, values }, threshold, travel) => {
   view(
     'Drag the tile sideways. It stays put inside the dotted boundary.',
     '<div class="field travel"><div style="width:' +
@@ -185,9 +223,16 @@ teach('drag-threshold', ({ view, one, say, set, act }, threshold, travel) => {
       '</div>' +
       btn('sample', 'Try ' + travel + ' px of travel'),
   );
-  const el = one('.travel button');
-  let moved = false,
+  const el = one('.travel button'),
+    sampleBtn = one('[data-act=sample]');
+  let currentTravel = travel,
+    moved = false,
     d = 0;
+  function recordTravel(v) {
+    set(1, v);
+    currentTravel = values[1];
+    sampleBtn.textContent = 'Try ' + currentTravel + ' px of travel';
+  }
   function check(x) {
     const limit = one('.travel').clientWidth / 2 - 23;
     d = clamp(x, -limit, limit);
@@ -206,22 +251,22 @@ teach('drag-threshold', ({ view, one, say, set, act }, threshold, travel) => {
       if (cancel) {
         moved = false;
         check(0);
-      } else set(1, Math.abs(d));
+      } else recordTravel(Math.abs(d));
     },
   );
   arrows(el, (dir) => {
     check(d + dir * 4);
-    set(1, Math.abs(d));
+    recordTravel(Math.abs(d));
   });
   act((k) => {
     if (k === 'sample') {
       moved = false;
-      check(travel);
+      check(currentTravel);
     }
   });
 });
 
-teach('long-press', ({ view, one, say, set, after, act }, threshold, duration) => {
+teach('long-press', ({ view, one, say, set, after, act, values }, threshold, duration) => {
   view(
     'Tap briefly, then hold until the extra actions appear.',
     '<div class="field">' +
@@ -235,42 +280,56 @@ teach('long-press', ({ view, one, say, set, after, act }, threshold, duration) =
       '</div>',
   );
   const hold = one('[data-act=hold]'),
+    sampleBtn = one('[data-act=sample]'),
     options = one('[data-act=Pin]').parentElement;
-  let at, timer, sample;
-  function reveal() {
+  let currentDuration = duration,
+    at,
+    timer,
+    sample;
+  function recordDuration(n) {
+    set(1, n);
+    currentDuration = values[1];
+    sampleBtn.textContent = 'Try ' + currentDuration + ' ms';
+  }
+  function reveal(exact) {
+    if (at && exact == null) recordDuration(Math.round(performance.now() - at));
+    else if (exact != null) recordDuration(exact);
+    at = 0;
+    clearTimeout(timer);
+    clearTimeout(sample);
     options.hidden = false;
     hold.textContent = 'Options open';
     say('The secondary actions are available.');
   }
-  function start() {
+  function start(autoReveal = true) {
     clearTimeout(timer);
     clearTimeout(sample);
     at = performance.now();
     options.hidden = true;
     hold.textContent = 'Keep holding…';
-    timer = after(threshold, reveal);
+    if (autoReveal) timer = after(threshold, () => reveal());
   }
-  function finish(cancel) {
+  function finish(cancel, exact, reason) {
     if (!at) return;
-    const n = Math.round(performance.now() - at);
+    const n = exact ?? Math.round(performance.now() - at);
     at = 0;
     clearTimeout(timer);
     clearTimeout(sample);
     hold.textContent = 'Hold for options';
     if (cancel) {
       options.hidden = true;
-      say('Movement cancelled the press.');
+      say(reason || 'Movement cancelled the press.');
       return;
     }
-    set(1, n);
-    if (n >= threshold) reveal();
+    recordDuration(n);
+    if (n >= threshold) reveal(n);
     else say('Tap · released after ' + n + ' ms, before the ' + threshold + ' ms threshold.');
   }
   drag(
     hold,
-    start,
+    () => start(),
     (e, x, y) => {
-      if (Math.hypot(x, y) > 12) finish(true);
+      if (at && Math.hypot(x, y) > 12) finish(true);
     },
     (e, cancel) => finish(cancel),
   );
@@ -285,13 +344,15 @@ teach('long-press', ({ view, one, say, set, after, act }, threshold, duration) =
     if (e.key === ' ' || e.key === 'Enter') finish(false);
   };
   hold.onblur = () => {
-    if (at) finish(true);
+    if (at) finish(true, undefined, 'Focus left before the hold finished.');
   };
   act((k) => {
     if (k === 'show') reveal();
     else if (k === 'sample') {
-      start();
-      sample = after(duration, () => finish(false));
+      const target = currentDuration;
+      start(false);
+      if (target >= threshold) timer = after(threshold, () => reveal(target));
+      else sample = after(target, () => finish(false, target));
     } else if (k !== 'hold') {
       options.hidden = true;
       hold.textContent = 'Hold for options';
@@ -300,7 +361,7 @@ teach('long-press', ({ view, one, say, set, after, act }, threshold, duration) =
   });
 });
 
-teach('scroll-snapping', ({ view, one, all, act, set, say }, a, b) => {
+teach('scroll-snapping', ({ view, one, all, act, set, say, reduced, after }, a, b) => {
   view(
     'Swipe the strip, scroll horizontally or use the arrows.',
     '<div class="snap" tabindex="0" aria-label="Scenes" style="--align:' +
@@ -316,18 +377,43 @@ teach('scroll-snapping', ({ view, one, all, act, set, say }, a, b) => {
       '</div>',
   );
   const box = one('.snap'),
-    slides = all('.snap div');
+    slides = all('.snap div'),
+    prev = one('[data-act=prev]'),
+    next = one('[data-act=next]');
   const left = (i) => slides[i].offsetLeft - (a ? (box.clientWidth - slides[i].offsetWidth) / 2 : 0);
-  function go() {
-    box.scrollLeft = left(b - 1);
+  let scrollTimer;
+  function go(scroll = true) {
+    if (scroll) box.scrollLeft = left(b - 1);
     set(1, b);
+    prev.disabled = b <= 1;
+    next.disabled = b >= 4;
+    if (document.activeElement === prev && prev.disabled) next.focus({ preventScroll: true });
+    if (document.activeElement === next && next.disabled) prev.focus({ preventScroll: true });
     say(slides[b - 1].textContent + ' aligns with the ' + (a ? 'center.' : 'start edge.'));
   }
-  box.onscrollend = () => {
+  function settle() {
     if (!box.clientWidth) return;
-    const dist = slides.map((el, i) => Math.abs(left(i) - box.scrollLeft));
-    b = dist.indexOf(Math.min(...dist)) + 1;
-    go();
+    const dist = slides.map((el, i) => Math.abs(left(i) - box.scrollLeft)),
+      nearest = dist.indexOf(Math.min(...dist)) + 1;
+    if (nearest !== b || (!reduced() && Math.abs(left(b - 1) - box.scrollLeft) > 2)) {
+      b = nearest;
+      go(!reduced());
+    }
+  }
+  box.onscrollend = () => {
+    clearTimeout(scrollTimer);
+    settle();
+  };
+  box.onscroll = () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = after(140, settle);
+  };
+  box.onkeydown = (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      b = clamp(b + (e.key === 'ArrowRight' ? 1 : -1), 1, 4);
+      go();
+    }
   };
   act((k) => {
     b = clamp(b + (k === 'next' ? 1 : -1), 1, 4);
@@ -335,7 +421,8 @@ teach('scroll-snapping', ({ view, one, all, act, set, say }, a, b) => {
   });
   go();
   return () => {
-    box.onscrollend = null;
+    clearTimeout(scrollTimer);
+    box.onscroll = box.onscrollend = null;
   };
 });
 
@@ -355,7 +442,11 @@ teach('signifier direct-manipulation', ({ id, view, one, all, act, say }, a, b) 
       .map(
         (s, i) =>
           '<div class="spread">' +
-          btn(i, (b && reorder ? '⠿  ' : '') + s + (b && !reorder ? '   ›' : ''), 'class="handle"') +
+          btn(
+            i,
+            (b && reorder ? '⠿  ' : '') + s + (b && !reorder ? '   ›' : ''),
+            reorder ? 'class="handle"' : 'class="doc-item"',
+          ) +
           (reorder
             ? '<div class="row">' +
               btn('u' + i, '↑', 'aria-label="Move ' + s + ' up" ' + (!i ? 'disabled' : '')) +
@@ -371,12 +462,11 @@ teach('signifier direct-manipulation', ({ id, view, one, all, act, say }, a, b) 
       let dest = i;
       drag(
         el,
-        null,
+        () => say('Dragging ' + names[i] + '.'),
         (e) => {
           const r = one('.sortable').getBoundingClientRect();
           dest = clamp(Math.floor(((e.clientY - r.top) / r.height) * 3), 0, 2);
           rows.forEach((x, j) => x.classList.toggle('cursor', j === dest));
-          say('Drop at position ' + (dest + 1) + '.');
         },
         (e, cancel) => {
           rows.forEach((x) => x.classList.remove('cursor'));
@@ -388,6 +478,7 @@ teach('signifier direct-manipulation', ({ id, view, one, all, act, say }, a, b) 
     if (focus != null) all('.handle')[focus].focus({ preventScroll: true });
   }
   function move(i, j) {
+    if (i === j) return;
     const [s] = names.splice(i, 1);
     names.splice(j, 0, s);
     paint(j);

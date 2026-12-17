@@ -122,17 +122,18 @@ add(
   'bend a path by moving a handle',
   'A spline is a curve controlled by a few points. Moving a handle reshapes a smooth path for rails, roads or cameras.',
   R('Handle X', 25, 395, 135),
-  R('Handle height', 10, 143, 24),
+  R('Handle height', 10, 143, 129),
   'How does the tangent change? Fit the path to editable control points.',
   (g, x, h) => {
+    const y = 153 - h;
     const pt = (t) => [
       35 * (1 - t) ** 2 + 2 * x * t * (1 - t) + 385 * t * t,
-      133 * (1 - t) ** 2 + 2 * h * t * (1 - t) + 43 * t * t,
+      133 * (1 - t) ** 2 + 2 * y * t * (1 - t) + 43 * t * t,
     ];
     g.p(
       [
         [35, 133],
-        [x, h],
+        [x, y],
         [385, 43],
       ],
       muted,
@@ -140,9 +141,11 @@ add(
       [4, 4],
     );
     g.plot(pt, mint, 4);
-    g.d(x, h, 7, gold);
-    return 'Midpoint · ' + pt(0.5).map(round).join(', ');
+    g.d(x, y, 7, gold);
+    const [mx, my] = pt(0.5);
+    return 'Midpoint · ' + round(mx) + ', ' + round(153 - my);
   },
+  { point: (u, v) => [u, 153 - v] },
 );
 add(
   'Road Generation',
@@ -197,24 +200,26 @@ art(
   'arrange objects to guide the eye through a scene',
   'Composition is the placement of subjects, lines and empty space within a frame to guide attention and set visual balance.',
   R('Subject X', 60, 360, 264),
-  R('Horizon', 48, 128, 97),
+  R('Horizon', 23, 103, 54),
   'What does the eye follow first? Lead the viewer toward the main subject.',
   (g, x, y) => {
+    const hy = 151 - y;
     g.r(0, 0, 420, 151, g.grad(0, 0, 0, 150, blue, gold));
     sun(g, 103, 39);
-    g.r(0, y, 420, 151 - y, '#435376');
+    g.r(0, hy, 420, 151 - hy, '#435376');
     g.p(
       [
         [112, 151],
-        [x, y],
+        [x, hy],
         [226, 151],
       ],
       gold,
       0,
     );
-    tree(g, x, y + 7, 62, ink);
+    tree(g, x, hy + 7, 62, ink);
     return 'Path converges at ' + Math.round(x / 4.2) + '% of frame width';
   },
+  { point: (u, v) => [u, 151 - v] },
 );
 art(
   'Value Hierarchy',

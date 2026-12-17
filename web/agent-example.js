@@ -38,8 +38,8 @@ const scenarios = {
     '2 of 8 files written. File 3 is open.|Finishing file 3. No further files will start.|3 files kept. Files 4 to 8 were never opened.',
   ],
   'checkpoint-and-resume': [
-    'Pause|Change file|Restore and resume',
-    'Saved after parsing brief.md at revision 4.|Revision 5 no longer matches. Parse the new revision before continuing.|Revision 4 restored. Continue at formatting without parsing twice.',
+    'Pause|Change file|Validate and resume',
+    'Saved after parsing brief.md at revision 4. Input still matches rev 4.|Revision 5 no longer matches rev 4. Reparse the input or restore rev 4 before continuing.|Input matches the saved checkpoint. Continue at formatting.',
   ],
   'scoped-retry': [
     'Fail read|Retry read|Lose receipt',
@@ -58,10 +58,17 @@ const scenarios = {
 const nextActions = {
   'approval-gate': [[1, 2], [0], [0]],
   'agent-handoff': [[1, 2], [0], [0]],
-  'change-preview': [[1], [2, 0], [0]],
+  'change-preview': [[1], [2, [0, 'Discard']], [0]],
   'run-cancellation': [[1], [2], [0]],
   'tool-call-card': [[1, 2], [0], [0]],
-  'checkpoint-and-resume': [[1, 2], [2, 0], [0]],
+  'checkpoint-and-resume': [
+    [1, 2],
+    [
+      [2, 'Reparse input'],
+      [0, 'Restore rev 4'],
+    ],
+    [0],
+  ],
   'dry-run': [[1], [2, 0], [0]],
   'structured-output-repair': [[1], [2, 0], [0]],
   'human-escalation': [[1], [2], [0]],
@@ -77,8 +84,9 @@ export function agentExample(dialog, c, values, icon, esc, commit) {
     esc(fields[i].name) +
     '">' +
     (actions ?? labels.map((_, j) => j))
-      .map(
-        (j) =>
+      .map((item) => {
+        const [j, label] = Array.isArray(item) ? item : [item, labels[item]];
+        return (
           '<button data-field="' +
           i +
           '" data-value="' +
@@ -86,9 +94,10 @@ export function agentExample(dialog, c, values, icon, esc, commit) {
           '" ' +
           (actions ? '' : 'aria-pressed="' + (values[i] === j) + '"') +
           '>' +
-          esc(labels[j]) +
-          '</button>',
-      )
+          esc(label) +
+          '</button>'
+        );
+      })
       .join('') +
     '</div>';
   const row = (name, value, ratio = 1, start = 0) =>
@@ -206,18 +215,19 @@ export function agentExample(dialog, c, values, icon, esc, commit) {
     message = 'Last call finishes at ' + ms + ' ms. Running these calls in sequence takes ' + a * b + ' ms.';
   } else if (c.id === 'context-map') {
     title = 'Active context';
-    const total = a + b + 8;
+    const total = a + b + 8,
+      scale = Math.max(total, n);
     status = total + 'k / ' + n + 'k';
     body =
-      row('Source', a + 'k', a / total) +
-      row('Tool results', b + 'k', b / total) +
-      row('History', '8k', 8 / total);
+      row('Source', a + 'k', a / scale) +
+      row('Tool results', b + 'k', b / scale) +
+      row('History', '8k', 8 / scale);
     message = total > n ? total - n + 'k tokens need trimming.' : n - total + 'k tokens remain available.';
   } else if (c.id === 'budget-indicator') {
     title = 'Run cost';
     status = a + ' credits';
     const top = Math.max(a, b + n);
-    body = row('Budget', a, a / top) + row('Spent', b, b / top) + row('Forecast', b + n, (b + n) / top);
+    body = row('Budget', a, a / top) + row('Spent', b, b / top) + row('Projected', b + n, (b + n) / top);
     message =
       b >= a
         ? 'Budget exhausted. Pause the run.'
@@ -229,7 +239,8 @@ export function agentExample(dialog, c, values, icon, esc, commit) {
       'The latest report is ready for review. Three sources agree on the main trend. Two figures still need checking before publication.'.split(
         ' ',
       );
-    const count = b === 2 ? words.length : Math.min(words.length, Math.floor((b ? 1.1 : 0.7) * a));
+    const count =
+      b === 2 ? words.length : Math.min(words.length - (b ? 1 : 0), Math.floor((b ? 1.1 : 0.7) * a));
     title = 'Draft response · ' + a + ' words/s';
     status = count === words.length ? 'Complete' : fields[1].options[b];
     body = '<pre>' + words.slice(0, count).join(' ') + (count === words.length ? '' : ' ▏') + '</pre>';

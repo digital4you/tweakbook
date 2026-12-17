@@ -119,8 +119,9 @@ function scene(
     const offset = dx + parallax * (0.2 + i * 0.35);
     const base = horizon - 13 + i * 14 + lift * (0.3 + i * 0.26);
     const points = seq(61, (j) => {
-      const X = j * 21 - 420;
-      return [X, base + 17 * sin((X - offset) / 43 + i) + 8 * cos((X - offset) / 17 + i * 5) - g.rand() * 9];
+      const X = j * 21 - 420,
+        u = X - offset;
+      return [X, base + 17 * sin(u / 43 + i) + 8 * cos(u / 17 + i * 5) - 4.5 - 4.5 * sin(u / 7.3 + i * 2.1)];
     });
     g.p([[-420, 540], ...points, [850, 540]], ['#925883', '#58396e', '#322c55'][i], 0);
   }
@@ -265,7 +266,7 @@ for (const [title, def, apply, y, s, x, peers = 0, shoulder = false] of [
         peers,
         near: shoulder ? (title === 'Dirty single' ? 450 : 360) : 0,
       });
-      return 'Eye position at ' + (x + a) + ', ' + (y + b) + '. ' + apply;
+      return 'Eye position at ' + Math.round(x + a + 5 * s) + ', ' + Math.round(y + b + 0.1 * s) + '. ' + apply;
     },
   );
 }

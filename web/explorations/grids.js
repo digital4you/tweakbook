@@ -38,8 +38,8 @@ const qr = [R('Column q', -6, 6, 3), R('Row r', -3, 3, -2)];
 const target = {
   tip: 'Drag the highlighted hex to a new grid position.',
   point: (x, y) => {
-    const r = Math.round((y - 80) / 19.5);
-    return [Math.round((x - 210) / width - r / 2), r];
+    const b = (y - 80) / 19.5;
+    return cubeRound((x - 210) / width - b / 2, b);
   },
 };
 const distance = (q, r) => Math.max(abs(q), abs(r), abs(q + r));
@@ -146,7 +146,7 @@ hex(
     handle(g, ...pt(p, 0), gold);
     return n * 60 + '° clockwise around the gold pivot';
   },
-  { actions: [['Rotate 60°', (n) => [(n + 1) % 6]]] },
+  { actions: [['Rotate 60°', (n) => [(n + 1) % 7]]] },
 );
 hex(
   'Offset coordinates|Odd-row offset',
@@ -176,7 +176,7 @@ hex(
   (g, q, r) => {
     hexes(g, (x, y) => (distance(x - q, y - r) === 1 ? mint : x === q && y === r ? gold : null));
     for (let j = -3; j <= 3; j++)
-      for (let i = -9; i <= 9; i++) {
+      for (let i = -10; i <= 10; i++) {
         const [x, y] = pt(i, j);
         if (x >= 14 && x <= 406) g.txt(i * 2 + j, x, y, distance(q - i, r - j) <= 1 ? ink : muted, 10);
       }
@@ -299,7 +299,7 @@ line(
   'Which squares fit inside a circular area of effect',
   'A grid circle approximates a disk by checking each tile center against a radius. A narrow distance band near that radius gives just the rim.',
   'Does a half-tile change add or remove an entire row? Compare center distance with the radius and exclude the inner disk for an outline.',
-  [R('Radius', 1, 4, 3, ' tiles', 0.25), R('Inner radius fraction', 0, 95, 65, '%')],
+  [R('Radius', 1, 3, 3, ' tiles', 0.25), R('Inner radius fraction', 0, 95, 65, '%')],
   (g, r, f) => {
     let n = 0;
     tiles(g, (x, y) => {

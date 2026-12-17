@@ -45,7 +45,7 @@ function shield(g, x, y, allow) {
 export default {
   'prompt-injection-defense'(g, a, b) {
     sheet(g, a);
-    g.box(128, 114, g.a, blue, 142);
+    g.box(135, 141, g.a, blue, 142, 24);
     shield(g, 318, 69, !a && !b);
     tag(g, 318, 126, g.b, b ? gold : mint);
   },
@@ -92,7 +92,7 @@ export default {
         i === a + 1 ? (b || a ? pink : mint) : i === 0 ? gold : '#465475',
         5,
       );
-      tag(g, 210, 35 + i * 46, s + (i === a + 1 ? ' · ' + g.b : ''), i === 2 && !a ? white : ink, w - 8);
+      tag(g, 210, 35 + i * 46, s + (i === a + 1 ? ' · ' + g.b : ''), i !== 0 && i !== a + 1 ? white : ink, w - 8);
     });
   },
   'capability-based-security'(g, a, b) {
@@ -205,24 +205,42 @@ export default {
     pane(g, 19, 14, 382, 133, 'Shared editor');
     lines(g, 39, 50, 247, 3);
     if (a) hand(g, 129, 84, white, 1.3);
-    hand(g, 306, 83, a || b ? muted : mint);
-    tag(g, 298, 130, a || b ? 'Paused' : 'Agent input', a || b ? muted : mint);
+    if (a && !b) tag(g, 218, 96, 'Yield →', gold, 90);
+    hand(g, 306, 83, b ? muted : a ? gold : mint);
+    tag(g, 298, 130, b ? 'Paused' : a ? 'Yielding' : 'Agent input', b ? muted : a ? gold : mint);
     tag(g, 119, 130, a ? 'Your mouse' : 'Idle', white);
   },
   'emergency-stop'(g, b, n) {
     g.d(93, 78, 54, '#522338');
     g.d(93, 78, n === 1 ? 45 : 37, pink);
     tag(g, 93, 78, 'STOP', night, 86, 19);
+    if (n === 4) tag(g, 93, 146, 'Latched', pink);
     ['Active', 'Queued', 'Queued'].forEach((s, i) => {
-      const stopped = n > 1 || i > 0;
-      g.box(
-        282,
-        37 + i * 43,
-        i === 0 && b ? 'Committed' : stopped ? 'Cancelled' : s,
-        i === 0 && b ? gold : stopped ? pink : mint,
-        192,
-        33,
-      );
+      const text =
+        i === 0
+          ? b
+            ? n >= 3
+              ? 'Effect reported'
+              : 'Committed'
+            : n >= 3
+              ? 'Cancelled'
+              : s
+          : n === 1
+            ? s
+            : n === 2
+              ? 'Blocked'
+              : 'Cancelled';
+      const tone =
+        i === 0 && b
+          ? gold
+          : text === 'Active'
+            ? mint
+            : text === 'Queued'
+              ? blue
+              : text === 'Blocked'
+                ? gold
+                : pink;
+      g.box(282, 37 + i * 43, text, tone, 192, 33);
     });
   },
   'action-rate-limiting'(g, x, y) {

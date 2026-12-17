@@ -6,6 +6,7 @@ import {
   seq,
   clamp,
   round,
+  mix,
   tau,
   white,
   mint,
@@ -38,8 +39,19 @@ mat(
   rough,
   'Is the reflection tinted by the metal? Separate metallic response from surface roughness.',
   (g, m, r) => {
-    sphere(g, 210, 81, 68, gold, 0.05 + r * 0.008);
-    g.d(187, 52, 9 + r * 0.23, shade(255, 255 - m * 0.66, 255 - m * 1.7), 5 + r * 0.15);
+    const mf = m / 100,
+      rf = r / 100,
+      d = 1 - mf * 0.58,
+      spec = shade(mix(243, 255, mf), mix(245, 194, mf), mix(255, 115, mf)),
+      v = g.ctx.createRadialGradient(186, 50, 0, 210, 81, 68);
+    v.addColorStop(0, shade(mix(255, 165, mf), mix(222, 120, mf), mix(165, 62, mf)));
+    v.addColorStop(0.5 + rf * 0.3, shade(255 * d, 194 * d, 115 * d));
+    v.addColorStop(1, '#171b30');
+    g.d(210, 81, 68, v);
+    g.ctx.save();
+    g.ctx.clip();
+    g.glow(186, 50, 12 + rf * 62, fade(spec, 0.96 - rf * 0.68));
+    g.ctx.restore();
     g.d(240, 109, 27, fade(ink, m / 155), 16);
     return (r > 50 ? 'Rough ' : 'Polished ') + (m > 50 ? 'metal' : 'nonmetal');
   },
@@ -108,7 +120,7 @@ mat(
   'How closely does the mesh follow the curve? Increase subdivisions along curved sections.',
   (g, n, b) => {
     const pt = (i, j) => [33 + (310 * i) / n + 40 * j, 89 - b * sin((i * tau) / 2 / n) + 51 * j];
-    seq(n, (i) => g.p([pt(i, 0), pt(i + 1, 0), pt(i, 1), pt(i, 0), pt(i + 1, 1), pt(i, 1)], blue));
+    seq(n, (i) => g.p([pt(i, 1), pt(i, 0), pt(i + 1, 0), pt(i, 1), pt(i + 1, 1)], blue));
     g.p([pt(n, 0), pt(n, 1)], blue);
     return 2 * n + ' triangles in the strip';
   },
@@ -223,16 +235,17 @@ mat(
   'Screen-Space Subsurface Scattering',
   'soften the light boundary on skin',
   'Screen-space subsurface scattering blurs lighting across nearby pixels of the same material to imitate light traveling beneath its surface.',
-  R('Scatter radius', 1, 45, 21),
+  R('Scatter radius', 1, 45, 21, 'px'),
   pct('Red channel spread', 85),
   'Does the color stay within the object? Diffuse skin illumination inside its screen mask.',
   (g, r, b) => {
+    const red = Math.round(r * (1 + b / 100));
     for (let x = -65; x < 66; x++) {
       const h = sqrt(65 * 65 - x * x);
       let v = clamp(0.5 - x / r);
-      g.r(210 + x, 81 - h, 1, h * 2, shade(86 + 163 * clamp(0.5 - x / (r + b)), 35 + 145 * v, 57 + 87 * v));
+      g.r(210 + x, 81 - h, 1, h * 2, shade(86 + 163 * clamp(0.5 - x / red), 35 + 145 * v, 57 + 87 * v));
     }
-    return 'Red falloff · ' + (r + b) + ' px    Other channels · ' + r + ' px';
+    return 'Red falloff · ' + red + ' px    Other channels · ' + r + ' px';
   },
 );
 mat(

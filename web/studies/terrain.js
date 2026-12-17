@@ -127,7 +127,7 @@ for (const [title, def, act, label, fn] of [
           y = j / 23.5 - 1,
           h = fn(x, y, a / 100, noise(x, y)),
           d = h - b / 100;
-        const idx = d < 0 ? floor(clamp(1 + d * 2.8) * 4) : 4 + floor(clamp(d * 1.45) * 7);
+        const idx = d < 0 ? Math.min(3, floor(clamp(1 + d * 2.8) * 4)) : 4 + floor(clamp(d * 1.45) * 7);
         g.ctx.fillStyle = colors[idx];
         g.ctx.fillRect(i * 4, j * 4, 4.3, 4.3);
         if (d >= 0) land++;
@@ -264,7 +264,7 @@ for (const [title, def, act, kind] of [
       if (radial) {
         const angle = i * (kind === 5 ? 2.4 : (kind * tau) / 360),
           r = kind === 72 ? 76 - 14 * floor(i / 5) : 76 - 49 * u;
-        leaf(210, 95, r * cos(angle) * spread * 1.76, r * sin(angle), kind === 5 ? 21 : 11, i);
+        leaf(210, 95, r * spread * cos(angle), r * spread * sin(angle), kind === 5 ? 21 : 11, i);
       } else if (kind === 2 || kind === 7) {
         const x = (u - 0.5) * 230 * spread,
           h = 82 - abs(u - 0.5) * 74;
@@ -294,17 +294,20 @@ for (const [title, def, act, kind] of [
             stem(210, y, 210 + s * w, y - 14);
             g.d(210 + s * w, y - 14, 8, '#ec8aa6');
             g.d(210 + s * w, y - 14, 3, gold);
-          } else if (kind === 3 || kind === 4) {
+          } else if (kind === 3) {
             stem(210, y, 210 + s * w, y - 14);
             for (let z = 1; z <= 7; z++)
-              leaf(
-                210 + (s * w * z) / 7,
-                y - 2 * z,
-                s * (kind === 3 ? 7 : 21),
-                -9 + (z % 2) * 5,
-                kind === 3 ? 3 : 1.4,
-                z,
-              );
+              leaf(210 + (s * w * z) / 7, y - 2 * z, s * 7, (z % 2 ? -1 : 1) * 8, 3, z);
+          } else if (kind === 4) {
+            const tx = 210 + s * w,
+              ty = y - 14,
+              base = Math.atan2(-14, s * w),
+              len = 18 - 5 * u;
+            stem(210, y, tx, ty);
+            for (let z = 0; z < 7; z++) {
+              const ang = base + (z - 3) * 0.23;
+              leaf(tx, ty, len * cos(ang), len * sin(ang), 1.4, z);
+            }
           } else leaf(210, y, s * w, -14, kind === 1 ? 6 : 9, i);
         }
       }

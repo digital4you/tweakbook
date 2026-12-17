@@ -150,9 +150,9 @@ lab(
     g.ctx.beginPath();
     g.ctx.ellipse(210, 95, 128, 77, 0, 0, tau);
     g.ctx.clip();
-    seq(170, (j) =>
+    seq(220, (j) =>
       g.plot(
-        (q) => [70 + 280 * q, 10 + j + b * 0.24 * sin(a * q + (3 * tau * j) / 170 + t * tau)],
+        (q) => [70 + 280 * q, -15 + j + b * 0.24 * sin(a * q + (3 * tau * j) / 170 + t * tau)],
         'hsl(216 25% ' + (53 + 44 * cos(j * 0.19 + t * tau)) + '%)',
         4,
       ),

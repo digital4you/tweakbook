@@ -26,7 +26,7 @@ function allocate(g, left, right, labels = ['CPU', 'GPU']) {
   span(g, 33, 55, k * left, '', blue, 54);
   span(g, 33 + k * left, 55, k * right, '', lilac, 54);
   labels.forEach((s, i) =>
-    tag(g, 105 + i * 203, 134, s + ' ' + round(i ? right : left) + ' ' + g.unit, palette[i * 2], 180),
+    tag(g, 105 + i * 203, 134, s + ' ' + round(i ? right : left) + g.unit, palette[i * 2], 180),
   );
 }
 function ops(g, device, start, count) {

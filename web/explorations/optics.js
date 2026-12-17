@@ -297,7 +297,12 @@ mat(
   (g, a, b) => {
     sphere(g, 108, 80, 66, '#3e436e', 0.7);
     g.d(108, 80, 66, '#252642af');
+    g.ctx.save();
+    g.ctx.beginPath();
+    g.ctx.arc(108, 80, 66, 0, tau);
+    g.ctx.clip();
     g.glow(82, 53, 82 - 0.73 * a, fade(white, b / 100));
+    g.ctx.restore();
     g.plot((t) => [211 + t * 185, 132 - b * exp(-(((t - 0.5) / (0.42 - 0.0037 * a)) ** 2))], gold, 3);
     return 'Gloss ' + a + '% · roughness complement ' + (100 - a) + '%';
   },

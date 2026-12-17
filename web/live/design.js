@@ -13,7 +13,7 @@ teach(
       '<div class="sheet proof">' +
         (title ? '<h4></h4>' : '') +
         '<p></p></div>' +
-        (clamp ? btn('expand', 'Read more') : '') +
+        (clamp ? btn('expand', 'Read more', 'aria-expanded="false"') : '') +
         '<label>Sample text<textarea rows="2" maxlength="360"></textarea></label>',
     );
     const page = one('.proof'),
@@ -24,10 +24,11 @@ teach(
     if (title)
       heading.textContent =
         id === 'alignment' && b ? 'Through the mountains on the last train' : 'Night train';
-    const font = (i, v) => (fields[i].options[v] === 'Monospace' ? 'monospace' : fields[i].options[v]);
+    const font = (i, v) =>
+      ({ Georgia: 'Georgia, serif', DM: 'DM, sans-serif', Monospace: 'monospace' })[fields[i].options[v]];
     switch (id) {
       case 'line-length':
-        page.style.width = a + 'px';
+        page.style.width = a + 28 + 'px';
         p.style.fontSize = b + 'px';
         break;
       case 'leading':
@@ -40,7 +41,7 @@ teach(
           'display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:' + a;
         break;
       case 'type-scale':
-        heading.style.fontSize = a * b * b + 'px';
+        heading.style.fontSize = a * b ** 3 + 'px';
         p.style.fontSize = a + 'px';
         break;
       case 'font-pairing':
@@ -64,19 +65,40 @@ teach(
         p.style.fontSize = b + 'px';
         break;
     }
+    let expanded = false;
     function show() {
       local.text = input.value;
       p.textContent = id === 'hanging-punctuation' ? '“' + local.text + '”' : local.text;
+      if (clamp) {
+        const button = one('[data-act=expand]');
+        if (expanded) p.style.webkitLineClamp = a;
+        const clamped = p.scrollHeight > p.clientHeight + 1;
+        if (!clamped) {
+          expanded = false;
+          button.textContent = 'Read more';
+          button.setAttribute('aria-expanded', 'false');
+        } else if (expanded) {
+          p.style.webkitLineClamp = 'unset';
+        }
+        button.hidden = !clamped;
+      }
+      const width = id === 'line-length' ? Math.max(0, page.clientWidth - 28) : page.clientWidth;
       say(
-        local.text.length +
-          ' characters in ' +
-          page.clientWidth +
-          ' px. Only the layout settings go into the prompt.',
+        id === 'type-scale'
+          ? 'Heading ' +
+              (a * b ** 3).toFixed(1) +
+              ' px · body ' +
+              a +
+              ' px. Only the layout settings go into the prompt.'
+          : local.text.length +
+              ' characters in ' +
+              width +
+              ' px. Only the layout settings go into the prompt.',
       );
     }
     if (clamp)
       act((k, button) => {
-        const expanded = button.textContent === 'Read more';
+        expanded = !expanded;
         p.style.webkitLineClamp = expanded ? 'unset' : a;
         button.textContent = expanded ? 'Show less' : 'Read more';
         button.setAttribute('aria-expanded', String(expanded));
@@ -102,6 +124,7 @@ teach('component-variants content-stress-testing', ({ id, view, act, one, say, s
       button.style.padding = [5, 12, 18][b] + 'px ' + [12, 24, 42][b] + 'px';
       if (a === 2) {
         button.style.background = '#ff879c';
+        button.style.borderColor = '#ff879c';
         button.style.color = '#171421';
       }
     } else button.style.width = b + 'px';
@@ -122,7 +145,7 @@ teach('component-variants content-stress-testing', ({ id, view, act, one, say, s
   });
   show();
 });
-teach('responsive-composition modular-grid gutters', ({ id, view, one, set, say, act, local }, a, b) => {
+teach('responsive-composition modular-grid gutters', ({ id, view, one, set, say, local }, a, b) => {
   const resize = id === 'responsive-composition';
   let width = resize ? a : (local.width ?? 334);
   view(
@@ -130,13 +153,21 @@ teach('responsive-composition modular-grid gutters', ({ id, view, one, set, say,
     '<div class="resize-frame"><div class="tiles">' +
       each(8, (i) => '<i>' + (i + 1) + '</i>') +
       '</div>' +
-      btn('edge', '⋮', 'aria-label="Resize layout"') +
+      btn(
+        'edge',
+        '⋮',
+        'role="slider" aria-label="Resize layout" aria-valuemin="115" aria-valuemax="380" aria-valuenow="' +
+          width +
+          '"',
+      ) +
       '</div>',
   );
-  const el = one('.resize-frame');
+  const el = one('.resize-frame'),
+    handle = one('button');
   function paint() {
-    const gap = resize ? 8 : id === 'gutters' ? a : b;
-    el.style.width = width + 'px';
+    const gap = resize ? 7 : id === 'gutters' ? a : b;
+    el.style.width = width + 20 + 'px';
+    handle.setAttribute('aria-valuenow', String(width));
     const x = one('.tiles');
     const n = resize ? Math.max(1, Math.floor((x.clientWidth + gap) / (b + gap))) : id === 'gutters' ? b : a;
     x.style.gap = Math.min(gap, Math.max(0, (x.clientWidth - 12 * n) / Math.max(1, n - 1))) + 'px';
@@ -148,8 +179,8 @@ teach('responsive-composition modular-grid gutters', ({ id, view, one, set, say,
     if (resize) set(0, width);
     paint();
   }
-  drag(one('button'), null, (e) => update(e.clientX - el.getBoundingClientRect().left));
-  arrows(one('button'), (d) => update(width + d * 8));
+  drag(handle, null, (e) => update(e.clientX - el.getBoundingClientRect().left - 10));
+  arrows(handle, (d) => update(width + d * 8));
   paint();
 });
 teach('atomic-design', ({ view, one, set, act, say, local }, a, b) => {
@@ -163,16 +194,31 @@ teach('atomic-design', ({ view, one, set, act, say, local }, a, b) => {
   function show() {
     const row = one('.assembly');
     row.style.gap = b + 'px';
-    row.innerHTML =
-      (a === 0 ? '<span>⌕</span>' : '') +
+    const field =
       '<input type="search" aria-label="Search in sample" placeholder="' +
       (a ? '⌕  Search' : 'Search') +
       '">' +
-      (a !== 1 ? btn('run', 'Find') : '');
+      btn('run', 'Find');
+    row.innerHTML =
+      a === 0
+        ? '<span>⌕</span>' + field
+        : a === 1
+          ? '<div class="molecule" style="gap:' + b + 'px">' + field + '</div>'
+          : '<div class="sheet toolbar-box" style="gap:' +
+            b +
+            'px"><strong>Library</strong><div class="molecule" style="gap:' +
+            b +
+            'px">' +
+            field +
+            '</div></div>';
     one('input').value = local.query ?? '';
     one('input').oninput = (e) => (local.query = e.target.value);
-    one('[data-act=less]').disabled = a === 0;
-    one('[data-act=add]').disabled = a === 2;
+    const less = one('[data-act=less]'),
+      add = one('[data-act=add]');
+    less.disabled = a === 0;
+    add.disabled = a === 2;
+    if (document.activeElement === less && less.disabled) add.focus({ preventScroll: true });
+    if (document.activeElement === add && add.disabled) less.focus({ preventScroll: true });
     say(['Separate pieces', 'Combined search field', 'Toolbar with an action'][a] + '.');
   }
   act((k) => {
@@ -185,14 +231,14 @@ teach('atomic-design', ({ view, one, set, act, say, local }, a, b) => {
   });
   show();
 });
-teach('design-tokens semantic-color', ({ id, view, one, set, act, say }, a, b) => {
+teach('design-tokens semantic-color', ({ id, view, one, all, set, act, say }, a, b) => {
   const theme = id === 'design-tokens';
   view(
     'Change the base hue, then try a different ' + (theme ? 'theme.' : 'status.'),
     '<div class="sheet theme-box"><b></b><p></p>' +
       btn('flip', theme ? 'Switch theme' : 'Next state') +
       '</div><div class="row">' +
-      [24, 138, 208, 260, 330]
+      [25, 140, 210, 260, 330]
         .map((h) =>
           btn(h, '', 'aria-label="Use hue ' + h + '" style="background:hsl(' + h + ' 70% 60%);width:34px"'),
         )
@@ -201,16 +247,23 @@ teach('design-tokens semantic-color', ({ id, view, one, set, act, say }, a, b) =
   );
   function paint() {
     const box = one('.theme-box'),
-      h = theme ? a : (a + [0, 60, 210][b]) % 360;
-    box.style.background = 'hsl(' + h + ' 35% ' + (theme && b ? 93 : 17) + '%)';
+      h = theme ? a : [162, 34, 349][b];
+    box.style.background = 'hsl(' + a + ' 35% ' + (theme && b ? 93 : 17) + '%)';
     box.style.color = theme && b ? '#181822' : '#fdfcff';
-    one('b').textContent = theme ? 'Studio workspace' : ['✓ Saved', '! Review required', '× Save failed'][b];
-    one('p').textContent = 'Hue ' + h + '°';
+    const label = one('b');
+    label.textContent = theme ? 'Studio workspace' : ['✓ Saved', '! Review required', '× Save failed'][b];
+    if (!theme) label.style.color = 'hsl(' + h + ' 72% 76%)';
+    one('p').textContent = theme ? 'Hue ' + h + '°' : 'Base ' + a + '° · status ' + h + '°';
     one('button').style.cssText = 'background:hsl(' + h + ' 72% 79%);color:#1a1b24';
+    all('.row button').forEach((el) => {
+      const match = +el.dataset.act === a;
+      el.setAttribute('aria-pressed', String(match));
+      el.classList.toggle('cursor', match);
+    });
     say(
       theme
         ? 'The panel and action use the same hue token.'
-        : 'Text and symbol stay meaningful when the hue changes.',
+        : 'Status color, text and symbol stay consistent when the base hue changes.',
     );
   }
   act((k) => {

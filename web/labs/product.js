@@ -128,7 +128,7 @@ lab(
   'concierge-prototype',
   [R('Bookings', 5, 50, 22), R('Manual effort', 1, 25, 8, 'min each')],
   ({ bars }, a, b) => {
-    bars(['Intake', 'Fulfillment', 'Follow-up'], [a * 2, a * b, a], a * 25, ' min');
+    bars(['Intake', 'Fulfillment', 'Follow-up'], [a * 2, a * b, a], 1250, ' min');
     return (
       'The team needs ' +
       ((a * (b + 3)) / 60).toFixed(1) +

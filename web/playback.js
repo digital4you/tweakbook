@@ -3,15 +3,16 @@ import { labs, render, fmt } from './labs/index.js';
 // Animate the parameter that exposes the mechanism. Leave the other controls fixed.
 const second = new Set(
   (
-    'visual-hierarchy type-scale closure baseline-grid tabular-figures color-temperature analogous-colors ' +
+    'visual-hierarchy type-scale closure baseline-grid color-temperature analogous-colors ' +
     'value-grouping chroma-hierarchy design-tokens simultaneous-contrast semantic-color ' +
     'perceptual-color-scales 60-30-10-balance content-stress-testing ' +
     'finite-state-machine binary-search big-o-notation sliding-window two-pointers lazy-evaluation ' +
     'dynamic-programming memoization amortized-analysis boundary-value-analysis property-based-testing ' +
     'camera-dead-zone camera-look-ahead stagger core-loop fog-of-war ' +
-    'sharding jitter exponential-backoff circuit-breaker bulkhead-isolation load-shedding dead-letter-queue ' +
+    'idempotency cache-stampede n-1-queries publish-subscribe ' +
+    'sharding exponential-backoff circuit-breaker bulkhead-isolation load-shedding dead-letter-queue ' +
     'liveness linearizability eventual-consistency read-your-writes consistent-hashing token-bucket ' +
-    'small-multiples median interquartile-range journey-mapping service-blueprint time-to-value ' +
+    'small-multiples median interquartile-range uncertainty-band journey-mapping service-blueprint time-to-value ' +
     'frustum-culling occlusion-culling mipmapping virtual-texturing dynamic-resolution ' +
     'frame-within-a-frame layered-depth look-room dutch-angle establishing-shot 180-degree-rule j-cut l-cut ' +
     'screen-space-ambient-occlusion texture-atlas trim-sheet light-probes budget-indicator'
@@ -43,11 +44,12 @@ const stepped = new Set([
 ]);
 
 function demoAxis(c, fields) {
-  if (['zero-baseline', 'logarithmic-scale', 'race-condition', 'cancellation'].includes(c.id)) return 2;
+  if (['zero-baseline', 'logarithmic-scale', 'race-condition', 'cancellation', 'jitter'].includes(c.id))
+    return 2;
   if (
     c.area === 'styles' ||
     second.has(c.id) ||
-    ['Focus', 'Inspect step', 'Visible steps'].includes(fields[1].name)
+    ['Focus', 'Inspect step', 'Visible steps'].includes(fields[1]?.name)
   )
     return 1;
   return 0;

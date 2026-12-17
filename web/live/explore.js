@@ -5,7 +5,11 @@ const art = '<canvas width="1260" height="570" role="img" aria-describedby="read
 function picture({ c, one, values, say }) {
   const el = one('canvas');
   el.setAttribute('aria-label', c.title);
-  return (t = 0.5) => say(render(el, c, window.tweakbook.disciplines[c.area][2], values, t));
+  return (t = 0.5, quiet = false) => {
+    const msg = render(el, c, window.tweakbook.disciplines[c.area][2], values, t);
+    if (!quiet) say(msg);
+    return msg;
+  };
 }
 function plane(u, tip, point) {
   const { view, one, values, set } = u;
@@ -41,7 +45,13 @@ topic('Shot composition', (u) =>
   plane(u, 'Drag the subject to adjust framing and headroom.', (x, y, dx, dy, a, b) => [a + dx, b + dy]),
 );
 topic('Alpha compositing', (u) =>
-  plane(u, 'Drag sideways to move the disc. Drag up to enlarge it.', (x, y, dx, dy, a, b) => [x, b - dy]),
+  plane(
+    u,
+    u.id === 'scissor-rectangle'
+      ? 'Drag sideways to move the scissor window. Drag up to widen it.'
+      : 'Drag sideways to move the disc. Drag up to enlarge it.',
+    (x, y, dx, dy, a, b) => [x, b - dy],
+  ),
 );
 topic('Tactical movement', (u) =>
   plane(
@@ -53,9 +63,15 @@ topic('Tactical movement', (u) =>
 teach('rule-of-thirds leading-lines vanishing-point', (u) =>
   plane(u, 'Place the subject and horizon by dragging in the photograph.', (x, y) => [x / 4.2, y / 1.9]),
 );
-teach('look-room frame-within-a-frame layered-depth dutch-angle establishing-shot', (u) =>
-  plane(u, 'Drag across the landscape to reframe the subject.', (x, y, dx, dy, a, b) => [a + dx / 4.2, b]),
-);
+teach('look-room frame-within-a-frame layered-depth dutch-angle establishing-shot', (u) => {
+  const f = u.fields[1],
+    scale = f.options ? 1 / 40 : (f.max - f.min) / 150;
+  return plane(
+    u,
+    'Drag sideways to place the subject and vertically to adjust ' + f.name.toLowerCase() + '.',
+    (x, y, dx, dy, a, b) => [a + dx / 4.2, b - dy * scale],
+  );
+});
 teach('inverse-kinematics', (u) =>
   plane(u, 'Move the target to bend the arm. Try dragging out of reach.', (x, y) => [
     (x - 120) / 1.7,
@@ -95,8 +111,12 @@ function stepper(index, action) {
     );
     const draw = picture(u);
     function show() {
-      one('[data-act=prev]').disabled = values[index] === f.min;
-      one('[data-act=next]').disabled = values[index] === f.max;
+      const prev = one('[data-act=prev]'),
+        next = one('[data-act=next]');
+      prev.disabled = values[index] === f.min;
+      next.disabled = values[index] === f.max;
+      if (document.activeElement === prev && prev.disabled) next.focus({ preventScroll: true });
+      if (document.activeElement === next && next.disabled) prev.focus({ preventScroll: true });
       draw();
     }
     act((k) => {
@@ -112,7 +132,7 @@ topic('Resource mechanics', stepper(1, 'Advance'));
 teach('binary-search', stepper(1, 'Probe'));
 teach('breadth-first-search depth-first-search', stepper(0, 'Visit next'));
 teach('parallax-scrolling scroll-linked-motion', (u) => {
-  const { id, view, one, act, say, local, reduced } = u;
+  const { id, view, one, all, act, say, local, reduced } = u;
   view(
     reduced()
       ? 'Compare three still frames with Start, Halfway and End.'
@@ -120,35 +140,36 @@ teach('parallax-scrolling scroll-linked-motion', (u) => {
     '<div class="scroll-demo" tabindex="0" aria-label="Scrollable scene"><div>' +
       art +
       '</div></div><div class="row">' +
-      btn(0, 'Start') +
-      btn(1, 'Halfway') +
-      btn(2, 'End') +
+      btn(0, 'Start', 'aria-pressed="false"') +
+      btn(1, 'Halfway', 'aria-pressed="false"') +
+      btn(2, 'End', 'aria-pressed="false"') +
       '</div>',
   );
   const scroller = one('.scroll-demo'),
     draw = picture(u);
   const distance = () => Math.max(1, scroller.scrollHeight - scroller.clientHeight);
-  function paint(t) {
-    local.position = t;
-    draw(id === 'parallax-scrolling' ? Math.acos(1 - 2 * t) / (2 * Math.PI) : t);
-    say(
-      'Scroll position ' +
-        Math.round(100 * t) +
-        '%. ' +
-        (id === 'parallax-scrolling'
-          ? 'Compare how far the ridges moved.'
-          : 'The bars follow your scroll position.'),
+  let lastPct = -1;
+  function paint(t, force = false) {
+    local.scroll = t;
+    const msg = draw(id === 'parallax-scrolling' ? Math.acos(1 - 2 * t) / (2 * Math.PI) : t, true);
+    all('.row button').forEach((el, i) =>
+      el.setAttribute('aria-pressed', String(Math.abs(t - i / 2) < 0.03)),
     );
+    const pct = Math.round(100 * t);
+    if (force || pct !== lastPct) {
+      lastPct = pct;
+      say(msg + ' Scroll position ' + pct + '%.');
+    }
   }
   function jump(t) {
-    scroller.scrollTop = distance() * t;
-    paint(t);
+    scroller.scrollTop = Math.round(distance() * t);
+    paint(t, true);
   }
   scroller.onscroll = () => {
     if (!reduced()) paint(clamp(scroller.scrollTop / distance()));
   };
   act((k) => jump(k / 2));
-  jump(local.position ?? 0);
+  jump(local.scroll ?? 0.45);
   return () => {
     scroller.onscroll = null;
   };
@@ -160,6 +181,7 @@ teach('magnetic-hover', ({ view, one, say, act, reduced }, pull, radius) => {
   );
   const area = one('.field'),
     el = one('span');
+  let lastMsg = '';
   area.onpointermove = (e) => {
     const r = area.getBoundingClientRect(),
       x = e.clientX - r.left - r.width / 2,
@@ -167,15 +189,23 @@ teach('magnetic-hover', ({ view, one, say, act, reduced }, pull, radius) => {
       d = Math.hypot(x, y),
       k = (clamp(1 - d / radius) * pull) / 55;
     el.style.transform = reduced() ? 'none' : 'translate(' + x * k + 'px,' + y * k + 'px)';
-    say(
-      reduced()
-        ? 'Reduced motion keeps the label fixed.'
-        : d < radius
-          ? 'Inside the influence radius. Only the label moves.'
-          : 'Outside the influence radius.',
-    );
+    const msg = reduced()
+      ? 'Reduced motion keeps the label fixed.'
+      : d < radius
+        ? 'Inside the influence radius. Only the label moves.'
+        : 'Outside the influence radius.';
+    if (msg !== lastMsg) {
+      lastMsg = msg;
+      say(msg);
+    }
   };
-  area.onpointerleave = area.onpointerup = () => (el.style.transform = 'none');
+  area.onpointerleave = () => {
+    el.style.transform = 'none';
+    lastMsg = '';
+  };
+  area.onpointerup = (e) => {
+    if (e.pointerType !== 'mouse') el.style.transform = 'none';
+  };
   act(() => say('The button kept its hit area in place.'));
 });
 teach('interactive-canvas', ({ view, one, say }, zoom, angle) => {
@@ -212,9 +242,13 @@ teach('origin-aware-animation', ({ view, one, all, act, set, say, reduced }, a, 
   act((k, el) => {
     set(0, +k);
     all('button').forEach((x) => x.setAttribute('aria-pressed', String(x === el)));
-    const panel = one('.sheet');
-    panel.style.transformOrigin = [10, 50, 90][k] + '% 0';
-    if (!reduced())
+    const panel = one('.sheet'),
+      pr = panel.getBoundingClientRect(),
+      br = el.getBoundingClientRect();
+    panel.style.transformOrigin =
+      (pr.width ? Math.round(br.left + br.width / 2 - pr.left) + 'px' : [10, 50, 90][k] + '%') + ' 0';
+    if (!reduced()) {
+      panel.getAnimations().forEach((anim) => anim.cancel());
       panel.animate(
         [
           { transform: 'scale(.15)', opacity: 0.1 },
@@ -222,6 +256,7 @@ teach('origin-aware-animation', ({ view, one, all, act, set, say, reduced }, a, 
         ],
         { duration: b, easing: 'ease-out' },
       );
+    }
     say('Origin · ' + el.textContent + '. The final menu stays put.');
   });
 });

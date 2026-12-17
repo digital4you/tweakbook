@@ -112,38 +112,48 @@ Object.assign(labs.get(id), {
       if (focus) choices.children[from].focus();
     }
     choices.onscroll = () => {
+      local.scrollTop = choices.scrollTop;
       if (
         choices.scrollHeight - choices.scrollTop - choices.clientHeight < 85 &&
         choices.lastElementChild !== document.activeElement
       )
         more(false);
     };
-    function draw() {
+    function show() {
       const [n, t] = values,
         [code, group, type, terms] = catalog[n - 1];
       one('.filename').textContent = name(n, t);
       one('.terms').textContent = terms.split(', ').slice(0, 6).join(' · ');
+      say(group + ' / ' + type + ' · ' + code + ' · take ' + t);
+    }
+    function list() {
       rows = search(local.term);
       one('.matches').textContent = rows.length
         ? rows.length + ' matches'
         : 'No matches. Try a material or a shorter word.';
       choices.replaceChildren();
       append(0);
-      say(group + ' / ' + type + ' · ' + code + ' · take ' + t);
     }
     input.oninput = () => {
       local.term = input.value;
       local.limit = batch;
+      local.scrollTop = 0;
+      list();
       choices.scrollTop = 0;
-      draw();
     };
-    act((i) => {
+    act((i, button) => {
       if (i === 'more') return more(true);
       set(0, +i + 1);
-      draw();
-      const target = choices.querySelector('[aria-pressed="true"]');
-      target?.focus({ preventScroll: true });
+      choices.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+      button.setAttribute('aria-pressed', 'true');
+      show();
+      button.focus({ preventScroll: true });
     });
-    draw();
+    show();
+    list();
+    if (local.scrollTop) choices.scrollTop = local.scrollTop;
+    return () => {
+      if (choices.clientHeight) local.scrollTop = choices.scrollTop;
+    };
   },
 });

@@ -149,17 +149,19 @@ export default {
     slots(g, 32, 124, 114, ['07', '08'], n > 1 ? b : -1);
     const x = 286,
       y = 80;
-    ring(g, x, y, 54, 1, blue, 2);
+    ring(g, x, y, 54, 1, n === 1 ? muted : blue, 2);
     each(12, (i) => g.d(x + 46 * Math.sin((tau * i) / 12), y - 46 * Math.cos((tau * i) / 12), 2, muted));
-    g.p(
-      [
-        [x, y - 34],
-        [x, y],
-        [x + 32 * Math.sin(((7 + b) * tau) / 12), y - 32 * Math.cos(((7 + b) * tau) / 12)],
-      ],
-      n === 4 && b ? pink : mint,
-      4,
-    );
+    if (n >= 2)
+      g.p(
+        [
+          [x, y - 34],
+          [x, y],
+          [x + 32 * Math.sin(((7 + b) * tau) / 12), y - 32 * Math.cos(((7 + b) * tau) / 12)],
+        ],
+        n === 4 && b ? pink : mint,
+        4,
+      );
+    else g.d(x, y, 3, muted);
     if (n >= 3) tag(g, x, 147, 'Saved alarm', blue);
   },
   'windows-agent-arena'(g, b, n) {
@@ -196,17 +198,6 @@ export default {
       tag(g, 210, 83, 'No successes', gold);
       return;
     }
-    each(y, (i) => {
-      const t = (i * tau) / y;
-      g.p(
-        [
-          [102, 91],
-          [102 + 54 * Math.cos(t), 91 + 54 * Math.sin(t)],
-        ],
-        night,
-        3,
-      );
-    });
     ring(g, 102, 91, 42, 1, gold, 26);
     each(y, (i) => {
       const t = (i * tau) / y;
@@ -229,12 +220,13 @@ export default {
     head(g, 'Replay from seed 42', a ? 'Clock drifts' : 'Frozen clock');
     ['Saved', 'Replay'].forEach((s, j) => {
       const y = 60 + j * 61;
-      tag(g, 54, y, s, muted);
+      tag(g, 48, y, s, muted, 76);
       each(j ? n : 4, (i) => {
-        const x = 112 + i * 81 + (j && i >= 2 && a ? 25 : 0);
-        g.r(x, y - 19, 53, 38, palette[i] + '33', 5, palette[i]);
-        g.d(x + 10 + i * 11, y, 7, palette[i]);
-        if (j && i >= 2 && a) g.r(x - 26, y - 23, 54, 46, null, 4, pink);
+        const drift = j && i >= 2 && a ? 22 : 0,
+          x = 102 + i * 77 + drift;
+        g.r(x, y - 19, 52, 38, palette[i] + '33', 5, palette[i]);
+        g.d(x + 11 + i * 10, y, 7, palette[i]);
+        if (drift) g.r(x - drift - 1, y - 23, 54, 46, null, 4, pink);
       });
     });
   },

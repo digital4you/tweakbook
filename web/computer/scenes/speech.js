@@ -16,7 +16,8 @@ export default {
     ring(g, 120, 80, 57, k ? x / k : 0, mint, 16);
     const a = k ? (x / k) * tau : 0;
     g.d(120 + 57 * Math.sin(a), 80 - 57 * Math.cos(a), 7, gold);
-    tag(g, 120, 81, k ? Math.floor(x / k) + ' laps' : 'No slots');
+    const laps = k ? Math.floor(x / k) : 0;
+    tag(g, 120, 81, k ? laps + (laps === 1 ? ' lap' : ' laps') : 'No slots');
     tag(g, 305, 58, g.a + ' in', blue);
     tag(g, 305, 103, g.b + ' capacity', white, 166);
   },
@@ -83,7 +84,8 @@ export default {
   },
   'streaming-text-to-speech'(g, a, b) {
     ['Ready', 'to', 'begin?'].forEach((s, i) => g.box(79 + i * 132, 45, s, !i || a ? mint : muted));
-    if (a || !b) signal(g, 28, 112, a ? 364 : 109, 34, voice);
+    if (a && !b) each(3, (i) => signal(g, 28 + i * 132, 112, 102, 34, voice, i ? blue : mint, 16));
+    else if (a || !b) signal(g, 28, 112, a ? 364 : 109, 34, voice);
     else tag(g, 210, 112, 'Waiting for punctuation', gold, 275);
   },
   'speaker-diarization'(g, a, b) {
@@ -91,8 +93,8 @@ export default {
     tag(g, 43, 65, 'A', blue);
     tag(g, 43, 119, 'B', lilac);
     signal(g, 69, 66, 164, 27, voice, blue);
-    signal(g, b ? 235 : 163, a ? 119 : 66, 149, 26, (t) => Math.sin(t * 11), a ? lilac : blue);
-    if (b) g.r(163, 40, 67, 105, gold + '33', 4);
+    signal(g, b ? 163 : 235, a ? 119 : 66, 149, 26, (t) => Math.sin(t * 11), a ? lilac : blue);
+    if (b) g.r(163, 40, 70, 105, gold + '33', 4);
   },
   whisper(g, a, b) {
     pane(g, 31, 11, 358, 138, 'Multilingual clip');
@@ -104,7 +106,7 @@ export default {
     signal(g, 26, 60, 364, 38, voice, (t) => (+(t >= 0.5) === a ? mint : muted));
     ['open', 'settings'].forEach((s, i) => {
       tag(g, 119 + i * 180, 112, s, i === a ? mint : white);
-      if (b) tag(g, 119 + i * 180, 141, 0.4 * i + ' s', gold);
+      if (b) tag(g, 119 + i * 180, 141, (0.4 * i).toFixed(1) + ' s', gold);
     });
   },
   'on-device-speech-inference'(g, a, b) {

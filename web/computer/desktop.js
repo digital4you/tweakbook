@@ -355,7 +355,7 @@ add(
       footer(g, 'Stops in ' + round(t) + ' s');
       return round(s) + ' px in ' + round(t) + ' seconds.';
     },
-    (x) => [x * 2.3],
+    (x) => [100 + ((x - 30) / 360) * 800],
   ),
 );
 path(

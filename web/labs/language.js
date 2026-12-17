@@ -24,7 +24,7 @@ const edits = [
     'subtext',
     'Conflict',
     'Distrust|Longing',
-    '“Who else has a key?” # asked, folding his coat.|“You can leave your key here,” # said, holding his coat.',
+    '“Who else has a key?” # asked, folding her coat.|“You can leave your key here,” # said, holding her coat.',
   ],
   [
     'character-foil',

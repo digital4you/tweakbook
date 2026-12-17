@@ -12,30 +12,35 @@ function compare({ id, view, one, act, set, say, fields, c, esc, all }, a, b) {
   );
   const editor = one('textarea');
   const drafts = [draft(0, b), draft(1, b)];
-  function count() {
-    const s = editor.value.trim();
-    one('.spread small').textContent = (s ? s.split(/\s+/).length : 0) + ' words · local draft';
+  function format(s) {
+    if (!poem || !b) return s;
+    const parts = s.split(/(?<=[.!?,]) /);
+    if (parts.length === 1) {
+      const gap = s.indexOf(' ', Math.floor(s.length * 0.35));
+      if (gap > 0) parts.splice(0, 1, s.slice(0, gap), s.slice(gap + 1));
+    }
+    return parts.join('\n');
   }
-  function paint() {
+  function count() {
+    const s = editor.value.trim(),
+      n = s ? s.split(/\s+/).length : 0;
+    one('.spread small').textContent = n + (n === 1 ? ' word' : ' words') + ' · local draft';
+  }
+  function paint(resetEditor = true) {
     one('.passages').innerHTML = drafts
       .map((s, i) =>
         btn(
           i,
-          '<small>' + esc(fields[0].options[i]) + '</small><span>' + esc(s) + '</span>',
+          '<small>' +
+            esc(fields[0].options[i]) +
+            '</small><span>' +
+            format(s).split('\n').map(esc).join('<br>') +
+            '</span>',
           'aria-pressed="' + (i === a) + '"',
         ),
       )
       .join('');
-    let text = drafts[a];
-    if (poem && b) {
-      const parts = text.split(/(?<=[.!?,]) /);
-      if (parts.length === 1) {
-        const gap = text.indexOf(' ', Math.floor(text.length * 0.35));
-        if (gap > 0) parts.splice(0, 1, text.slice(0, gap), text.slice(gap + 1));
-      }
-      text = parts.join('\n');
-    }
-    editor.value = text;
+    if (resetEditor) editor.value = format(drafts[a]);
     count();
     say(
       'The prompt uses the selected passage. Scratchpad text stays here until you switch examples or settings.',
@@ -44,10 +49,11 @@ function compare({ id, view, one, act, set, say, fields, c, esc, all }, a, b) {
   editor.oninput = count;
   act((k) => {
     if (k !== 'restore') {
+      if (+k === a) return;
       a = +k;
       set(0, a);
     }
-    paint();
+    paint(true);
     if (k === 'restore') editor.focus();
     else all('.passages button')[a].focus({ preventScroll: true });
   });
@@ -58,7 +64,7 @@ function sequence({ id, view, one, act, set, esc, say }, a, b) {
   const values = labs.get(id).parts(a);
   view(
     'Predict the next step, then reveal it to compare.',
-    '<div class="stack"></div><label>Your prediction<input type="text" autocomplete="off" placeholder="What comes next?"></label><div class="row">' +
+    '<div class="stack sequence"></div><label>Your prediction<input type="text" autocomplete="off" placeholder="What comes next?"></label><div class="row">' +
       btn('back', 'Hide last') +
       primary('reveal', 'Reveal next') +
       '</div>',
@@ -125,8 +131,15 @@ topic('Prompt design', ({ id, view, one, act, set, esc, say }, a, b) => {
       .map(([label, text], i) =>
         btn(
           i,
-          '<small>' + label + (i ? ' ↑' : ' ↓') + '</small>' + esc(text),
-          'aria-label="Move ' + label.toLowerCase() + (i ? ' up' : ' down') + '"',
+          '<small>' +
+            label +
+            ' <span aria-hidden="true">' +
+            (i ? '↑' : '↓') +
+            '</span><span class="sr-only"> (move ' +
+            (i ? 'up' : 'down') +
+            ')</span></small>' +
+            esc(text),
+          'title="Move ' + label.toLowerCase() + (i ? ' up' : ' down') + '"',
         ),
       )
       .join('');
@@ -158,17 +171,43 @@ topic('Argument analysis', ({ id, view, one, act, set, esc, say, c }, a, b) => {
     '<div class="stack passages">' +
       [b, 1 - b].map((i) => btn(i, blocks[i])).join('') +
       '</div><div class="row">' +
-      btn('yes', 'Follows') +
-      btn('no', 'Not established') +
+      btn('yes', 'Follows', 'aria-pressed="false"') +
+      btn('no', 'Not established', 'aria-pressed="false"') +
       '</div>',
   );
+  const formal = verdict === 'Valid' || verdict === 'Invalid',
+    flawedPremise = id === 'false-dilemma' || id === 'circular-reasoning';
+  let call = null;
   function show(answer) {
+    if (answer) call = answer;
     one('[data-act="0"]').setAttribute('aria-pressed', String(a === 0));
     one('[data-act="1"]').setAttribute('aria-pressed', String(a === 1));
-    const prefix = !answer ? '' : (answer === 'yes') === (verdict === 'Valid') ? 'Correct. ' : 'Look again. ';
+    one('[data-act="yes"]').setAttribute('aria-pressed', String(a === 2 && call === 'yes'));
+    one('[data-act="no"]').setAttribute('aria-pressed', String(a === 2 && call === 'no'));
+    let feedback;
+    if (formal) {
+      const prefix = !call ? '' : (call === 'yes') === (verdict === 'Valid') ? 'Correct. ' : 'Not quite. ';
+      feedback = prefix + verdict + '. ' + c.apply;
+    } else if (flawedPremise) {
+      const note =
+        id === 'false-dilemma'
+          ? 'The form would hold only if those were the only two options, but premise 1 hides alternatives.'
+          : 'The conclusion repeats a premise, assuming what it needs to prove without independent evidence.';
+      const prefix = !call ? '' : call === 'no' ? 'Good catch. ' : 'Careful. ';
+      feedback = prefix + note + ' (' + verdict + '.) ' + c.apply;
+    } else {
+      const prefix = !call ? '' : call === 'no' ? 'Good catch — ' : 'Not quite — ';
+      feedback =
+        prefix +
+        (call ? 'the ' : 'The ') +
+        'premises do not establish the conclusion: ' +
+        verdict.toLowerCase() +
+        '. ' +
+        c.apply;
+    }
     say(
       a === 2
-        ? prefix + verdict + '. ' + c.apply
+        ? feedback
         : a
           ? 'Examine what the claim assumes.'
           : 'Check both premises before choosing.',
@@ -181,18 +220,39 @@ topic('Argument analysis', ({ id, view, one, act, set, esc, say, c }, a, b) => {
   });
   show();
 });
-teach('three-act-structure', ({ view, one, set, say, all, act }, a, b) => {
+teach('three-act-structure', ({ view, one, set, say, all }, a, b) => {
   view(
     'Drag either boundary to give a different act more space.',
     '<div class="acts"><span>I</span><span>II</span><span>III</span>' +
-      btn(0, '⠿', 'aria-label="End of setup"') +
-      btn(1, '⠿', 'aria-label="Start of resolution"') +
+      btn(
+        0,
+        '⠿',
+        'role="slider" aria-label="End of setup" aria-valuemin="10" aria-valuemax="40" aria-valuenow="' +
+          a +
+          '" aria-valuetext="' +
+          a +
+          '%"',
+      ) +
+      btn(
+        1,
+        '⠿',
+        'role="slider" aria-label="Start of resolution" aria-valuemin="60" aria-valuemax="90" aria-valuenow="' +
+          b +
+          '" aria-valuetext="' +
+          b +
+          '%"',
+      ) +
       '</div>',
   );
   const box = one('.acts');
   function show() {
     box.style.gridTemplateColumns = a + '% ' + (b - a) + '% ' + (100 - b) + '%';
-    all('button').forEach((el, i) => (el.style.left = (i ? b : a) + '%'));
+    all('button').forEach((el, i) => {
+      const v = i ? b : a;
+      el.style.left = v + '%';
+      el.setAttribute('aria-valuenow', String(v));
+      el.setAttribute('aria-valuetext', v + '%');
+    });
     say('Setup ' + a + '% · Conflict ' + (b - a) + '% · Resolution ' + (100 - b) + '%.');
   }
   function change(i, v) {
@@ -228,24 +288,33 @@ teach('spaced-repetition', ({ view, one, act, say }, initial, growth) => {
     streak = 0;
   const path = [0];
   function show() {
+    const next = Math.round(initial * growth ** streak),
+      upcoming = Array.from({ length: 4 }, (_, i) => Math.round(initial * growth ** (streak + i)) + 'd').join(
+        ' → ',
+      );
     one('b').textContent = 'Review on day ' + day;
-    one('small').textContent = path.slice(-6).join(' → ');
+    one('small').textContent =
+      'Next intervals · ' + upcoming + (path.length > 1 ? '   /   History · ' + path.slice(-6).join(' → ') : '');
     say(
       'A successful recall schedules the next review in ' +
-        Math.round(initial * growth ** streak) +
-        ' days. Forgetting restarts the interval.',
+        next +
+        (next === 1 ? ' day' : ' days') +
+        '. Forgetting restarts the interval.',
     );
   }
   act((k) => {
     const flip = k === 'flip';
     one('.sheet span').hidden = one('.row').hidden = !flip;
     one('.go').hidden = flip;
-    if (!flip) {
+    if (flip) {
+      one('[data-act=remember]').focus({ preventScroll: true });
+    } else {
       if (k === 'again') streak = 0;
       day += Math.round(initial * growth ** streak);
       if (k === 'remember') streak = Math.min(streak + 1, 8);
       path.push(day);
       show();
+      one('.go').focus({ preventScroll: true });
     }
   });
   show();

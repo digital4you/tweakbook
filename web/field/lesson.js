@@ -89,8 +89,17 @@ export function label(g, x, y, s, c = muted, w = 118) {
 }
 export function sphere(g, x, y, r, c = blue, shine = 0.3, dx = -0.36) {
   const v = g.ctx.createRadialGradient(x + r * dx, y - r * 0.45, 0, x, y, r);
-  v.addColorStop(0, white);
-  v.addColorStop(Math.max(shine, 0.01), c);
+  let top = white;
+  if (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) {
+    const k = clamp((shine - 0.1) * 1.1);
+    top = shade(
+      mix(243, parseInt(c.slice(1, 3), 16), k),
+      mix(245, parseInt(c.slice(3, 5), 16), k),
+      mix(255, parseInt(c.slice(5, 7), 16), k),
+    );
+  }
+  v.addColorStop(0, top);
+  v.addColorStop(clamp(shine, 0.01, 1), c);
   v.addColorStop(1, '#171b30');
   g.d(x, y, r, v);
 }

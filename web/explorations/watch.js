@@ -16,6 +16,7 @@ import {
   sin,
   round,
   circle,
+  clip,
 } from './kit.js';
 const watch = collection('effects', 'Clockwork');
 const gears = collection('effects', 'Gear trains');
@@ -26,15 +27,21 @@ function ax(g, x, y, r = 8) {
   g.d(x, y, r * 0.55, '#682846');
   g.d(x - 1, y - 1, r * 0.26, pink);
 }
-function wheel(g, x, y, r, n, a, c = gold, ratchet = false) {
+function wheel(g, x, y, r, n, a, c = gold, ratchet = false, reverse = false) {
   const step = tau / n;
   const pts = seq(n, (i) =>
     (ratchet
-      ? [
-          [0, -4],
-          [0.64, 4],
-          [0.66, -4],
-        ]
+      ? reverse
+        ? [
+            [0, -4],
+            [0.02, 4],
+            [0.66, -4],
+          ]
+        : [
+            [0, -4],
+            [0.64, 4],
+            [0.66, -4],
+          ]
       : [
           [-0.5, -3],
           [-0.27, -3],
@@ -111,7 +118,9 @@ gears(
       dx = (-20 * p * a) / 360;
     wheel(g, 210, 112 - r, r, 20, (a * tau) / 360);
     g.r(10, 115, 400, 18, '#415d81', 3);
-    for (let i = -42; i <= 42; i++) g.r(210 + dx + (i + 0.3) * p, 109, p * 0.4, 7, blue);
+    clip(g, 10, 108, 400, 26, () => {
+      for (let i = -42; i <= 42; i++) g.r(210 + dx + (i + 0.3) * p, 109, p * 0.4, 7, blue);
+    });
     g.p(
       [
         [210, 145],
@@ -225,7 +234,7 @@ watch(
   [R('Attempted turn', -120, 120, -80, '°'), P('Pawl', 'Engaged|Lifted')],
   (g, a, p) => {
     const angle = p ? a : Math.max(0, a);
-    wheel(g, 155, 80, 58, 18, (angle / 360 - 0.66 / 18) * tau, gold, true);
+    wheel(g, 155, 80, 58, 18, (angle / 360) * tau, gold, true, true);
     const y = p ? 23 : 80;
     g.p(
       [

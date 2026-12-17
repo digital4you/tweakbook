@@ -116,7 +116,7 @@ for (const [id, params] of Object.entries({
       const h = air || fixed ? 94 : hold ? b : id === 'variable-jump-height' ? (a * b) / 100 : a;
       const point = (u) => {
         const v = hold
-          ? clamp(u * (1 + a / 800) - (clamp(((u - 0.5) * 800 + a / 2) / Math.max(a, 1)) * a) / 800)
+          ? clamp(u * (1 + a / 800) - (clamp(((u - 0.5) * (800 + a) + a / 2) / Math.max(a, 1)) * a) / 800)
           : u;
         return [
           42 + (arc ? b * 0.48 : air ? 210 : 330) * u + (air ? a * 0.5 * Math.max(0, u - b / 100) ** 2 : 0),
@@ -180,8 +180,8 @@ for (const [id, label] of [
   ['camera-look-ahead', 'Forward offset'],
 ])
   lab(id, [R(label, 0, 65, 34, 'px'), R('Pan progress', 0, 100, 61, '%')], ({ r, d, p, txt }, a, b) => {
-    const player = 110 + b * 2,
-      dead = id === 'camera-dead-zone',
+    const dead = id === 'camera-dead-zone',
+      player = 110 + b * (dead ? 2 : 1.35),
       x = dead ? 210 + Math.sign(player - 210) * Math.max(0, Math.abs(player - 210) - a) : player + a;
     r(x - 100, 22, 200, 142, blue + '1f', 7, blue);
     if (dead) r(x - a, 23, 2 * a, 140, mint + '30');
@@ -198,7 +198,7 @@ for (const [id, label] of [
     txt('Camera', x, 42);
     return dead
       ? 'The camera follows only after the player leaves the tinted zone.'
-      : 'The camera shows ' + (x + 100 - player) + ' px ahead of the player.';
+      : 'The camera shows ' + Math.round(x + 100 - player) + ' px ahead of the player.';
   });
 for (const [id, name, duration] of [
   ['hitstop', 'Freeze', 110],
@@ -396,6 +396,7 @@ for (const id of ['environmental-storytelling', 'level-landmarks', 'fog-of-war',
       const fog = id === 'fog-of-war',
         proc = id === 'procedural-generation',
         tower = id === 'level-landmarks';
+      const open = [];
       for (let i = 0; i < 15; i++)
         for (let j = 0; j < 6; j++) {
           const x = 28 + i * 24,
@@ -409,11 +410,18 @@ for (const id of ['environmental-storytelling', 'level-landmarks', 'fog-of-war',
             fog ? (v < a ? mint + '99' : i < b ? '#353f59' : '#141b2b') : j === 3 ? '#5c5147' : '#224a41',
             4,
           );
-          if (proc && j !== 3 && Math.abs(Math.sin(a * 41 + i * 23 + j * 75) * 137) % 30 < b)
-            d(x + 11, y + 11, 7, gold);
+          if (proc && j !== 3) open.push([x + 11, y + 11]);
         }
       if (fog) d(39 + 24 * (b - 1), 105, 8, white);
-      else if (tower) {
+      else if (proc) {
+        let s = (a * 2654435761) >>> 0;
+        const next = () => (s = (Math.imul(1664525, s) + 1013904223) >>> 0) / 4294967296;
+        for (let i = open.length - 1; i > 0; i--) {
+          const k = Math.floor(next() * (i + 1));
+          [open[i], open[k]] = [open[k], open[i]];
+        }
+        for (let i = 0; i < b; i++) d(open[i][0], open[i][1], 7, gold);
+      } else if (tower) {
         r(102 + b * 176, 137 - a * 18, 27, a * 18, lilac, 2);
         txt('▲', 115 + b * 176, 130 - a * 18, gold, 26);
       } else if (!proc)

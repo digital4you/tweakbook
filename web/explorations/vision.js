@@ -46,7 +46,7 @@ const shape = (i, j) => (Math.hypot(i - 7, j - 8) < 5 || (i >= 12 && j > 3 && j 
 const masks = [
   [-1, 0, 1, -2, 0, 2, -1, 0, 1],
   [-1, -2, -1, 0, 0, 0, 1, 2, 1],
-  [0, 1, 0, 1, -4, 1, 0, 1],
+  [0, 1, 0, 1, -4, 1, 0, 1, 0],
 ];
 function conv(i, j, k) {
   return masks[k].reduce((s, w, l) => s + w * shape(i + (l % 3) - 1, j + Math.floor(l / 3) - 1), 0) / 8;

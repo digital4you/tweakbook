@@ -140,9 +140,11 @@ for (const [title, def, apply, key, labels, route, targets] of [
     const active = jobs.at(-1);
     g.txt(labels.split('|')[b], 24, 18, white, 13, 'left');
     g.txt(a + ' requests', 396, 18, muted, 13, 'right');
+    const colors = title === 'Blue-green deployment' ? [blue, mint] : palette;
     const y = (i) => (names.length === 2 ? 57 + 50 * i : 48 + 38 * i);
     names.forEach((name, i) => {
-      const col = i === active ? palette[i] : muted;
+      const down = title === 'Active-passive failover' && i < b,
+        col = i === active ? colors[i] : muted;
       g.p(
         [
           [112, 86],
@@ -150,14 +152,15 @@ for (const [title, def, apply, key, labels, route, targets] of [
           [216, y(i)],
           [247, y(i)],
         ],
-        col,
+        down ? muted + '55' : col,
         i === active ? 3 : 1,
+        down ? [4, 4] : [],
       );
-      g.box(316, y(i), name + '   ' + counts[i], palette[i], 138, 30);
+      g.box(316, y(i), name + '   ' + (down ? 'down' : counts[i]), down ? muted : colors[i], 138, 30);
     });
-    g.box(74, 86, '#' + a, palette[active], 81, 42);
+    g.box(74, 86, '#' + a, colors[active], 81, 42);
     jobs.forEach((j, i) => {
-      g.r(32 + i * 30, 150, 25, 24, palette[j], 5);
+      g.r(32 + i * 30, 150, 25, 24, colors[j], 5);
       g.txt(j === 0 ? '1' : j === 1 ? '2' : '3', 45 + i * 30, 162, ink, 12);
     });
     return (

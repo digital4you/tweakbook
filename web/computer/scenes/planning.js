@@ -100,7 +100,7 @@ export default {
   },
   'observe-think-act-verify'(g, b, n) {
     draft(g, n, false, b);
-    g.box(126, 22, n === 4 ? (b ? 'v4 ≠ v3' : 'v3 = v3') : 'Expect v3', n === 4 && b ? pink : mint, 134, 28);
+    g.box(152, 22, n === 4 ? (b ? 'v4 ≠ v3' : 'v3 = v3') : 'Expect v3', n === 4 && b ? pink : mint, 134, 26);
   },
   react(g, b, n) {
     head(g, 'Search records', n < 3 ? 'Find Ada' : b ? '0 found' : '1 found');
@@ -127,7 +127,7 @@ export default {
       g.txt(s, 58, y, white, 14, 'left');
     });
     if (n >= 2) doc(g, 277, 43, 83, 99, b ? 'CSV' : n === 2 ? 'MD' : 'PDF', n === 4 ? mint : paper);
-    if (n >= 3 && b) tiles(g, 245, 61, 99, 75, 3, 5, () => blue);
+    if (n >= 3 && b) tiles(g, 180, 58, 82, 75, 3, 5, () => blue);
   },
   'planner-executor-architecture'(g, b, n) {
     pane(g, 18, 15, 151, 135, 'Planner');

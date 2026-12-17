@@ -3,12 +3,17 @@ import { spectrum } from '../labs/sound-effects.js';
 import { labs, slug, range as R, tau, clamp, seq } from '../labs/core.js';
 export { R, seq, clamp };
 export const sine = (x) => Math.sin(tau * x);
-export const noise = (t) => Math.sin(19922 * Math.sin(3189 * t));
+export const noise = (t) => {
+  let n = Math.imul(Math.floor(t * 48000), 374761393);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 2147483648 - 1;
+};
 export const env = (t, k) => (t < 0 ? 0 : Math.exp(-t * k));
 export const tone = (t, f, k = 8) => sine(f * t) * env(t, k);
 export const burst = (t, k = 18) => noise(t) * env(t, k);
-export const chirp = (t, f, df, k) => sine(f * t + (df * (1 - env(t, k))) / k) * env(t, k);
-export const grain = (t, f) => 0.5 * (noise(t) + noise(t + 1 / f));
+export const chirp = (t, f, df, k) =>
+  t < 0 ? 0 : sine(f * t + (k ? (df * (1 - env(t, k))) / k : df * t)) * env(t, k);
+export const grain = (t, f) => (f ? 0.5 * (noise(t) + noise(t + 1 / f)) : noise(t));
 export const amount = (name, v = 60) => R(name, 0, 100, v, '%', 5);
 export const pitch = (v, max = 1600) => R('Pitch', 60, max, v, 'Hz', 10);
 export const count = (name, v, max = 12) => R(name, 2, max, v);

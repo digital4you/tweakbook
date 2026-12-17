@@ -268,13 +268,18 @@ add(
     'Select a sample word. Drag horizontally to change the acceptance threshold.',
     (g, i, t) => {
       const conf = [98, 82, 91, 76][i],
-        word = ['Save', 'Searcn', 'Draft', '5hare'][i];
+        word = ['Save', 'Searcn', 'Draft', '5hare'][i],
+        tx = 24 + (372 * t) / 100;
       banner(g, 'Sample OCR', conf + '% confidence');
-      g.r(23, 52, 143, 83, '#e4edff', 10);
-      g.txt(tiles[i], 95, 93, ink, 26);
-      g.arrow(177, 94, 224, 94);
-      g.box(305, 94, word, conf >= t ? mint : gold, 135, 58);
-      footer(g, conf >= t ? 'Accepted' : 'Send for review');
+      g.r(23, 42, 143, 74, '#e4edff', 10);
+      g.txt(tiles[i], 95, 79, ink, 26);
+      g.arrow(177, 79, 224, 79);
+      g.box(305, 79, word, conf >= t ? mint : gold, 135, 56);
+      g.txt(t + '% min', clamp(tx, 52, 368), 125, pink, 11);
+      g.r(24, 137, 372, 10, '#293552', 5);
+      g.r(24, 137, (372 * conf) / 100, 10, conf >= t ? mint : gold, 5);
+      g.r(tx - 1, 132, 2, 20, pink);
+      footer(g, (conf >= t ? 'Accepted' : 'Send for review') + ' · ' + t + '% min');
       return (
         'Sample read “' +
         word +
@@ -285,7 +290,7 @@ add(
         '”.'
       );
     },
-    (x) => [null, x / 4.2],
+    (x) => [null, (x - 24) / 3.72],
     [['Next crop', (i) => [(i + 1) % 4]]],
   ),
 );
@@ -382,8 +387,10 @@ add(
     '',
     'Anchor',
     'Search|Draft',
-    (i, b) =>
-      i === b + 1 ? 'At the anchor' : Math.abs(i - b - 1) + ' places ' + (i < b + 1 ? 'left' : 'right'),
+    (i, b) => {
+      const d = Math.abs(i - b - 1);
+      return d ? d + (d === 1 ? ' place ' : ' places ') + (i < b + 1 ? 'left' : 'right') : 'At the anchor';
+    },
     'Does reversing the anchor reverse the relation?',
   ),
 );
@@ -419,7 +426,7 @@ function overlap(mode) {
   const detect = mode === 'nms';
   return demo(
     [
-      R('Offset', 0, 160, 52, 'px', 2),
+      R('Offset', 0, 180, 52, 'px', 2),
       detect ? pct('Suppression threshold', 40) : R('Box width', 60, 180, 130, 'px', 5),
     ],
     'What happens when the rectangles stop overlapping?',
@@ -447,7 +454,7 @@ function overlap(mode) {
     (x, y, a, b) => [x - 32 - (detect ? 130 : b) / 2],
     [
       ['Align', [0]],
-      ['Separate', [160]],
+      ['Separate', [180]],
     ],
   );
 }
@@ -481,7 +488,7 @@ add(
       footer(g, w + ' × ' + w + ' px');
       return 'The right boundary is ' + (x + w / 2) + ' px. The lower edge is ' + (94 + w / 2) + ' px.';
     },
-    (x, y) => [x, Math.abs(y - 94) * 2],
+    (x, y) => [x, Math.abs(y - 94) > 10 ? Math.abs(y - 94) * 2 : null],
   ),
 );
 add(
@@ -526,7 +533,7 @@ function sampling(mode) {
     [
       R('Region center', 70, 350, 245, 'px', 5),
       R(
-        ['Downsample factor', 'Pyramid level', 'Crop radius', 'Tiles across', 'Refinement', 'Merge factor'][
+        ['Downsample factor', 'Pyramid level', 'Crop width', 'Tiles across', 'Refinement', 'Merge factor'][
           index
         ],
         1,
@@ -538,10 +545,11 @@ function sampling(mode) {
     'Drag across the screen to move the sample. Compare the analysis scale.',
     (g, x, n) => {
       const size = [12 * n, 54 / n, 36 * n, 396 / n, 75 / n, 12 * n][index],
-        w = mode === 'crop' ? size : Math.min(120, size * 1.6);
+        step = mode === 'crop' ? 12 : size,
+        w = mode === 'crop' || mode === 'tiles' ? size : Math.min(120, size * 1.6);
       panel(g, choose(x), 92, '');
-      const a = clamp(x - w / 2, 12, 408 - w),
-        step = mode === 'crop' ? 12 : size;
+      const col = clamp(Math.floor((x - 12) / step), 0, n - 1),
+        a = mode === 'tiles' ? 12 + col * step : clamp(x - w / 2, 12, 408 - w);
       g.ctx.save();
       g.ctx.beginPath();
       g.ctx.rect(12, 38, 396, 108);
@@ -560,9 +568,9 @@ function sampling(mode) {
       ];
       const msg = [
         n + '× smaller input',
-        n + ' scales inspected',
+        n + ' scale' + (n === 1 ? '' : 's') + ' inspected',
         Math.round(a) + ' to ' + Math.round(a + w) + ' px',
-        n + ' columns · inspect tile ' + (1 + Math.floor((x - 12) / step)),
+        n + ' column' + (n === 1 ? '' : 's') + ' · inspect tile ' + (1 + col),
         'Refine around x ' + x,
         Math.ceil(396 / step) * Math.ceil(108 / step) + ' merged cells',
       ][index];
@@ -655,13 +663,14 @@ function frames(mode) {
       } else {
         for (let i = 0; i < n; i++) g.d(a + 24 + (i * d) / n, 96, 22, blue + '44');
         g.d(b + 24, 96, 22, mint);
-        if (mode === 'flow') for (const y of [82, 96, 110]) g.arrow(a + 24, y, b + 24, y, gold);
-        else {
+        if (mode === 'flow') {
+          if (d) for (const y of [82, 96, 110]) g.arrow(a + 24, y, b + 24, y, gold);
+        } else {
           g.txt('A', b + 24, 96, ink);
           g.txt('B', 331, 96, ink);
         }
         banner(g, mode === 'flow' ? 'Horizontal flow' : 'Track A', v + ' px/frame');
-        footer(g, mode === 'flow' ? 'B stays still' : 'A keeps its label across ' + n + ' frames');
+        footer(g, mode === 'flow' ? 'Right box stays still' : 'A keeps its label across ' + n + ' frames');
       }
       return 'Across ' + n + ' frames the displacement is ' + d + ' px, averaging ' + v + ' px per frame.';
     },

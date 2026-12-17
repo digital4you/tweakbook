@@ -151,5 +151,5 @@ export function compare(root, result, { settings, save, selected, icon, esc, con
   });
   const scrub = section.querySelector('.combined input');
   if (scrub) scrub.oninput = () => redraw.forEach((fn) => fn(+scrub.value / 100));
-  return dispose;
+  return () => dispose?.();
 }

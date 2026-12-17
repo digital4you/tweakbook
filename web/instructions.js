@@ -11,5 +11,6 @@ export function parameterText(c, values) {
 export function examplePrompt(c, values) {
   const lab = labs.get(c.id);
   const action = lab.prompt ? lab.prompt(...values) : c.apply;
-  return 'Apply ' + c.title + '. ' + action + '\n\n' + parameterText(c, values);
+  const prefix = c.kind === 'anti-pattern' ? 'Avoid ' : 'Apply ';
+  return prefix + c.title + '. ' + action + '\n\n' + parameterText(c, values);
 }

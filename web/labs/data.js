@@ -76,7 +76,9 @@ for (const view of ['zero-baseline', 'logarithmic-scale', 'position-encoding'])
         (a / b).toFixed(2) +
         '× B. ' +
         [
-          'Bar length from zero preserves ratios.',
+          id === 'position-encoding'
+            ? 'Position from a zero baseline preserves ratios.'
+            : 'Bar length from zero preserves ratios.',
           'A cropped scale magnifies differences.',
           'Equal vertical gaps represent equal ratios.',
         ][c]
@@ -119,7 +121,7 @@ lab(
     txt('End', 308, 171, muted);
     return (
       'A began below B and finishes ' +
-      (a > b ? 'ahead by ' + (a - b) : a === b ? 'level.' : 'behind by ' + (b - a)) +
+      (a > b ? 'ahead by ' + (a - b) : a === b ? 'level' : 'behind by ' + (b - a)) +
       '.'
     );
   },
@@ -153,10 +155,12 @@ lab('heatmap', [R('Peak hour', 0, 23, 16), R('Spread', 1, 9, 4, 'hours')], ({ r,
 });
 lab('histogram', [R('Bins', 4, 32, 14), R('Spread', 5, 30, 16)], ({ r, rand, txt }, a, b) => {
   let bins = Array(a).fill(0);
-  seq(
-    600,
-    () => bins[Math.floor(a * clamp(0.5 + (b / 100) * (rand() + rand() + rand() - 1.5) * 2, 0, 0.9999))]++,
-  );
+  seq(600, () => {
+    let v;
+    do v = 0.5 + (b / 100) * (rand() + rand() + rand() - 1.5) * 2;
+    while (v < 0 || v >= 1);
+    bins[Math.floor(a * v)]++;
+  });
   const peak = Math.max(...bins);
   bins.forEach((n, i) => r(32 + (360 * i) / a, 150, 360 / a - 1, (-122 * n) / peak, blue, 2));
   txt('0', 32, 168);

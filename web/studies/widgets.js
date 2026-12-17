@@ -1,3 +1,4 @@
+import { fmt } from '../labs/core.js';
 import { series, R, P, seq, white, muted, ink, lilac, blue, mint, gold, pink } from './series.js';
 const lab = series(
   'ux',
@@ -236,8 +237,8 @@ for (const [name, def, act, fields, draw] of [
     'Track panel sizes while retaining a minimum for both sides.',
     [R('Split', 22, 78, 36, '%'), P('Direction', 'Horizontal|Vertical')],
     (g, a, b) => {
-      const u = b ? 340 : a * 3.4,
-        v = b ? a * 1.4 : 140;
+      const u = b ? 340 : a * 3.32,
+        v = b ? a * 1.32 : 140;
       g.r(40, 25, u, v, blue, 6);
       g.r(
         40 + (b ? 0 : u) + (!b ? 8 : 0),
@@ -285,10 +286,11 @@ for (const [name, def, act, fields, draw] of [
     'Keep the completed and total units visible beside the bar.',
     [R('Completed', 0, 20, 7), R('Total', 10, 20, 12)],
     (g, a, b) => {
-      g.txt(a + ' of ' + b + ' files', 44, 59, white, 18, 'left');
-      g.txt(Math.round((a / b) * 100) + '%', 376, 59, mint, 18, 'right');
+      const done = Math.min(a, b);
+      g.txt(done + ' of ' + b + ' files', 44, 59, white, 18, 'left');
+      g.txt(Math.round((done / b) * 100) + '%', 376, 59, mint, 18, 'right');
       g.r(44, 93, 332, 18, '#334461', 9);
-      g.r(44, 93, (332 * a) / b, 18, mint, 9);
+      g.r(44, 93, (332 * done) / b, 18, mint, 9);
     },
   ],
   [
@@ -301,7 +303,9 @@ for (const [name, def, act, fields, draw] of [
         g.r(50 + i * 10, 78, 7, 33, i < a * 0.32 ? (i >= b * 0.32 ? gold : mint) : '#35415e', 2),
       );
       g.txt('Storage  ' + a + '%', 210, 42, white, 17);
-      g.txt('▲ ' + b + '%', 50 + 3.2 * b, 136, gold, 13);
+      const x = 50 + 3.2 * b;
+      g.txt('▲', x, 124, gold, 12);
+      g.txt(b + '%', x, 140, gold, 13);
     },
   ],
   [
@@ -368,8 +372,7 @@ for (const [name, def, act, fields, draw] of [
 ]) {
   lab(name, def, act, fields, (g, a, b) => {
     draw(g, a, b);
-    return (
-      fields.map((f, i) => f.name + ' = ' + (f.options?.[[a, b][i]] ?? [a, b][i])).join(' · ') + '. ' + act
-    );
+    const values = [name === 'Progress bar' ? Math.min(a, b) : a, b];
+    return fields.map((f, i) => f.name + ' = ' + fmt(f, values[i])).join(' · ') + '. ' + act;
   });
 }

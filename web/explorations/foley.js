@@ -131,12 +131,14 @@ fx(
   'A rip combines many small failures along a moving tear. Short bursts run together as the tear accelerates, then end abruptly.',
   'Does the line of cracks accelerate? Shorten successive delays and end the tear with a final louder break.',
   [count('Fibers', 29, 48), ms('Tear length', 630, 1200)],
-  (n, d) =>
-    events(
+  (n, d) => {
+    const gain = 1 / Math.sqrt(Math.max(1, (n * 16) / d));
+    return events(
       n,
       (i) => d * 0.001 * (1 - (1 - i / n) ** 1.35),
-      (t, i) => (i === n - 1 ? 0.82 : 0.47) * burst(t, 110) + 0.15 * tone(t, 440 + i * 37, 130),
-    ),
+      (t, i) => ((i === n - 1 ? 0.82 : 0.47) * burst(t, 110) + 0.15 * tone(t, 440 + i * 37, 130)) * gain,
+    );
+  },
 );
 fx(
   'Zip|Zipper pull',

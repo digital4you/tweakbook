@@ -65,7 +65,7 @@ lab(
     if (id === 'follow-through') {
       const tail =
         u < 1 ? ((-52 * b) / 100) * sin(PI * u * 0.7) : b * 0.42 * -cos(48 * (t - 0.8)) * exp(-8 * (t - 0.8));
-      g.plot((q) => [x + tail * q, y - 53 * q + tail * 0.28 * sin(q * 4)], gold, 6);
+      g.plot((q) => [x + tail * q, y - 34 * q + tail * 0.28 * sin(q * 4)], gold, 6);
     }
     g.d(x, 172, 34 - 15 * sin(PI * u), '#130d1caa', 4);
     g.ctx.translate(x, y + 22 - 22 / s);
@@ -137,6 +137,7 @@ for (const [id, [A, B, fn]] of Object.entries(curves)) {
         muted,
         1,
       );
+      const ty = id === 'tweening' ? 116 - b * 0.62 : 54;
       g.p(
         id === 'continuous-interpolation'
           ? [
@@ -146,8 +147,8 @@ for (const [id, [A, B, fn]] of Object.entries(curves)) {
               [386, 116 - b * 0.62],
             ]
           : [
-              [34, 54],
-              [386, 54],
+              [34, ty],
+              [386, ty],
             ],
         gold,
         1,
@@ -163,7 +164,7 @@ for (const [id, [A, B, fn]] of Object.entries(curves)) {
         1,
       );
       g.d(x(t), y(t), 5, white);
-      const pos = (u) => 45 + 212 * fn(u, a, b);
+      const pos = (u) => 45 + 165 * fn(u, a, b);
       seq(poses + 1, (i) => g.d(pos(i / poses), 152, 4, blue + '9a'));
       if (id === 'tweening') g.ctx.globalAlpha = mix(a / 100, 1, t);
       orb(g, pos(t), 152, 12);
@@ -276,7 +277,7 @@ function limb(g, pts, color = blue, width = 7) {
   g.p(pts, color, width);
   pts.forEach(([x, y]) => g.d(x, y, width * 0.64, white));
 }
-function pose(g, x, y, s, phase, lean = 0, swing = 35, lift = 0) {
+function pose(g, x, y, s, phase, lean = 0, swing = 35, lift = 0, arms = 2) {
   g.ctx.save();
   g.ctx.translate(x, y);
   g.ctx.scale(s, s);
@@ -288,7 +289,8 @@ function pose(g, x, y, s, phase, lean = 0, swing = 35, lift = 0) {
     const d = k * sin(phase) * swing,
       f = k === 1 ? mint : blue;
     limb(g, [hip, [d * 0.55 + 6, -28], [d, -Math.max(0, k * 11 * cos(phase))]], f);
-    limb(g, [neck, [lean - d * 0.65, -76 - lift], [lean - d, -61 - lift]], f, 6);
+    if (k === -1 || arms > 1)
+      limb(g, [neck, [lean - d * 0.65, -76 - lift], [lean - d, -61 - lift]], f, 6);
   }
   g.ctx.restore();
 }
@@ -314,7 +316,7 @@ for (const [id, [A, B]] of Object.entries(rig)) {
     id,
     [pc(A, 67), pc(B, 55)],
     (g, a, b, t) => {
-      let phase = t * tau * (1 + b / 40),
+      let phase = t * tau * Math.max(1, Math.round(1 + b / 40)),
         x = 210,
         y = 156,
         s = 1,
@@ -334,15 +336,17 @@ for (const [id, [A, B]] of Object.entries(rig)) {
           angle = -a * 0.014 * (0.55 + 0.45 * sin(tau * t)),
           u = foot ? [-1, 0] : [1, 0];
         let X = foot ? 298 : 102,
-          Y = foot ? 151 : 119,
-          M = X + u[0] * 92 * cos(angle),
-          N = Y + 92 * sin(angle),
-          last = angle + b * 0.026 * (foot ? -0.45 : 1);
+          Y = foot ? 151 : 128,
+          l1 = foot ? 92 : 68,
+          l2 = foot ? 66 : 48,
+          M = X + u[0] * l1 * cos(angle),
+          N = Y + l1 * sin(angle),
+          last = angle + b * 0.026;
         if (foot) {
           g.p(
             [
               [X, Y],
-              [X + 54, Y - b * 0.25],
+              [X + 54, Y],
             ],
             mint,
             9,
@@ -354,7 +358,7 @@ for (const [id, [A, B]] of Object.entries(rig)) {
           [
             [X, Y],
             [M, N],
-            [M + u[0] * 66 * cos(last), N + 66 * sin(last)],
+            [M + u[0] * l2 * cos(last), N + l2 * sin(last)],
           ],
           mint,
           15,
@@ -418,7 +422,7 @@ for (const [id, [A, B]] of Object.entries(rig)) {
               6,
               i === best ? mint : null,
             );
-            pose(g, 54 + i * 78, 144, 0.7, phase, (i - 2) * 10, swing);
+            pose(g, 54 + i * 78, 144, 0.7, phase + i * 0.7, (i - 2) * 10, swing);
             g.txt((i - 2) * 30 + '°', 54 + i * 78, 35);
           });
           return (
@@ -447,11 +451,13 @@ for (const [id, [A, B]] of Object.entries(rig)) {
           g.r(at - 23, 130, 46, 26, gold + '89');
           s = 0.74;
           phase = t * tau * 2;
+          swing = 30;
           break;
         }
         case 'procedural-animation':
           lean = (sin(t * tau - 1 + b * 0.01) * (a - 50) * 0.65 * b) / 100;
           phase = t * tau * 2;
+          swing = 30;
           break;
         case 'additive-animation':
           lift = sin(t * tau) * a * 0.11;
@@ -465,17 +471,20 @@ for (const [id, [A, B]] of Object.entries(rig)) {
           break;
         case 'secondary-motion':
           x = 210 + 95 * sin(phase);
+          swing = 30;
           g.r(196 + 95 * sin(phase - a * 0.018), 66, 26, 40, gold, 7);
           break;
         case 'staging':
           seq(24, (i) =>
             g.d(g.rand() * 420, g.rand() * 190, 6 + g.rand() * 15, 'rgba(180,205,255,' + b / 220 + ')'),
           );
+          phase = 0.5;
+          swing = 30;
           lean = 8;
           limb(
             g,
             [
-              [210, 62],
+              [218, 57],
               [228 + a * 0.35, 80],
               [226 + a * 0.58, 51 + 12 * sin(t * tau)],
             ],
@@ -484,14 +493,14 @@ for (const [id, [A, B]] of Object.entries(rig)) {
           );
           break;
         case 'pose-to-pose': {
-          let steps = 3 + Math.round(a / 12);
+          let steps = 11 - Math.round(a / 12);
           phase = (tau * Math.floor(t * steps)) / steps;
           x = 60 + t * 300;
           seq(steps, (i) => g.d(60 + (300 * i) / steps, 172, 3, gold));
           break;
         }
       }
-      pose(g, x, y, s, phase, lean, swing, lift);
+      pose(g, x, y, s, phase, lean, swing, lift, id === 'staging' ? 1 : 2);
       return {
         retargeting:
           'Both skeletons share joint angles. Compare the reach and stride of the scaled character.',

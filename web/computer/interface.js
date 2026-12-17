@@ -43,7 +43,7 @@ add(
     [
       ['Join meeting', [1]],
       ['Return to work', [0]],
-      ['Dismiss', [null, 1]],
+      [(a, b) => (b ? 'Show reminder' : 'Dismiss'), (a, b) => [null, 1 - b]],
     ],
   ),
 );
@@ -315,7 +315,7 @@ add(
     ],
     'Is the action reversible without leaving the page?',
     'Toggle the bookmark and compare the two feedback styles.',
-    [['☆ Toggle bookmark', (a) => [1 - a]]],
+    [[(a) => (a ? '★ Remove bookmark' : '☆ Save bookmark'), (a) => [1 - a]]],
   ),
   'magnetic-hover toggle-button',
 );
@@ -386,7 +386,7 @@ function guide(mode) {
       }
       return labels[mode] + ' · ' + targets[i] + ' at ' + v + '% emphasis. No command dispatched.';
     },
-    (x, y) => [Math.floor((x - 27) / 122), 100 - y / 1.9],
+    (x, y) => [Math.floor((x - 27) / 122), y >= 82 && y <= 122 ? null : 100 - y / 1.9],
     targets.map((s, i) => ['Guide to ' + s, [i]]),
   );
 }
@@ -464,20 +464,27 @@ add(
     },
     null,
     [],
-    ({ space, one, local, values, draw }) => {
+    ({ space, one, local, values, draw, c }) => {
       const canvas = one('canvas'),
         ctx = canvas.getContext('2d');
       canvas.className = 'moveable';
       const strokes = (local.strokes ??= []);
       function paint() {
         if (local.cleared || strokes.length) {
-          stage(canvas, blue).box(210, 95, 'Highlight me', blue, 135, 46);
+          stage(canvas, window.tweakbook.disciplines[c.area][2]).box(210, 95, 'Highlight me', blue, 135, 46);
         } else draw();
         ctx.save();
         ctx.setTransform(2.5, 0, 0, 2.5, 0, 0);
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         for (const { points, w, color } of strokes) {
+          if (points.length === 1) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(...points[0], w / 2, 0, Math.PI * 2);
+            ctx.fill();
+            continue;
+          }
           ctx.lineWidth = w;
           ctx.strokeStyle = color;
           ctx.beginPath();
@@ -499,6 +506,7 @@ add(
       drag(
         canvas,
         (e) => {
+          local.cleared = true;
           strokes.push({ points: [], w: values[0], color: [mint, pink, gold][values[1]] });
           append(e);
         },
@@ -517,6 +525,7 @@ add(
         paint();
       };
       buttons[2].onclick = () => {
+        local.cleared = true;
         strokes.push({
           points: [
             [145, 112],

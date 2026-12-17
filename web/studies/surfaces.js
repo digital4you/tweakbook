@@ -88,17 +88,24 @@ for (const [name, def, act, build] of [
             ];
     colors.forEach(([t, f]) => grad.addColorStop(t, f));
     g.r(-180, -75, 360, 150, grad, 14);
-    g.p(
-      [
-        [-x * 0.8, -y * 0.8],
-        [x * 0.8, y * 0.8],
-      ],
-      white + '88',
-      1,
-      [3, 3],
-    );
-    g.d(x * 0.8, y * 0.8, 5, ink);
-    g.d(x * 0.8, y * 0.8, 3, white);
+    const [from, [hx, hy]] =
+      name === 'Conic gradient'
+        ? [
+            [0, 0],
+            [67 * Math.cos(angle), 67 * Math.sin(angle)],
+          ]
+        : name === 'Radial gradient'
+          ? [
+              [0, 0],
+              [x * 0.55, y * 0.55],
+            ]
+          : [
+              [-x * 0.8, -y * 0.8],
+              [x * 0.8, y * 0.8],
+            ];
+    g.p([from, [hx, hy]], white + '88', 1, [3, 3]);
+    g.d(hx, hy, 5, ink);
+    g.d(hx, hy, 3, white);
     return 'The handle points to ' + a + '°. The middle stop sits at ' + b + '% of the ramp.';
   });
 }
@@ -162,11 +169,12 @@ for (const [name, def, act, field, draw] of [
     'Use one light direction and vary displacement with elevation.',
     'Displacement',
     (g, a, f) => {
+      const scale = g.canvas.width / 420;
       g.ctx.shadowColor = '#03050bd9';
-      g.ctx.shadowBlur = 16;
-      g.ctx.shadowOffsetX = (a * g.canvas.width) / 420;
-      g.ctx.shadowOffsetY = (a * g.canvas.width) / 420;
-      g.r(102, 29, 192, 100, f, 12);
+      g.ctx.shadowBlur = 16 * scale;
+      g.ctx.shadowOffsetX = a * scale;
+      g.ctx.shadowOffsetY = a * scale;
+      g.r(102, 24, 192, 100, f, 12);
     },
   ],
   [

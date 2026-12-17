@@ -29,8 +29,8 @@ const clouds = {
     'Particles per group',
     'Groups',
     128,
-    52,
-    'Each color follows an independent stream. The diagram illustrates parallel work on a CPU.',
+    5,
+    'Each color follows an independent stream. The diagram illustrates parallel work on a GPU.',
   ],
   'modular-emitters': [
     'Spawn count',
@@ -50,7 +50,7 @@ const clouds = {
     'Embers',
     'Wind',
     91,
-    42,
+    -16,
     'Hot sparks rise into cooler expanding puffs. Wind shifts the plume.',
   ],
   'impact-effects': [
@@ -75,7 +75,10 @@ for (const [id, [name, param, count, strength, note]] of Object.entries(clouds))
     burst = id === 'impact-effects' || id === 'debris';
   lab(
     id,
-    [R(name, 5, gpu ? 250 : 160, count), gpu ? R(param, 1, 9, 5) : pc(param, strength)],
+    [
+      R(name, 5, gpu ? 250 : 160, count),
+      gpu ? R(param, 1, 9, strength) : fire ? R(param, -100, 100, strength, '%') : pc(param, strength),
+    ],
     (g, a, b, t) => {
       const n = gpu ? b : 1;
       g.r(0, 155, 420, 35, '#233248');
@@ -84,7 +87,12 @@ for (const [id, [name, param, count, strength, note]] of Object.entries(clouds))
         g.ctx.rect(0, 0, 420, 155);
         g.ctx.clip();
       }
-      if (burst) g.glow(210, 145, 24 + b * exp(-9 * t), gold);
+      if (burst) {
+        const flash = exp(-9 * t);
+        g.ctx.globalAlpha = flash;
+        g.glow(210, 145, (24 + b) * flash, gold);
+        g.ctx.globalAlpha = 1;
+      }
       seq(n, (j) =>
         seq(a, (i) => {
           const u = burst ? t : (t + g.rand()) % 1,
@@ -106,8 +114,12 @@ for (const [id, [name, param, count, strength, note]] of Object.entries(clouds))
             return;
           }
           if (burst) {
-            x = 210 + side * u * (162 + 2 * b) * 1.22;
-            y = Math.min(150, 150 - u * (142 + b * 3.1) * (0.24 + 0.76 * v) + 345 * u * u);
+            const vx = side * (162 + 2 * b) * 1.22,
+              vy0 = (142 + b * 3.1) * (0.24 + 0.76 * v),
+              vy = -vy0 + 690 * u,
+              rawY = 150 - u * vy0 + 345 * u * u;
+            x = 210 + vx * u;
+            y = Math.min(150, rawY);
             if (id === 'debris') {
               g.ctx.save();
               g.ctx.translate(x, y);
@@ -115,11 +127,12 @@ for (const [id, [name, param, count, strength, note]] of Object.entries(clouds))
               g.r(-5, -4, 5 + 10 * v, 3 + 5 * v, palette[i % 5], 1);
               g.ctx.restore();
             } else {
+              const dt = 0.05;
               g.ctx.globalAlpha = 1 - u;
               g.p(
                 [
                   [x, y],
-                  [x - side * 13, y + 12 * (1 - u)],
+                  [x - vx * dt, Math.min(150, rawY - vy * dt)],
                 ],
                 v > 0.5 ? gold : pink,
                 2,
@@ -128,7 +141,7 @@ for (const [id, [name, param, count, strength, note]] of Object.entries(clouds))
             return;
           }
           if (fire) {
-            x = 210 + side * (24 + 57 * u) + (b - 50) * u * 2;
+            x = 210 + side * (24 + 57 * u) + b * u;
             g.glow(x, y, 7 + u * 24, u < 0.3 ? gold : u < 0.58 ? '#ff663488' : '#b3b8cf62');
             return;
           }
@@ -189,8 +202,9 @@ lab(
   [R('Drop height', 25, 103, 85, 'px'), pc('Restitution', 62)],
   (g, h, b, t, id) => {
     const rigid = id === 'rigid-body-dynamics',
+      base = rigid ? 140 : 132,
       u = t < 0.46 ? t / 0.46 : (t - 0.46) / 0.54;
-    let y = 132 - h * (t < 0.46 ? 1 - u * u : ((b * b) / 10000) * 4 * u * (1 - u)),
+    let y = base - h * (t < 0.46 ? 1 - u * u : ((b * b) / 10000) * 4 * u * (1 - u)),
       x = 84 + t * 252,
       k = exp(-Math.abs(t - 0.46) * 17) * (1 - b / 125);
     g.p(
@@ -203,7 +217,7 @@ lab(
     g.plot(
       (q) => [
         84 + 252 * q,
-        132 -
+        base -
           h * (q < 0.46 ? 1 - (q / 0.46) ** 2 : (((b * b) / 10000) * 4 * (q - 0.46) * (1 - q)) / 0.54 ** 2),
       ],
       muted,
@@ -230,7 +244,12 @@ lab(
   [R('Bump height', 6, 50, 39, 'px'), pc('Damping', 70)],
   (g, a, b, t) => {
     const hill = (x) => 143 - a * exp(-(((x - 420 * t) / 36) ** 2)),
-      Y = 76 - 0.31 * (286 - hill(129) - hill(291)) + sin(t * 36) * (100 - b) * 0.16;
+      bumpT = 129 / 420,
+      u = Math.max(0, t - bumpT),
+      osc = u
+        ? sin(6 * tau * u) * exp(-u * (1 + b * 0.08)) * clamp((1 - t) * 10) * (100 - b) * 0.16 * (a / 39)
+        : 0,
+      Y = Math.max(55, 76 - 0.31 * (286 - hill(129) - hill(291)) + osc);
     g.plot((u) => [420 * u, hill(420 * u)], mint, 3);
     g.r(91, Y - 28, 238, 36, blue, 9);
     g.r(142, Y - 53, 114, 30, lilac, 12);

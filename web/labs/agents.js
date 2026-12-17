@@ -85,7 +85,7 @@ lab(
             x,
             y,
             (j === 1 ? 'Task ' : 'Tool ') + (i + 1),
-            u > 0 ? status : muted,
+            s === 2 || u > 0 ? status : muted,
             Math.min(w - 18, 79),
             26,
           );
@@ -172,21 +172,25 @@ lab(
       'The latest report is ready for review. Three sources agree on the main trend. Two figures still need checking before publication.'.split(
         ' ',
       );
-    const k = b === 2 ? words.length : Math.floor((b ? 1.1 : 0.7) * a);
+    const k = b === 2 ? words.length : Math.min(words.length - (b ? 1 : 0), Math.floor((b ? 1.1 : 0.7) * a));
     r(34, 30, 352, 131, ink, 12, blue);
     wrap(words.slice(0, k).join(' ') + (k >= words.length ? '' : ' ▏'), 54, 55, 310, white, 15);
     txt(a + ' words/s', 359, 139, muted, 12, 'right');
-    txt(k >= words.length ? 'Complete' : b ? 'Interrupted' : 'Streaming', 118, 139, b ? gold : mint);
+    txt(
+      k >= words.length ? 'Complete' : b ? 'Interrupted' : 'Streaming',
+      118,
+      139,
+      k >= words.length ? mint : b ? gold : mint,
+    );
     return (
       'At ' +
       a +
       ' words per second, ' +
-      (b === 1 && a * 1.1 < words.length
+      (b === 1 && k < words.length
         ? 'an interruption at 1.1 seconds leaves a partial response.'
         : 'the full message takes ' + (words.length / a).toFixed(1) + ' seconds.')
     );
   },
-  4000,
 );
 lab(
   'activity-indicator',
@@ -217,6 +221,7 @@ const cases = [
     'Awaiting|Approved|Declined',
     'Review publication|Publication allowed|Draft retained',
     'Approve or decline|Send once|Edit draft',
+    [gold, mint, pink],
   ],
   [
     'tool-call-card',
@@ -224,6 +229,7 @@ const cases = [
     'Running|Success|Error',
     'Reading input…|18 lines returned|Missing input',
     'Stop|Open result|Choose file',
+    [blue, mint, pink],
   ],
   [
     'task-timeline',
@@ -231,6 +237,7 @@ const cases = [
     'Start|Build|Finish',
     '12:02   Queued|12:03   Compiling|12:04   Ready',
     'Show queue|View log|Open build',
+    [gold, blue, mint],
   ],
   [
     'agent-handoff',
@@ -238,6 +245,7 @@ const cases = [
     'Proposed|Accepted|Failed',
     'Writer owns draft|Editor owns draft|Writer still owns draft',
     'Review brief|Inspect transfer|Retry handoff',
+    [gold, mint, pink],
   ],
   [
     'change-preview',
@@ -245,6 +253,7 @@ const cases = [
     'Original|Proposed|Applied',
     '−  gap 12px|+  gap 20px|✓  gap 20px',
     'Preview|Review diff|Undo edit',
+    [blue, gold, mint],
   ],
   [
     'artifact-preview',
@@ -252,6 +261,7 @@ const cases = [
     'Draft|Revision|Final',
     'notes-v1.md|notes-v2.md|release.md',
     'Inspect draft|Compare versions|Open final',
+    [blue, gold, mint],
   ],
   [
     'evidence-links',
@@ -259,6 +269,7 @@ const cases = [
     'Cited|Inference|Missing',
     'Revenue rose 8% [1]|Likely seasonal|No data available',
     'Open table 1|Check assumption|Find evidence',
+    [mint, gold, pink],
   ],
   [
     'run-summary',
@@ -266,6 +277,7 @@ const cases = [
     'Success|Partial|Failure',
     'All files exported|One page skipped|No outputs written',
     'Open folder|Review skipped page|Inspect error',
+    [mint, gold, pink],
   ],
   [
     'run-cancellation',
@@ -273,6 +285,7 @@ const cases = [
     'Active|Stop requested|Stopped',
     'Writing files|Finishing current file|Earlier writes remain',
     'Stop import|Check status|Review changes',
+    [blue, gold, pink],
   ],
   [
     'checkpoint-and-resume',
@@ -280,6 +293,7 @@ const cases = [
     'Paused|Changed input|Valid input',
     'Saved after parsing|Source changed|Resume at formatting',
     'Validate input|Parse again|Continue',
+    [gold, pink, mint],
   ],
   [
     'scoped-retry',
@@ -287,6 +301,7 @@ const cases = [
     'Read error|Sent|Uncertain',
     'No data fetched|Delivery confirmed|Receipt missing',
     'Retry read|Open receipt|Check delivery first',
+    [pink, mint, gold],
   ],
   [
     'editable-plan',
@@ -294,6 +309,7 @@ const cases = [
     'Original|Missing input|Revised',
     'Read → Draft → Edit|Draft needs source|Read → Draft → Review',
     'Edit steps|Restore source|Run revised plan',
+    [blue, pink, mint],
   ],
   [
     'clarification-request',
@@ -301,12 +317,13 @@ const cases = [
     'Current file|Project|Custom',
     'One file affected|All folders included|Select paths',
     'Apply locally|Review file list|Enter a path',
+    [mint, gold, blue],
   ],
 ];
-for (const [id, title, opts, states, actions] of cases) {
+for (const [id, title, opts, states, actions, tones] of cases) {
   lab(id, [P('Scenario', opts, 0), P('Detail level', 'Compact|Expanded', 1)], ({ r, d, txt }, a, b) => {
     const y = b ? 20 : 45,
-      col = [gold, mint, pink][a];
+      col = tones[a];
     r(43, y, 334, b ? 150 : 100, ink, 11, '#42536d');
     d(68, y + 23, 5, col);
     txt(title, 84, y + 23, col, 14, 'left');
@@ -342,6 +359,7 @@ lab(
       txt(title, 68, y + 21, white, 15, 'left');
       txt(status[values[i]], 365, y + 21, col, 14, 'right');
     });
-    return values.filter((v) => v === 0).length + ' requests need review.';
+    const pending = values.filter((v) => v === 0).length;
+    return pending + (pending === 1 ? ' request needs review.' : ' requests need review.');
   },
 );

@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { labs, fmt } from './labs/index.js';
+import { labs, fmt, initial } from './labs/index.js';
+import { examplePrompt } from './instructions.js';
+import { contrastPairs } from './contrasts.mjs';
 import { origin, page, areaPath, conceptPath, credit, logo } from './pages.js';
 import { publishMarkdown } from './markdown.mjs';
 
@@ -19,7 +21,11 @@ export function head({ title, description, url, structured }, icon = '/favicon.s
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${url}">
-<link rel="alternate" type="text/markdown" href="${url}index.md">
+<link rel="alternate" type="text/markdown" href="${url}index.md">${
+    url === origin + '/'
+      ? `\n<link rel="alternate" type="application/json" href="${origin}/catalog.json">`
+      : ''
+  }
 <link rel="describedby" href="${origin}/llms.txt">
 <link rel="icon" type="image/svg+xml" sizes="any" href="${icon}">
 <meta name="theme-color" content="#12141a">
@@ -66,6 +72,7 @@ function initialView({ concepts, disciplines }, area, item) {
 }
 
 const link = (path, title) => `<a href="${path}">${escape(title)}</a>`;
+const stripDot = (s) => String(s ?? '').trim().replace(/\.+$/, '');
 function reading(data, area, item) {
   const { disciplines, concepts } = data;
   const name = disciplines[area]?.[0];
@@ -104,19 +111,124 @@ function reading(data, area, item) {
   const fields = lab.fields
     .map((f) => '<li>' + escape(f.name) + ' = ' + escape(fmt(f, f.start)) + '</li>')
     .join('');
+  const byId = new Map(concepts.map((c) => [c.id, c]));
   const related = [
     ...new Set([
-      ...(item.connections || []).map((id) => concepts.find((c) => c.id === id)),
+      ...(item.connections || []).map((id) => byId.get(id)),
       ...siblings.filter((c) => c.topic === item.topic && c !== item),
     ]),
-  ].slice(0, 6);
+  ]
+    .filter(Boolean)
+    .slice(0, 6);
+  const fixes = (item.solvedBy || []).map((id) => byId.get(id)).filter(Boolean);
+  const contrasts = (item.discovery?.contrasts || [])
+    .map(([otherId, difference, useThis, useOther]) => {
+      const other = byId.get(otherId);
+      if (!other) return '';
+      return (
+        '<li><strong>' +
+        link(conceptPath(other.id), other.title) +
+        '</strong> — ' +
+        escape(difference) +
+        ' <em>(Use ' +
+        escape(item.title) +
+        ': ' +
+        escape(stripDot(useThis)) +
+        '. Use ' +
+        escape(other.title) +
+        ': ' +
+        escape(stripDot(useOther)) +
+        '.)</em></li>'
+      );
+    })
+    .filter(Boolean)
+    .join('');
   return `<div class="trail">${home} / ${link(areaPath(area), name)}</div>
-    <h1>${escape(item.title)}</h1><p>${escape(item.definition)}</p>
-    ${item.aliases ? '<p>Also called ' + escape(item.aliases.join(' or ')) + '</p>' : ''}
+    <h1>${escape(item.title)}</h1>
+    ${item.kind === 'anti-pattern' ? '<p><strong>Anti-pattern / pitfall</strong></p>' : ''}
+    <p>${escape(item.definition)}</p>
+    ${item.aliases?.length ? '<p>Also called ' + escape(item.aliases.join(' or ')) + '</p>' : ''}
+    ${item.kind === 'anti-pattern' && fixes.length ? '<h2>Usually fixed with</h2><div class="directory">' + links(fixes) + '</div>' : ''}
     <h2>Example request</h2><p>${escape(item.description)}</p>
     <h2>Example prompt</h2><p>${escape(example)}</p><ul>${fields}</ul>
     <h2>Check the result</h2><p>${escape(item.check)}</p>
+    ${contrasts ? '<h2>Don’t confuse with</h2><ul>' + contrasts + '</ul>' : ''}
     ${related.length ? '<h2>Related concepts</h2><div class="directory">' + links(related) + '</div>' : ''}`;
+}
+
+export function buildCatalogJson({ concepts, disciplines }) {
+  const byArea = new Map();
+  for (const c of concepts) {
+    let list = byArea.get(c.area);
+    if (!list) byArea.set(c.area, (list = []));
+    list.push(c);
+  }
+  const areas = Object.fromEntries(
+    Object.entries(disciplines).map(([id, [name, , color]]) => {
+      const items = byArea.get(id) || [];
+      return [
+        id,
+        {
+          id,
+          name,
+          color,
+          count: items.length,
+          topics: [...new Set(items.map((c) => c.topic))].sort(),
+          url: origin + areaPath(id),
+          md_url: origin + areaPath(id) + 'index.md',
+        },
+      ];
+    }),
+  );
+  const serialized = concepts.map((c) => {
+    const lab = labs.get(c.id);
+    return {
+      id: c.id,
+      title: c.title,
+      area: c.area,
+      topic: c.topic,
+      kind: c.kind || 'concept',
+      solved_by: c.solvedBy ? [...c.solvedBy] : [],
+      aliases: c.aliases ? [...c.aliases] : [],
+      description: c.description,
+      definition: c.definition,
+      apply: c.apply,
+      check: c.check,
+      fields: lab.fields.map((f) => ({
+        name: f.name,
+        type: f.options ? 'pick' : 'range',
+        min: f.min,
+        max: f.max,
+        step: f.step,
+        start: f.start,
+        unit: f.unit || '',
+        ...(f.options ? { options: [...f.options] } : {}),
+        formatted_start: fmt(f, f.start),
+      })),
+      prompt: examplePrompt(c, initial(c.id)),
+      phrases: c.discovery?.phrases ? [...c.discovery.phrases] : [],
+      traits: c.discovery?.traits || '',
+      uses: c.discovery?.uses || '',
+      problem: c.discovery?.problem || '',
+      compare: c.discovery?.compare ? [...c.discovery.compare] : [],
+      contrasts: (c.discovery?.contrasts || []).map(([id, difference, use_this, use_other]) => ({
+        id,
+        difference,
+        use_this,
+        use_other,
+      })),
+      url: origin + conceptPath(c.id),
+      md_url: origin + conceptPath(c.id) + 'index.md',
+    };
+  });
+  return {
+    version: 1,
+    origin,
+    count: concepts.length,
+    disciplines: areas,
+    concepts: serialized,
+    contrasts: contrastPairs,
+  };
 }
 
 export function publish(root, data, { script, css, license, favicon, model }) {
@@ -136,6 +248,7 @@ export function publish(root, data, { script, css, license, favicon, model }) {
     style = asset('css', css);
   write('favicon.svg', favicon);
   publishMarkdown(write, data);
+  write('catalog.json', JSON.stringify(buildCatalogJson(data)) + '\n');
   write('licenses.txt', license);
   copyFileSync(join(root, 'tweakbook.png'), join(out, 'tweakbook.png'));
   const urls = [];

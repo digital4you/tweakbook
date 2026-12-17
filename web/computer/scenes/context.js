@@ -1,4 +1,4 @@
-import { white, muted, mint, blue, lilac, pink, gold, ink } from '../../labs/core.js';
+import { white, muted, mint, blue, lilac, pink, gold, ink, clamp } from '../../labs/core.js';
 import {
   paper,
   night,
@@ -61,7 +61,11 @@ export default {
     if (!a && !b) {
       g.arrow(194, 75, 232, 75, mint);
       box(g, 319, 89, 140, 'Project X');
-    } else lock(g, 318, 88);
+    } else {
+      if (b) g.r(212, 34, 4, 100, pink, 2);
+      lock(g, 318, 78);
+      tag(g, 319, 121, b ? 'No sharing' : 'Title only', b ? pink : gold, 140);
+    }
   },
   'temporal-context'(g, t, ttl) {
     ring(g, 114, 81, 54, 1 - t / ttl, mint, 10);
@@ -88,13 +92,17 @@ export default {
     });
   },
   'context-window-management'(g, n, m) {
-    const k = 370 / Math.max(n + 1000, m);
+    const k = 370 / Math.max(n + 1000, m),
+      avail = k * (m - 1000),
+      res = k * 1000;
     head(g, 'Context window', m + ' tokens');
-    span(g, 22, 58, k * (m - 1000), 'Input', blue, 57);
-    span(g, 22 + k * (m - 1000), 58, k * 1000, '1k', mint, 57);
-    g.r(22, 73, k * n, 26, n > m - 1000 ? pink : lilac, 4);
-    tag(g, 175, 135, n + ' input tokens', white, 228);
-    tag(g, 331, 40, '1k reserved', mint);
+    span(g, 22, 58, avail, '', blue, 57);
+    span(g, 22 + avail, 58, res, '', mint, 57);
+    g.r(22, 84, k * n, 24, n > m - 1000 ? pink : lilac, 4);
+    if (avail > 32) tag(g, 22 + avail / 2, 71, 'Input', night, avail - 4);
+    if (res > 20) tag(g, 22 + avail + res / 2, 71, '1k', night, res - 4);
+    tag(g, 210, 136, n + ' input tokens', white, 228);
+    tag(g, clamp(22 + avail + res / 2, 58, 360), 42, '1k reserved', mint);
   },
   'observation-compression'(g, n, b) {
     [n, Math.ceil((n * b) / 100)].forEach((size, i) => {

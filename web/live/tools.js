@@ -24,9 +24,10 @@ teach('debouncing throttling', ({ id, view, one, act, say, after }, delay, gap, 
     box.textContent = 'Last query · ' + (input.value || '(empty)');
     say(
       count +
-        ' inputs triggered ' +
+        (count === 1 ? ' input' : ' inputs') +
+        ' triggered ' +
         sent +
-        ' local requests. ' +
+        (sent === 1 ? ' local request. ' : ' local requests. ') +
         (debounce ? 'Each new input restarts the wait.' : 'The interval caps the request rate.'),
     );
   }
@@ -68,7 +69,10 @@ teach('debouncing throttling', ({ id, view, one, act, say, after }, delay, gap, 
             receive();
           }),
         );
-    else input.focus();
+    else {
+      input.focus();
+      say('Cleared. Counts reset to zero.');
+    }
   });
 });
 teach('race-condition cancellation', ({ view, act, one, say, after }, a, b, mode) => {
@@ -85,16 +89,20 @@ teach('race-condition cancellation', ({ view, act, one, say, after }, a, b, mode
     A.textContent = 'A · pending';
     B.textContent = 'B · queued';
     result.textContent = 'Searching…';
+    let aDone = false,
+      bSent = false;
     const first = after(a, () => {
-      if (mode === 1 && a > 80) A.textContent = 'A · stale reply ignored';
+      aDone = true;
+      if (mode === 1 && bSent) A.textContent = 'A · stale reply ignored';
       else {
         A.textContent = 'A · returned after ' + a + ' ms';
         result.textContent = 'A · lake';
       }
     });
     after(80, () => {
+      bSent = true;
       B.textContent = 'B · pending';
-      if (mode === 2 && a > 80) {
+      if (mode === 2 && !aDone) {
         clearTimeout(first);
         A.textContent = 'A · cancelled';
       }
@@ -103,7 +111,7 @@ teach('race-condition cancellation', ({ view, act, one, say, after }, a, b, mode
       B.textContent = 'B · returned after ' + b + ' ms';
       result.textContent = 'B · lakeside';
     });
-    after(Math.max(a, 80 + b) + 15, () => {
+    after((mode === 2 ? 80 + b : Math.max(a, 80 + b)) + 15, () => {
       el.disabled = false;
       say(
         result.textContent.startsWith('A')
@@ -125,7 +133,8 @@ teach('finite-state-machine', ({ view, one, act, set, say }, result, event) => {
   );
   function show() {
     const status = event ? ['Ready', 'Failed', 'Cancelled'][result] : 'Loading';
-    one('.sheet').textContent = 'Idle → Loading' + (event ? ' → ' + status : '');
+    one('.sheet').textContent =
+      'Idle → Loading' + (event ? ' → ' + status + (event === 2 ? ' (late reply ignored)' : '') : '');
     say(event === 2 ? 'A late reply cannot change a finished request.' : 'Current state · ' + status);
   }
   act((k) => {
@@ -156,10 +165,16 @@ teach('event-delegation', ({ view, one, act, say }, parent, compare) => {
   };
   if (parent) list.onclick = describe;
   else one('button').onclick = describe;
-  act((k) => {
+  act((k, el) => {
     if (k === 'add') {
+      if (list.children.length >= 12) return;
       list.insertAdjacentHTML('beforeend', btn('new', 'New row ' + list.children.length));
-      say('Click a newly added row to test propagation.');
+      el.disabled = list.children.length >= 12;
+      say(
+        el.disabled
+          ? 'Reached the 12-row limit. Click a row to test propagation.'
+          : 'Click a newly added row to test propagation.',
+      );
     } else {
       if (k === 'new' && !parent) one('p').textContent = 'No listener was registered on this row.';
       say(
@@ -170,12 +185,15 @@ teach('event-delegation', ({ view, one, act, say }, parent, compare) => {
     }
   });
 });
-teach('feature-flags', ({ view, one, act, set, say }, flag, compare) => {
+teach('feature-flags', ({ view, one, set, say, local }, flag, compare) => {
   view(
     'Release a new editor without changing the saved draft.',
     '<label class="line-item">New editor <input type="checkbox"></label><div class="sheet"></div><input type="text" aria-label="Draft" value="Trip notes">',
   );
-  const toggle = one('input');
+  const toggle = one('input'),
+    draft = one('input[type=text]');
+  draft.value = local.flagDraft ?? 'Trip notes';
+  draft.oninput = (e) => (local.flagDraft = e.target.value);
   function show() {
     toggle.checked = !!flag;
     one('.sheet').textContent =
@@ -208,8 +226,10 @@ topic('Data structures', ({ id, view, one, act, say, fields }, n, source) => {
     const v = input[idx++ % input.length];
     if (id === 'ordered-set' && data.includes(v)) return 'Duplicate ' + v + ' ignored.';
     if (id === 'ring-buffer') {
+      const prev = data[tail];
       data[tail] = v;
       tail = (tail + 1) % 3;
+      return prev !== undefined ? 'Replaced ' + prev + ' with ' + v + '.' : 'Inserted ' + v + '.';
     } else data.push(v);
     if (id === 'min-heap') {
       let j = data.length - 1;
@@ -234,9 +254,26 @@ topic('Data structures', ({ id, view, one, act, say, fields }, n, source) => {
     }
     if (id === 'max-priority-queue') return data.splice(data.indexOf(Math.max(...data)), 1)[0];
     if (id === 'stack') return data.pop();
-    const v = data.shift();
-    if (id === 'min-heap') data.sort((x, y) => x - y);
-    return v;
+    if (id === 'min-heap') {
+      const v = data[0],
+        last = data.pop();
+      if (data.length) {
+        data[0] = last;
+        let j = 0;
+        while (true) {
+          const l = j * 2 + 1,
+            r = l + 1;
+          let m = j;
+          if (l < data.length && data[l] < data[m]) m = l;
+          if (r < data.length && data[r] < data[m]) m = r;
+          if (m === j) break;
+          [data[j], data[m]] = [data[m], data[j]];
+          j = m;
+        }
+      }
+      return v;
+    }
+    return data.shift();
   }
   view(
     'Add the next number or remove an item. Watch which value leaves.',

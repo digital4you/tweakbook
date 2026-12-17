@@ -3,6 +3,7 @@ import {
   R,
   pct,
   seq,
+  mix,
   tau,
   white,
   muted,
@@ -12,7 +13,6 @@ import {
   pink,
   ink,
   shade,
-  fade,
   grid,
   sun,
   tree,
@@ -47,6 +47,8 @@ mesh(
   'How many faces form the highlight? Add edge geometry where light should catch.',
   (g, w, n) => {
     g.r(58, 25, 303, 115, '#405880', w);
+    g.ctx.save();
+    g.ctx.clip();
     seq(n, (i) => {
       const f = i / n;
       g.r(
@@ -57,6 +59,7 @@ mesh(
         shade(110 + 144 * sin(((i + 0.5) * tau) / 2 / n), 195, 244),
       );
     });
+    g.ctx.restore();
     g.r(58 + w, 25 + w, 303 - 2 * w, 115 - w, blue, 3);
     return n === 1 ? 'Flat chamfer' : n + ' facets around the edge';
   },
@@ -89,7 +92,7 @@ mesh(
   'Silhouette Detail',
   'see which details survive when a shape goes black',
   'Silhouette detail is geometry that changes the outer contour, keeping a subject recognizable when internal color and texture disappear.',
-  R('Batterments', 2, 12, 6),
+  R('Battlements', 2, 12, 6),
   R('Tooth height', 0, 40, 21),
   'Can you still recognize the castle? Preserve features that break the outline.',
   (g, n, b) => {
@@ -97,7 +100,7 @@ mesh(
     g.r(67, 77, 286, 68, ink);
     seq(n, (i) => g.r(67 + (i * 286) / n, 77 - b, 143 / n, b + 2, ink));
     g.r(194, 110, 32, 35, gold, 12);
-    return n + ' towers · ' + b + ' px above the roof';
+    return n + ' battlements · ' + b + ' px above the roof';
   },
 );
 mesh(
@@ -178,11 +181,12 @@ draw(
     let k = 0;
     g.r(x - 51, 16, 102, 125, blue + '25');
     for (let i = 0; i < 24; i += n) {
-      let l = 30 + i * 15,
-        on = l + n * 15 > x - 51 && l < x + 51;
+      const m = Math.min(n, 24 - i),
+        l = 30 + i * 15,
+        on = l + m * 15 > x - 51 && l < x + 51;
       if (on) k++;
-      g.r(l, 44, n * 15 - 1, 88, null, 3, on ? mint : muted);
-      seq(Math.min(n, 24 - i), (j) => tree(g, l + 8 + j * 15, 119, 30 + g.rand() * 37, on ? mint : muted));
+      g.r(l, 44, m * 15 - 1, 88, null, 3, on ? mint : muted);
+      seq(m, (j) => tree(g, l + 8 + j * 15, 119, 30 + g.rand() * 37, on ? mint : muted));
     }
     return k + ' clusters need finer tests';
   },
@@ -230,7 +234,14 @@ draw(
   (g, x, b) => {
     const c = [mint, mint, gold, gold, pink, blue];
     seq(6, (i) => g.r(30 + i * 60, 94, 59, 46, c[i], 3));
-    g.d(x, 83, 46, g.grad(0, 36, 0, 122, white, muted, fade(c[floor((x - 30) / 60)], b / 100)), 35);
+    const hex = c[floor((x - 30) / 60)],
+      f = b / 100,
+      base = shade(
+        mix(167, parseInt(hex.slice(1, 3), 16), f),
+        mix(177, parseInt(hex.slice(3, 5), 16), f),
+        mix(204, parseInt(hex.slice(5, 7), 16), f),
+      );
+    g.d(x, 83, 46, g.grad(0, 36, 0, 122, white, muted, base), 35);
     return 'Sampling terrain tile ' + (floor((x - 30) / 60) + 1);
   },
 );

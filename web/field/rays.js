@@ -42,7 +42,7 @@ refl(
     while (i < x) {
       let d = 2 ** n;
       while (i + d > x) d /= 2;
-      g.r(i, 126 - i * 0.24, d - 0.3, d, fade(blue, 0.4 + d / 130), 0, blue);
+      g.r(i, 126 - i * 0.24 - d, d - 0.3, d, fade(blue, 0.4 + d / 130), 0, blue);
       i += d;
       k++;
     }
@@ -66,7 +66,7 @@ refl(
   'Where does the reflected light spread? Sample a wider cone for rougher materials.',
   (g, r, n) => {
     g.r(35, 140, 350, 8, blue);
-    g.arrow(53, 28, 190, 137, white);
+    g.arrow(90, 26, 190, 137, white);
     seq(n, (_i) => {
       let x = clamp(290 + (g.rand() - 0.5) * r * 2, 40, 390);
       g.p(
@@ -116,20 +116,21 @@ ray(
   'Ray Queries / Inline Ray Tracing',
   'ask if a ray hits anything inside a shader',
   'An inline ray query lets a shader test the scene for intersections and use the result immediately, for example to decide whether a pixel is in shadow.',
-  R('Ray height', 30, 140, 78),
+  R('Ray height', 30, 140, 92),
   P('Hit mode', 'First blocker|Closest hit detail'),
   'Which surface did the ray find? Use an inline query for a local visibility decision.',
   (g, y, b) => {
+    const sy = 170 - y;
     let x = 387;
     for (const [u, v, c] of [
       [145, 54, blue],
       [278, 98, lilac],
     ]) {
       g.d(u, v, 36, c);
-      if (abs(y - v) <= 36) x = Math.min(x, u - sqrt(1296 - (y - v) ** 2));
+      if (abs(sy - v) <= 36) x = Math.min(x, u - sqrt(1296 - (sy - v) ** 2));
     }
-    g.arrow(29, y, x, y, gold);
-    if (b && x < 387) g.d(x, y, 6, white);
+    g.arrow(29, sy, x, sy, gold);
+    if (b && x < 387) g.d(x, sy, 6, white);
     return x === 387 ? 'Miss · light visible' : b ? 'Hit at distance ' + round(x - 29) : 'Blocked';
   },
 );
@@ -138,19 +139,20 @@ ray(
   'reuse the same mesh in a ray tracing scene',
   'A bottom-level acceleration structure indexes triangles in one mesh. A top-level structure indexes placed copies so a ray can skip whole instances.',
   R('Instances', 2, 6, 4),
-  R('Test ray', 25, 138, 60),
+  R('Test ray', 25, 138, 103),
   'Which copies need triangle tests? Share one bottom-level mesh between transformed instances.',
   (g, n, y) => {
+    const ry = 163 - y;
     let k = 0;
     seq(n, (i) => {
       const x = 33 + (i * 360) / n,
         v = 25 + ((i * 41) % 76),
-        hit = y >= v && y <= v + 46;
+        hit = ry >= v && ry <= v + 46;
       if (hit) k++;
       g.r(x, v, 44, 46, ink, 2, hit ? gold : blue);
       tree(g, x + 22, v + 45, 44, mint);
     });
-    g.arrow(16, y, 403, y, gold);
+    g.arrow(16, ry, 403, ry, gold);
     return k + ' candidate instances · 1 shared mesh';
   },
 );
@@ -240,6 +242,7 @@ ray(
     });
     return 'Light footprint · ' + round(180 * abs(1 - d / f)) + ' px';
   },
+  { point: (u, v) => [mix(25, 150, clamp((u - 28) / 364)), v - 33] },
 );
 const noise = subject('render', 'Denoising');
 noise(

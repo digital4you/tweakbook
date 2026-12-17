@@ -330,11 +330,17 @@ add(
   'Keep the start of a word even if detection is late',
   'Prefix padding keeps a short rolling recording from just before speech was detected so the first syllable survives a late trigger.',
   'Prepend saved audio and report any speech missed before activation.',
-  buffer(
-    'Before onset',
-    [ms('Pre-roll'), ms('Detector delay', 160)],
-    (a, b) => [['Saved ms', a], ['Lag ms', b], Math.max(0, b - a) + ' ms lost'],
-    'Is any consonant clipped when delay exceeds pre-roll?',
+  Object.assign(
+    buffer(
+      'Before onset',
+      [ms('Pre-roll'), ms('Detector delay', 160)],
+      (a, b) => [['Saved ms', a], ['Lag ms', b], Math.max(0, b - a) + ' ms lost'],
+      'Is any consonant clipped when delay exceeds pre-roll?',
+    ),
+    {
+      tip: 'Drag left of the trigger to extend pre-roll.',
+      point: (x, y, pre, delay) => [(41 + delay * 0.5 - x) / 0.5],
+    },
   ),
 );
 add(
@@ -398,7 +404,7 @@ function filter(label, fn, check) {
       wave(g, 140, 5, 5, out / 100);
       return label + ' · input ' + v + '%, output ' + round(out) + '% at ' + p + '% processing.';
     },
-    (x) => [(x - 26) / 3.68],
+    (x) => [null, (x - 26) / 3.68],
     [
       ['Bypass', [null, 0]],
       ['Maximum', [null, 100]],

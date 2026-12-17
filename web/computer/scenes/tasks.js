@@ -12,14 +12,13 @@ const clickAt = {
   'vision-language-action-models': pair(210, 4),
   'hierarchical-task-planning': pair(210, 4),
   'human-in-the-loop-control': (x, y, a, n) => [+(x > 210), n === 3 ? 4 : 3],
-  'keyboard-scancodes': (x) => [+(x > 144)],
+  'keyboard-scancodes': (x) => [+(x > 100)],
   'world-models': (x, y, a, b) => [b ? 1 : 1 - a, b],
   'action-space-reduction': (x) => [+(x > 210)],
   'semantic-locators': (x, y) => (x < 210 ? [0, 0] : [1, 1]),
   'destructive-action-confirmation': (x) => [+(x > 210)],
   'spatial-memory': (x, y) => [+(y > 78), +(x > 210)],
   'speaker-diarization': (x, y) => [+(y > 85), +(x < 210)],
-  'core-graphics': (x, y) => [+(x > 210), +(y > 80)],
 };
 const instructions = {
   osworld: 'Choose a folder for Q4. Save and check its destination.',
@@ -41,11 +40,8 @@ const instructions = {
   'destructive-action-confirmation': 'Choose a file and check whether the current confirmation covers it.',
   'spatial-memory': 'Pick the left or right edge, near the top or bottom, to move the tool.',
   'speaker-diarization': 'Choose one speaker above or two below. Tap left for overlapping speech.',
-  'core-graphics': 'Choose a quadrant to switch geometry and fill.',
 };
 export function direct(id, model) {
-  if (clickAt[id]) {
-    model.point = clickAt[id];
-    model.tip = instructions[id];
-  }
+  if (clickAt[id]) model.point = clickAt[id];
+  if (instructions[id]) model.tip = instructions[id];
 }

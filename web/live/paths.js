@@ -88,7 +88,7 @@ for (const [id, lab] of labs) {
   if (lab.journey) teach(id, journey);
   if (lab.paths && !lab.interact) teach(id, trace);
 }
-teach('core-loop', ({ view, one, set, say, act }, loop, step) => {
+teach('core-loop', ({ view, one, set, say, act, local }, loop, step) => {
   const names = [
     ['Explore', 'Collect', 'Unlock'],
     ['Gather', 'Craft', 'Upgrade'],
@@ -98,7 +98,7 @@ teach('core-loop', ({ view, one, set, say, act }, loop, step) => {
     'Finish a round and see what the reward unlocks.',
     '<div class="row track"></div>' + primary('next', 'Next'),
   );
-  let round = 1;
+  let round = (local.round ??= 1);
   function draw() {
     one('.track').innerHTML = names
       .map((s, i) => '<span class="sheet ' + (step === i + 1 ? 'cursor' : '') + '">' + s + '</span>')
@@ -112,7 +112,7 @@ teach('core-loop', ({ view, one, set, say, act }, loop, step) => {
     );
   }
   act(() => {
-    if (step === 3) round++;
+    if (step === 3) round = ++local.round;
     step = (step % 3) + 1;
     set(1, step);
     draw();

@@ -1,32 +1,42 @@
 import { labs, slug, range as R, pick as P, seq, tau, clamp, muted } from './core.js';
-import { register } from './sound.js';
+import { register, noise } from './sound.js';
 
 // Short-time sinusoidal projections of the same signal sent to the speakers.
 // Hann windows reduce spectral leakage. The top strip shows 60 Hz to 6 kHz.
-const sampleRate = 16000;
+const sampleRate = 16000,
+  cols = 120,
+  win = 240,
+  step = 370 / cols;
 let bands;
-export function spectrum(g, sample, duration) {
+export function spectrum(g, sample, duration, stereo = false) {
   bands ??= seq(22, (j) => {
     const freq = 60 * 100 ** (j / 21);
-    return seq(160, (i) => {
+    return seq(win, (i) => {
       const phase = (i * tau * freq) / sampleRate,
-        window = 0.5 - 0.5 * Math.cos((tau * i) / 159);
+        window = 0.5 - 0.5 * Math.cos((tau * i) / (win - 1));
       return [window * Math.cos(phase), window * Math.sin(phase)];
     });
   });
-  for (let k = 0; k < 100; k++) {
-    const t = (k / 100) * duration;
-    const signal = seq(160, (i) => sample(t + i / sampleRate, 0));
+  const both = stereo === true;
+  for (let k = 0; k < cols; k++) {
+    const t = (k / cols) * duration,
+      x = 26 + k * step,
+      w = Math.min(step + 0.1, 396 - x);
+    const signal = seq(win, (i) => {
+      const u = t - 0.0075 + i / sampleRate;
+      if (u < 0 || u > duration) return 0;
+      return both ? (sample(u, 0) + sample(u, 1)) * 0.5 : sample(u, 0);
+    });
     bands.forEach((weights, j) => {
       let u = 0,
         v = 0;
-      for (let i = 0; i < 160; i++) {
+      for (let i = 0; i < win; i++) {
         u += signal[i] * weights[i][0];
         v += signal[i] * weights[i][1];
       }
-      const e = clamp(Math.log1p(Math.hypot(u, v) * 2) / 4);
+      const e = clamp(Math.log1p((Math.hypot(u, v) * 320) / win) / 4);
       if (e > 0.02)
-        g.r(26 + k * 3.7, 73 - j * 2.65, 3.8, 2.7, 'hsl(' + (252 - 200 * e) + ' 89% ' + (17 + e * 57) + '%)');
+        g.r(x, 73 - j * 2.65, w, 2.7, 'hsl(' + (252 - 200 * e) + ' 89% ' + (17 + e * 57) + '%)');
     });
   }
   g.txt('6k', 13, 18, muted, 10);
@@ -34,7 +44,6 @@ export function spectrum(g, sample, duration) {
 }
 const sin = (x) => Math.sin(tau * x),
   env = (t, k) => (t < 0 ? 0 : Math.exp(-k * t));
-const noise = (t) => Math.sin(48921 * Math.sin(t * 3447));
 const tone = (t, f, k) => env(t, k) * sin(f * t);
 const burst = (t, k) => env(t, k) * noise(t);
 const tick = (t, f) => 0.68 * tone(t, f, 69) + 0.31 * burst(t, 127);
@@ -52,6 +61,7 @@ function sound(
   aliases = [],
   game = false,
   seconds = 1.4,
+  stereo = false,
 ) {
   const id = slug(title),
     note =
@@ -65,7 +75,7 @@ function sound(
       return (x, ch) => (x < 0.02 ? 0 : signal(x - 0.02, ch));
     },
     seconds,
-    { draw: spectrum, stereo: game },
+    { draw: spectrum, stereo },
   );
   const lesson = labs.get(id);
   lesson.study = {
@@ -300,8 +310,8 @@ sound(
   ['Attack body tail', 'Impact sound', 'SFX'],
 );
 const pan = () => R('Direction', -90, 90, 45, '°', 5);
-function game(title, description, definition, apply, fields, synth, aliases = []) {
-  sound(title, description, definition, apply, fields, synth, aliases, true, 2);
+function game(title, description, definition, apply, fields, synth, aliases = [], stereo = false) {
+  sound(title, description, definition, apply, fields, synth, aliases, true, 2, stereo);
 }
 game(
   'Spatial Audio',
@@ -311,6 +321,7 @@ game(
   [pan(), R('Distance', 1, 10, 2, 'm')],
   (a, d) => (t, c) => (tone(t, 360, 2) * Math.sqrt((1 + (c ? 1 : -1) * sin(a / 360)) / 2)) / Math.sqrt(d),
   ['3D audio', 'Positional audio'],
+  true,
 );
 game(
   'HRTF',
@@ -324,6 +335,7 @@ game(
     return 0.5 * tone(x, 380, 3) + 0.36 * (1 - (far * h) / 100) * tone(x, 2900, 4);
   },
   ['Binaural audio', 'Head-related transfer function'],
+  true,
 );
 game(
   'Occlusion / Obstruction',
@@ -348,6 +360,7 @@ game(
     0.55 * (1 - p / 100) * tick(t - 0.045, 766) +
     (p / 100) * (0.5 * tone(t - d / 1000, 766 + c * 2, 4) + 0.33 * burst(t - d / 1000, 5)),
   ['Room reverb'],
+  true,
 );
 game(
   'Convolution Reverb',
@@ -360,6 +373,8 @@ game(
     for (let i = 1; i <= n; i++) s += 0.66 ** i * tick(t - (d / 1000) * (i + c * 0.05), 576);
     return s;
   },
+  [],
+  true,
 );
 game(
   'Ambisonics',
@@ -368,6 +383,8 @@ game(
   'Encode a mono source into omnidirectional and horizontal components, rotate it and decode a stereo pair.',
   [R('Source', 0, 360, 45, '°', 5), R('Rotation', -180, 180, 15, '°', 5)],
   (a, r) => (t, c) => tone(t, 418, 2.3) * (0.5 + 0.5 * Math.cos(((a - r - (c ? 45 : -45)) * tau) / 360)),
+  [],
+  true,
 );
 game(
   'Procedural Audio',
@@ -433,6 +450,7 @@ game(
     return (sin(f * (t - d / 343)) * Math.sqrt((1 + ((c ? 1 : -1) * x) / d) / 2) * 7) / d;
   },
   ['Doppler shift'],
+  true,
 );
 game(
   'Ambient Soundscapes',
@@ -448,4 +466,5 @@ game(
     );
   },
   ['Ambience', 'Environment audio'],
+  true,
 );

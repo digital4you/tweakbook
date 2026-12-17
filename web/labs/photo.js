@@ -35,7 +35,7 @@ function landscape(g, x = 280, y = 73, depth = 48, look = 1) {
   g.r(-200, -160, 840, 540, g.grad(0, -25, 0, y + 42, '#312d68', '#975181', '#eb7e64', '#ffdb88'));
   g.glow(x, y - 9, 105, '#ffb446f5');
   g.d(x, y - 9, 23, '#fff4c7');
-  seq(42, () => g.r(g.rand() * 420, g.rand() * y, 8 + 57 * g.rand(), 0.65 + g.rand(), '#ffecbf52'));
+  seq(82, () => g.r(-200 + g.rand() * 820, g.rand() * y, 8 + 57 * g.rand(), 0.65 + g.rand(), '#ffecbf52'));
   for (let i = 0; i < 4; i++) {
     let pts = seq(285, (j) => {
       let u = j * 3 - 210;
@@ -54,16 +54,17 @@ function landscape(g, x = 280, y = 73, depth = 48, look = 1) {
   }
   const water = y + depth * 0.9;
   g.r(-210, water, 860, 300, g.grad(0, water, 0, water + 85, '#f39a72', '#8c496d', '#32294d'));
-  seq(218, (i) => {
+  seq(420, (i) => {
     const Y = water + g.rand() * 88;
-    g.r(g.rand() * 420, Y, g.rand() * 28, 0.8, '#ffd8bb42');
-    if (i % 4 === 0) g.r(x - 17 + g.rand() * 22, Y, g.rand() * 37, 1.1, '#ffdd90c2');
+    g.r(-200 + g.rand() * 820, Y, g.rand() * 28, 0.8, '#ffd8bb42');
+    if (i % 8 === 0) g.r(x - 17 + g.rand() * 22, Y, g.rand() * 37, 1.1, '#ffdd90c2');
   });
   for (let side of [-1, 1]) {
-    for (let j = 0; j < 46; j++) {
-      const X = side === -1 ? j * 3.4 : 420 - j * 3.4;
-      const edge = water + 15 + j * 0.74,
-        height = (1 - j / 46) ** 1.2;
+    for (let j = -60; j < 46; j++) {
+      const X = side === -1 ? j * 3.4 : 420 - j * 3.4,
+        k = Math.max(0, j);
+      const edge = water + 15 + k * 0.74,
+        height = (1 - k / 46) ** 1.2;
       g.r(X, edge, 4, 180, '#11132b');
       pine(g, X, edge + 14 * height + 3, (50 + g.rand() * 83) * height + 5, '#11132b');
     }
@@ -137,7 +138,7 @@ for (const [id, name, note] of [
       g.ctx.scale(z, z);
       g.ctx.translate(-210, -95);
     }
-    landscape(g, x, y, name === 'Layer distance' ? b : 49, b === 0 ? -1 : 1);
+    landscape(g, x, y, name === 'Layer distance' ? b : 49, id === 'look-room' && b === 0 ? -1 : 1);
     if (name === 'Opening') {
       g.r(0, 0, Math.max(0, x - b * 1.6), 190, ink);
       g.r(x + b * 1.6, 0, 420, 190, ink);
@@ -192,8 +193,13 @@ lab('match-cut', [R('Second subject X', 20, 80, 50, '%'), R('Second radius', 8, 
   g.r(16, 22, 189, 146, g.grad(0, 22, 0, 168, lilac, pink), 7);
   g.d(110, 94, 32, gold);
   g.r(215, 22, 189, 146, '#233a5e', 7);
+  g.ctx.save();
+  g.ctx.beginPath();
+  g.ctx.roundRect(215, 22, 189, 146, 7);
+  g.ctx.clip();
   g.d(215 + a * 1.89, 94, b, blue);
   g.d(215 + a * 1.89, 94, b * 0.65, ink);
+  g.ctx.restore();
   g.p(
     [
       [310, 22],
@@ -323,18 +329,13 @@ lab(
   'dynamic-range tone-mapping',
   [R('Input range', 3, 15, 11, 'stops'), R('Output range', 2, 12, 6, 'stops')],
   (g, a, b, t, id) => {
-    const tone = id === 'tone-mapping';
+    const tone = id === 'tone-mapping',
+      w2 = 2 ** b;
     seq(18, (i) => {
       let v = 2 ** (a * (i / 17 - 0.5)),
-        mapped = tone ? v / (1 + v) : clamp(0.5 + Math.log2(v) / b);
+        mapped = tone ? clamp((v * (1 + v / w2)) / (1 + v)) : clamp(0.5 + Math.log2(v) / b);
       g.r(30 + i * 20, 25, 19, 57, 'hsl(220 14% ' + clamp(0.5 + Math.log2(v) / b) * 100 + '%)');
-      g.r(
-        30 + i * 20,
-        108,
-        19,
-        57,
-        'hsl(220 14% ' + (tone ? Math.round(mapped * 2 ** b) / 2 ** b : mapped ** 0.6) * 100 + '%)',
-      );
+      g.r(30 + i * 20, 108, 19, 57, 'hsl(220 14% ' + (tone ? mapped : mapped ** 0.6) * 100 + '%)');
     });
     return tone
       ? 'Above is the clipped range. Below, a smooth shoulder compresses highlights to preserve distinctions.'

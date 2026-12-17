@@ -146,7 +146,15 @@ add(
     'Which Save?',
     'Editor|Sidebar|Footer',
     R('Margin', 1, 40, 12),
-    (s, b) => [Math.abs(s[0] - 58) < b ? 'Ask which Save' : 'Use ' + (s[0] > 58 ? 'editor' : 'sidebar')],
+    (s, b) => {
+      const [top, second] = [...s].sort((x, y) => y - x);
+      const best = s.indexOf(top);
+      return [
+        top - second < b ? 'Ask which Save' : 'Use ' + ['editor', 'sidebar', 'footer'][best],
+        s,
+        top - second < b ? [] : [best],
+      ];
+    },
     'Does a tie always prompt clarification?',
   ),
   'clarification-request',

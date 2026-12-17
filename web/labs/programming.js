@@ -127,15 +127,16 @@ for (const id of ['race-condition', 'cancellation'])
       P('Old requests', 'Allow|Ignore|Abort', id === 'cancellation' ? 2 : 1),
     ],
     ({ r, txt }, a, b, f) => {
-      const lag = a > b + 80;
+      const lag = a > b + 80,
+        aborted = f === 2 && a > 80;
       [
-        [0, f === 2 ? Math.min(80, a) : a, 'A'],
+        [0, aborted ? 80 : a, 'A'],
         [80, b, 'B'],
       ].forEach(([x, w, s], i) => {
         txt(s, 30, 58 + i * 65);
-        r(48 + x * 0.44, 45 + i * 65, w * 0.44, 26, i ? mint : lag ? pink : blue, 5);
+        r(48 + x * 0.44, 45 + i * 65, w * 0.44, 26, i ? mint : aborted ? muted : lag ? pink : blue, 5);
         txt(
-          !i && a > 80 && f === 2 ? 'Stopped' : x + w + ' ms',
+          !i && aborted ? 'Stopped' : x + w + ' ms',
           55 + (x + w) * 0.44,
           58 + i * 65,
           white,
@@ -144,9 +145,11 @@ for (const id of ['race-condition', 'cancellation'])
           53,
         );
       });
-      return lag && !f
-        ? 'A finishes last and overwrites B.'
-        : 'B stays visible because ' + (lag ? 'A is obsolete.' : 'it finishes last.');
+      return aborted
+        ? 'A was aborted when B started.'
+        : lag && !f
+          ? 'A finishes last and overwrites B.'
+          : 'B stays visible because ' + (lag ? 'A is obsolete.' : 'it finishes last.');
     },
   );
 lab(
@@ -485,9 +488,10 @@ for (const id of ['sliding-window', 'two-pointers', 'lazy-evaluation'])
         if (l + h + 2 < k) l++;
         else h--;
       }
+      const miss = id === 'two-pointers' && l === h;
       seq(n, (i) => {
         const hit = id === 'two-pointers' ? i === l || i === h : id === 'sliding-window' ? i >= n - k : i < k;
-        r(20 + (380 * i) / n, 66, 360 / n, 50, hit ? mint : '#273b54', 5);
+        r(20 + (380 * i) / n, 66, 360 / n, 50, hit ? (miss ? pink : mint) : '#273b54', 5);
         txt(i + 1, 20 + ((i + 0.48) * 380) / n, 91, hit ? ink : white);
       });
       return id === 'two-pointers'
@@ -574,9 +578,18 @@ lab(
   [R('Database time', 10, 400, 130, 'ms'), R('Rendering time', 10, 400, 85, 'ms')],
   ({ bars }, a, b) => {
     bars(['Database', 'Render', 'Other'], [a, b, 45], 400, ' ms');
+    const top = Math.max(a, b, 45);
+    const tied = [
+      ['database access', a],
+      ['rendering', b],
+      ['other work', 45],
+    ]
+      .filter(([, v]) => v === top)
+      .map(([label]) => label);
     return (
-      'The longest step is ' +
-      (Math.max(a, b) < 45 ? 'other work' : a > b ? 'database access' : 'rendering') +
+      (tied.length === 1
+        ? 'The longest step is ' + tied[0]
+        : 'Tied for longest: ' + tied.slice(0, -1).join(', ') + ' and ' + tied.at(-1)) +
       '. Total ' +
       (a + b + 45) +
       ' ms.'

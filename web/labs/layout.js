@@ -177,7 +177,7 @@ lab(
       if (level) {
         g.p(
           [
-            [x - indent, parentY[level - 1] + 5],
+            [x - indent, parentY[level - 1]],
             [x - indent, y],
             [x, y],
           ],
@@ -186,7 +186,7 @@ lab(
         );
         parentY[level - 1] = y;
       }
-      parentY[level] = y;
+      parentY[level] = y + 5 - level;
       g.d(x, y, 5 - level, [gold, mint, lilac][level]);
       g.txt(title, x + 15, y, [gold, mint, white][level], [19, 16, 14][level], 'left');
     });

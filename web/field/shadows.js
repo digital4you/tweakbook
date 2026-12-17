@@ -37,9 +37,10 @@ add(
   'Is the transition visible? Blend neighboring cascade samples across the seam.',
   (g, x, w) => {
     for (let i = 22; i < 397; i++) {
-      let f = w ? clamp(0.5 + (i - x) / w) : +(i > x);
+      const f = w ? clamp(0.5 + (i - x) / w) : +(i > x),
+        sy = 80 + mix(18 * sin(i * 0.3), 20 * sin(floor(i / 20) * 6), f);
       g.r(i, 20, 1, 120, blue);
-      g.r(i, 80 + mix(18 * sin(i * 0.3), 20 * sin(floor(i / 20) * 6), f), 1, 58, ink);
+      g.r(i, sy, 1, 140 - sy, ink);
     }
     g.r(x - w / 2, 17, w, 128, gold + '20', 2, gold);
     return w + ' px overlap between fine and coarse shadows';
@@ -75,7 +76,7 @@ add(
   'Does the edge sharpen at contact? Widen the penumbra with blocker distance.',
   (g, h, s) => {
     const w = (h * s) / (112 - h);
-    g.r(210 - s, 16, s * 2, 7, white);
+    g.r(210 - s / 2, 16, s, 7, white);
     g.r(161, 127 - h, 98, 8, muted);
     g.r(21, 135, 378, 16, blue);
     seq(50, (i) => g.r(161 + (i / 49 - 0.5) * w, 135, 98, 16, '#10142912'));
@@ -110,12 +111,13 @@ add(
   'Distance Field Shadows',
   'step a shadow ray safely around a shape',
   'A distance field stores how far the nearest surface is. A shadow ray can skip empty space by that distance until it hits a blocker or reaches light.',
-  R('Blocker height', 30, 130, 84),
+  R('Blocker height', 30, 130, 76),
   R('Step limit', 1, 14, 9),
   'Does the ray reach the obstacle? Advance by the nearest surface distance.',
   (g, y, n) => {
+    const by = 160 - y;
     let x = 38;
-    g.d(210, y, 28, lilac);
+    g.d(210, by, 28, lilac);
     g.p(
       [
         [38, 92],
@@ -125,7 +127,7 @@ add(
     );
     glow(g, 375, 92, 27);
     for (let i = 0; i < n && x < 375; i++) {
-      let d = Math.hypot(x - 210, y - 92) - 28;
+      let d = Math.hypot(x - 210, by - 92) - 28;
       g.d(x, 92, Math.min(d, 375 - x), blue + '20');
       g.d(x, 92, 4, mint);
       if (d < 1) return 'Surface hit in ' + (i + 1) + ' steps';

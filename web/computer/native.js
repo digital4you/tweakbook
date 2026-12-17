@@ -40,7 +40,6 @@ function windowDemo(label, kind, check) {
     'Select the left or right side to change the example. Use the settings to compare states.',
     (g, i, j) => {
       const x = kind === 6 && j ? 236 : 75;
-      const color = kind === 4 && i ? gold : blue;
       const result = [
         i ? 'View inserted' : 'View removed',
         j ? 'Layout updated' : 'Button received event',
@@ -99,17 +98,27 @@ function windowDemo(label, kind, check) {
       g.r(30, 36, 360, 116, '#20304b', 7);
       g.r(30, 36, 360, 17, '#405375', 6);
       g.d(373, 44, 4, kind === 9 && j ? mint : muted);
-      g.r(62, 60, kind === 1 && i ? 300 : 250, 84, '#101a2f', 6, color);
+      g.r(62, 60, kind === 1 && i ? 300 : 250, 84, '#101a2f', 6, blue);
       g.txt('Draft', 106, 77, white);
-      if (kind !== 0 || i) g.box(115, 117, 'Save', kind === 0 && j ? mint : color, 74, 27);
-      if (kind === 2) {
-        if (!i && kind === 2) g.r(251, 72, 116, 55, blue + '88', 5, blue);
+      if (kind !== 0 || i) g.box(115, 117, 'Save', (kind === 0 && j) || (kind === 1 && !j) ? mint : blue, 74, 27);
+      if (kind === 1) {
+        const rx = i ? 362 : 312;
+        if (j) {
+          g.r(62, 60, rx - 62, 84, null, 6, gold, 2);
+          g.arrow(rx - 22, 126, rx - 2, 142, gold);
+          g.d(rx, 144, 5, gold);
+        } else {
+          g.d(136, 120, 9, pink + '44');
+          g.d(136, 120, 4, pink);
+        }
+      } else if (kind === 2) {
+        if (!i) g.r(251, 72, 116, 55, blue + '88', 5, blue);
         g.r(
           j ? 103 : i ? 60 : 32,
           j ? 72 : i ? 58 : 54,
           j ? 123 : i ? 254 : 356,
           j ? 58 : i ? 88 : 96,
-          color + '22',
+          blue + '22',
           5,
           mint,
           2,
@@ -117,14 +126,26 @@ function windowDemo(label, kind, check) {
       } else if (kind === 5) {
         for (const y of j ? [64] : [64, 99]) g.r(72, y, 88, 33, null, 4, i ? gold : mint, 2);
       } else if (kind === 6 || kind === 7 || kind === 8) {
-        g.box(
-          x + 54,
-          101,
-          kind === 6 ? (i ? 'Tools' : 'Inspect') : kind === 7 ? 'Panel' : 'Overlay',
-          lilac,
-          132,
-          64,
-        );
+        if (kind !== 6 && (i || j)) g.r(62, 60, 250, 84, null, 6, mint, 2);
+        if (kind === 8 && i) {
+          g.r(x - 12, 69, 132, 64, lilac + '14', 7);
+          g.ctx.setLineDash([5, 4]);
+          g.r(x - 12, 69, 132, 64, null, 7, lilac, 1.5);
+          g.ctx.setLineDash([]);
+          g.txt('Overlay', x + 54, 92, lilac, 14);
+          if (!j) g.arrow(x + 80, 118, 224, 118, mint);
+        } else {
+          g.box(
+            x + 54,
+            101,
+            kind === 6 ? (i ? 'Tools' : 'Inspect') : kind === 7 ? 'Panel' : 'Overlay',
+            lilac,
+            132,
+            64,
+          );
+          if (kind === 7) g.txt(i ? 'Floating' : 'Activating', x + 54, 83, muted, 11);
+          if (kind !== 6 && !i && !j) g.r(x - 12, 69, 132, 64, null, 7, mint, 2);
+        }
         if (kind !== 6) g.d(j ? 270 : x + 80, 118, 5, pink);
       } else if (kind === 9 && i) g.box(318, 77, j ? 'Pause' : 'Start', mint, 115, 41);
       footer(g, b.split('|')[i] + ' · ' + d.split('|')[j], muted);

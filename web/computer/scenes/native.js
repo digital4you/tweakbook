@@ -24,10 +24,11 @@ export default {
   'rust-ffi'(g, a, n) {
     head(g, 'Caller', 'Rust');
     g.r(209, 36, 2, 112, muted);
-    const x = (n === 1 && a) || (n === 2 && !a) ? 304 : 108;
+    const x = a ? (n === 1 || n === 4 ? 304 : 108) : n === 2 ? 304 : 108;
     if (n < 4) g.box(x, 88, a ? 'Handle' : 'Buffer', a ? mint : blue, 142);
-    if (n === 4) tag(g, x, 91, 'Released', muted);
+    if (n === 4) tag(g, x, 91, a ? 'Rust freed' : 'Caller freed', muted);
     if (n === 2) g.arrow(a ? 285 : 133, 47, a ? 133 : 285, 47, gold);
+    if (n === 4 && a) g.arrow(133, 47, 285, 47, gold);
   },
   scstream(g, n, f) {
     head(g, f + ' fps', n * 4 + ' MB in queue');
@@ -36,11 +37,15 @@ export default {
   scscreenshotmanager(g, a, b) {
     device(g, 24, 23, 185, 108);
     photo(g, 39, 36, 117, 81);
-    if (b) lock(g, 317, 76);
-    else if (a) {
+    g.r(a ? 21 : 36, a ? 20 : 33, a ? 191 : 123, a ? 114 : 87, null, a ? 8 : 5, a ? mint : gold, 2);
+    g.ctx.globalAlpha = b ? 0.25 : 1;
+    if (a) {
       device(g, 257, 44, 135, 77);
       photo(g, 268, 52, 82, 59);
     } else photo(g, 261, 31, 134, 98);
+    g.ctx.globalAlpha = 1;
+    if (b) lock(g, 325, 78);
+    tag(g, 325, 143, g.a, b ? muted : white);
   },
   'core-ml'(g, a, b) {
     head(g, g.a, g.b);
@@ -144,10 +149,10 @@ export default {
     g.box(a ? 309 : 108, 137, a ? 'Local monitor' : 'Global monitor', mint, 148, 27);
   },
   'event-taps'(g, a, b) {
-    head(g, 'Pointer filter', g.b);
+    head(g, 'Pointer filter · ' + g.a, g.b);
     each(6, (i) => {
-      if (i % 2) key(g, 46 + i * 65, 74, 'Key', false);
-      else hand(g, 36 + i * 65, 60, !a && !b ? mint : muted);
+      if (i % 2) key(g, 46 + i * 65, 74, 'Key', Boolean(a), 48, b ? muted : gold);
+      else hand(g, 36 + i * 65, 60, a ? muted : b ? gold : mint);
     });
     if (!b && !a) each(3, (i) => g.arrow(48 + i * 130, 91, 48 + i * 130, 132, mint));
     if (b) lock(g, 209, 124);
@@ -170,16 +175,16 @@ export default {
   },
   'keychain-services'(g, a, b) {
     head(g, 'Protected storage', g.b);
-    ring(g, 105, 92, 42, 1, gold, 5);
-    if (!a) lock(g, 105, 91);
-    code(g, 211, 72, a ? 'No item' : '••••••••', white);
-    code(g, 211, 111, b ? 'Denied' : a ? 'No match' : 'Authorized', b ? pink : mint);
+    ring(g, 105, 92, 42, 1, b ? pink : gold, 5);
+    if (b || !a) lock(g, 105, 91);
+    code(g, 211, 72, b ? 'Withheld' : a ? 'No item' : '••••••••', b ? muted : white);
+    code(g, 211, 111, b ? 'Access denied' : a ? 'No match' : 'Authorized', b ? pink : mint);
   },
   'accessibility-permissions'(g, a, b) {
-    pane(g, 39, 17, 163, 122, 'Own UI');
-    pane(g, 225, 17, 163, 122, 'Other app');
-    if (!a && b) lock(g, 306, 89);
-    else box(g, a ? 120 : 306, 91, 104, 'Inspect');
+    pane(g, 39, 17, 163, 122, 'Own UI', a ? mint : muted);
+    pane(g, 225, 17, 163, 122, 'Other app', !a ? (b ? pink : mint) : muted);
+    if (b) lock(g, 306, 89);
+    if (a || !b) box(g, a ? 120 : 306, 91, 104, 'Inspect');
   },
   'tcc-permissions'(g, a, b) {
     pane(g, 36, 11, 349, 138, 'System permissions');

@@ -9,7 +9,9 @@ teach('radio-group listbox tab-list', ({ id, view, one, all, set, say, act }, fo
   view(
     tab
       ? 'Select a tab or move with the arrow keys.'
-      : 'Use the arrow keys to move, then press Space to select.',
+      : radio
+        ? 'Select an option or move with the arrow keys.'
+        : 'Use the arrow keys to move, then press Space to select.',
     '<div class="' +
       (tab ? 'row' : 'stack') +
       '" role="' +
@@ -53,7 +55,7 @@ teach('radio-group listbox tab-list', ({ id, view, one, all, set, say, act }, fo
 teach('mixed-checkbox', ({ view, one, all, set, say }, count, outline) => {
   view(
     'Select individual folders or toggle all three at once.',
-    '<label class="line-item"><input type="checkbox"> All folders</label>' +
+    '<label class="line-item check-item"><input type="checkbox"> All folders</label>' +
       labels
         .map(
           (s, i) => '<label><input type="checkbox" ' + (i < count ? 'checked' : '') + '> ' + s + '</label>',
@@ -116,6 +118,17 @@ teach('switch-control toggle-button', ({ id, view, act, set, one, say, fields },
     one('p').textContent = state;
     say(name + ' is ' + (on ? 'on.' : 'off.') + (!toggle && b === 2 ? ' The control is disabled.' : ''));
   }
+  const control = one('button');
+  if (!toggle && b !== 2) {
+    control.onfocus = () => {
+      set(1, 1);
+      control.classList.add('cursor');
+    };
+    control.onblur = () => {
+      set(1, 0);
+      control.classList.remove('cursor');
+    };
+  }
   act(() => {
     on = 1 - on;
     set(0, on);
@@ -129,41 +142,53 @@ teach('combobox', ({ view, one, set, say, act }, a, b) => {
     'Type “ma” or “me”, then use ↑, ↓ and Enter.',
     '<label>Destination<input role="combobox" aria-controls="destinations" aria-autocomplete="list" autocomplete="off" value="' +
       ['M', 'Ma', 'Me'][a] +
-      '"></label><div id="destinations" role="listbox" aria-label="Destinations"></div>',
+      '"></label><div id="destinations" role="listbox" aria-label="Destinations"></div><small class="empty-note" hidden>No matches</small>',
   );
   const text = one('input'),
-    list = one('[role=listbox]');
-  let choices, index;
+    list = one('[role=listbox]'),
+    empty = one('.empty-note');
+  let choices, index, expanded;
   function hide() {
+    expanded = false;
     list.hidden = true;
+    empty.hidden = true;
     text.setAttribute('aria-expanded', 'false');
     text.removeAttribute('aria-activedescendant');
   }
   function show() {
     choices = ['Map', 'Mail', 'Menu'].filter((s) => s.toLowerCase().startsWith(text.value.toLowerCase()));
-    index = b ? choices.length - 1 : 0;
-    list.hidden = false;
+    index = b ? Math.max(0, choices.length - 1) : 0;
+    expanded = true;
     text.setAttribute('aria-expanded', 'true');
     paint();
   }
   function paint() {
-    list.innerHTML =
-      choices
-        .map((s, i) =>
-          btn(
-            i,
-            s,
-            'id="suggest-' + i + '" role="option" tabindex="-1" aria-selected="' + (index === i) + '"',
-          ),
-        )
-        .join('') || '<small>No matches</small>';
+    list.innerHTML = choices
+      .map((s, i) =>
+        btn(
+          i,
+          s,
+          'id="suggest-' +
+            i +
+            '" role="option" tabindex="-1" aria-selected="' +
+            (index === i) +
+            '"' +
+            (index === i ? ' class="cursor"' : ''),
+        ),
+      )
+      .join('');
+    list.hidden = !choices.length;
+    empty.hidden = choices.length > 0;
     if (choices[index]) text.setAttribute('aria-activedescendant', 'suggest-' + index);
     else text.removeAttribute('aria-activedescendant');
-    say(choices.length + ' suggestions for the current prefix.');
+    say(choices.length + (choices.length === 1 ? ' suggestion' : ' suggestions') + ' for the current prefix.');
   }
   function choose(i) {
     if (choices[i]) {
       text.value = choices[i];
+      const v = choices[i].toLowerCase();
+      if (v.startsWith('ma')) set(0, 1);
+      else if (v.startsWith('me')) set(0, 2);
       text.focus();
       hide();
       say('Destination set to ' + choices[i] + '.');
@@ -175,21 +200,24 @@ teach('combobox', ({ view, one, set, say, act }, a, b) => {
   text.onclick = show;
   text.onblur = hide;
   text.oninput = () => {
-    set(0, text.value.toLowerCase().startsWith('ma') ? 1 : text.value.toLowerCase().startsWith('me') ? 2 : 0);
+    const v = text.value.toLowerCase();
+    if (v.startsWith('ma')) set(0, 1);
+    else if (v.startsWith('me')) set(0, 2);
+    else if (v.startsWith('m')) set(0, 0);
     show();
   };
   text.onkeydown = (e) => {
     if (!['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(e.key)) return;
-    if (e.key === 'Escape' && list.hidden) return;
+    if (e.key === 'Escape' && !expanded) return;
     e.stopPropagation();
     e.preventDefault();
     if (e.key === 'Escape') hide();
     else if (e.key === 'Enter') choose(index);
-    else if (list.hidden) show();
+    else if (!expanded) show();
     else if (choices.length) {
       index = (index + (e.key === 'ArrowUp' ? -1 : 1) + choices.length) % choices.length;
-      b = Number(index === choices.length - 1);
-      set(1, b);
+      if (index === 0) set(1, (b = 0));
+      else if (index === choices.length - 1) set(1, (b = 1));
       paint();
     }
   };
@@ -213,10 +241,12 @@ teach('menu-button disclosure-navigation', ({ id, view, one, all, act, set, say,
   );
   const box = one('#subnav'),
     triggers = all('.row button');
-  function show() {
+  function show(note) {
     triggers.forEach((t, i) => {
-      t.setAttribute('aria-expanded', String(!!open && (menu || i === current)));
+      const isOpen = !!open && (menu || i === current);
+      t.setAttribute('aria-expanded', String(isOpen));
       t.setAttribute('aria-controls', 'subnav');
+      t.textContent = (menu ? 'Actions' : labels[i]) + (isOpen ? ' ▴' : ' ▾');
     });
     box.hidden = !open;
     box.innerHTML = (
@@ -229,33 +259,39 @@ teach('menu-button disclosure-navigation', ({ id, view, one, all, act, set, say,
           ][current]
     )
       .map((s, i) =>
-        btn('child' + i, s, menu ? 'role="menuitem" tabindex="' + (i === current ? 0 : -1) + '"' : ''),
+        btn(
+          'child' + i,
+          s,
+          menu
+            ? 'role="menuitem" tabindex="' + (i === current ? 0 : -1) + '"' + (i === current ? ' class="cursor"' : '')
+            : '',
+        ),
       )
       .join('');
     set(0, open);
     set(1, current);
-    say(open ? 'Select an item to close this panel.' : 'The hidden items are outside the tab order.');
+    say(note ?? (open ? 'Select an item to close this panel.' : 'The hidden items are outside the tab order.'));
   }
   function target(i) {
     current = i;
-    set(1, i);
     show();
     one('[data-act=child' + i + ']').focus();
   }
   act((k, el) => {
     if (k.startsWith('child')) {
       if (menu) current = +k.at(-1);
-      one('p').textContent = menu
+      const result = menu
         ? ['Editing the file name.', 'Choose a destination folder.', 'Draft moved to Archive.'][current]
         : 'Opened ' + el.textContent + '.';
+      one('p').textContent = result;
       open = 0;
-      show();
+      show(result);
       triggers[menu ? 0 : current].focus();
     } else {
       open = Number(!open || (!menu && current !== +k));
       if (!menu) current = +k;
-      show();
       if (menu && open) target(current);
+      else show();
     }
   });
   root.onkeydown = (e) => {
@@ -268,23 +304,20 @@ teach('menu-button disclosure-navigation', ({ id, view, one, all, act, set, say,
     }
     if (menu && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
       e.preventDefault();
+      const wasOpen = open;
       open = 1;
-      target((current + (e.key === 'ArrowDown' ? 1 : 2)) % 3);
+      target(wasOpen ? (current + (e.key === 'ArrowDown' ? 1 : 2)) % 3 : e.key === 'ArrowDown' ? 0 : 2);
     }
   };
   show();
 });
 
-teach('tooltip', ({ view, one, say, icon }, side, label) => {
+teach('tooltip', ({ view, one, say, icon, after }, side, label) => {
   const name = ['Copy link', 'Pin note', 'Save file'][label];
   view(
     'Hover, focus or tap the icon. Press Escape to dismiss.',
     '<div class="bubble-space">' +
-      btn(
-        'hint',
-        icon(['Copy', 'Bookmark', 'Layers'][label], 22),
-        'aria-label="' + name + '" aria-describedby="tip"',
-      ) +
+      btn('hint', icon(['Copy', 'Bookmark', 'Layers'][label], 22), 'aria-labelledby="tip"') +
       '<span id="tip" role="tooltip" class="side-' +
       side +
       '" hidden>' +
@@ -293,38 +326,68 @@ teach('tooltip', ({ view, one, say, icon }, side, label) => {
   );
   const el = one('button'),
     tip = one('#tip');
+  let hideTimer,
+    wasHidden = true;
   function show() {
+    clearTimeout(hideTimer);
+    if (!tip.hidden) return;
     tip.hidden = false;
-    say(name + ' is available from the focused button.');
+    say(name + ' is available from the icon button.');
   }
-  el.onfocus = el.onmouseenter = el.onclick = show;
-  el.onmouseleave = () => {
-    if (document.activeElement !== el) tip.hidden = true;
+  function hide() {
+    clearTimeout(hideTimer);
+    tip.hidden = true;
+  }
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    hideTimer = after(120, () => {
+      if (document.activeElement !== el && !el.matches(':hover') && !tip.matches(':hover')) hide();
+    });
+  }
+  el.onfocus = el.onmouseenter = tip.onmouseenter = show;
+  el.onmouseleave = tip.onmouseleave = scheduleHide;
+  el.onblur = scheduleHide;
+  el.onpointerdown = () => (wasHidden = tip.hidden);
+  el.onclick = (e) => {
+    if (e.detail ? !wasHidden : !tip.hidden) hide();
+    else show();
   };
-  el.onblur = () => (tip.hidden = true);
-  el.onkeydown = (e) => {
+  const onKey = (e) => {
     if (e.key === 'Escape' && !tip.hidden) {
       e.preventDefault();
       e.stopPropagation();
-      tip.hidden = true;
+      hide();
     }
+  };
+  window.addEventListener('keydown', onKey, true);
+  return () => {
+    clearTimeout(hideTimer);
+    window.removeEventListener('keydown', onKey, true);
   };
 });
 
 teach('spinbutton', ({ view, one, act, set, say }, a, b) => {
   view(
     'Change the quantity with the buttons or ↑ and ↓.',
-    '<label>Quantity<input type="number" min="1" max="9" value="' +
+    '<label>Quantity<input type="number" min="1" max="9" step="' +
+      b +
+      '" value="' +
       a +
       '"></label><div class="row">' +
       btn('minus', '− ' + b) +
       btn('plus', '+ ' + b) +
       '</div>',
   );
-  const input = one('input');
+  const input = one('input'),
+    minus = one('[data-act=minus]'),
+    plus = one('[data-act=plus]');
   function change(v) {
     a = clamp(Math.round(v), 1, 9);
     input.value = a;
+    minus.disabled = a <= 1;
+    plus.disabled = a >= 9;
+    if (document.activeElement === minus && minus.disabled) plus.focus({ preventScroll: true });
+    if (document.activeElement === plus && plus.disabled) minus.focus({ preventScroll: true });
     set(0, a);
     say('Quantity ' + a + ' · next increment ' + Math.min(9, a + b) + '.');
   }
@@ -348,11 +411,14 @@ teach('multi-thumb-slider', ({ view, all, one, set, say }, a, b) => {
       '</div><div class="spread"><small>$0</small><small>$100</small></div>',
   );
   const inputs = all('input');
+  inputs[0].setAttribute('aria-valuemax', '48');
+  inputs[1].setAttribute('aria-valuemin', '52');
   function sync() {
     a = Math.min(+inputs[0].value, 48);
     b = Math.max(+inputs[1].value, 52);
     [a, b].forEach((v, i) => {
       inputs[i].value = v;
+      inputs[i].setAttribute('aria-valuetext', '$' + v);
       set(i, v);
       all('strong')[i].textContent = '$' + v;
     });
@@ -364,40 +430,101 @@ teach('multi-thumb-slider', ({ view, all, one, set, say }, a, b) => {
   sync();
 });
 
-teach('tree-view', ({ view, all, set, say }, a, b) => {
+teach('tree-view', ({ view, one, all, act, set, say }, a, b) => {
+  const folders = [
+    { name: 'Projects', files: ['Brief.md', 'Tasks.md'] },
+    { name: 'Photos', files: ['Spring.jpg', 'Summer.jpg'] },
+  ];
+  const expanded = [!!(a && b === 0), !!(a && b === 1)];
+  let active = 'f' + b;
   view(
-    'Expand a folder to inspect its files. Press Enter on a summary.',
-    ['Projects', 'Photos']
-      .map(
-        (s, i) =>
-          '<details ' +
-          (a && i === b ? 'open' : '') +
-          '><summary>' +
-          s +
-          '</summary>' +
-          ['Brief.md · Tasks.md', 'Spring.jpg · Summer.jpg'][i] +
-          '</details>',
-      )
-      .join(''),
+    'Expand a folder to inspect its files. Use the arrow keys or Enter.',
+    '<div role="tree" aria-label="Workspace files">' +
+      folders
+        .map(
+          (f, i) =>
+            btn('f' + i, '', 'role="treeitem" aria-controls="tree-' + i + '" aria-expanded="' + expanded[i] + '"') +
+            '<div id="tree-' +
+            i +
+            '" role="group" class="tree-children" ' +
+            (expanded[i] ? '' : 'hidden') +
+            '>' +
+            f.files.map((file, j) => btn('f' + i + '-' + j, file, 'role="treeitem" data-parent="' + i + '"')).join('') +
+            '</div>',
+        )
+        .join('') +
+      '</div>',
   );
-  const folders = all('details');
-  folders.forEach(
-    (el, i) =>
-      (el.ontoggle = () => {
-        if (el.open) {
-          folders[1 - i].open = false;
-          set(1, i);
-          set(0, 1);
-          say('Showing files in ' + el.querySelector('summary').textContent + '.');
-        } else if (!folders[1 - i].open) {
-          set(0, 0);
-          say('Child items are hidden.');
-        }
-      }),
-  );
+  const tree = one('[role=tree]');
+  const visible = () => all('[role=treeitem]').filter((el) => !el.closest('[hidden]'));
+  function paint(focus = false) {
+    folders.forEach((f, i) => {
+      const btnEl = one('[data-act="f' + i + '"]');
+      btnEl.textContent = (expanded[i] ? '▾  ' : '▸  ') + f.name;
+      btnEl.setAttribute('aria-expanded', String(expanded[i]));
+      one('#tree-' + i).hidden = !expanded[i];
+    });
+    const shown = visible();
+    if (!shown.some((el) => el.dataset.act === active)) active = 'f0';
+    all('[role=treeitem]').forEach((el) => {
+      const isCurrent = el.dataset.act === active;
+      el.tabIndex = isCurrent ? 0 : -1;
+      el.classList.toggle('cursor', isCurrent);
+    });
+    if (focus) one('[data-act="' + active + '"]')?.focus({ preventScroll: true });
+  }
+  function toggleFolder(i, state = !expanded[i]) {
+    if (expanded[i] === state) return;
+    expanded[i] = state;
+    active = 'f' + i;
+    set(0, Number(expanded.some(Boolean)));
+    if (state) set(1, i);
+    paint(true);
+    say(state ? 'Showing files in ' + folders[i].name + '.' : folders[i].name + ' collapsed.');
+  }
+  act((k, el) => {
+    active = k;
+    if (k.length === 2) toggleFolder(+k[1]);
+    else {
+      all('[role=treeitem]').forEach((item) => item.setAttribute('aria-selected', String(item === el)));
+      paint(true);
+      say('Selected ' + el.textContent + '.');
+    }
+  });
+  tree.onkeydown = (e) => {
+    if (!['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+    e.preventDefault();
+    const shown = visible(),
+      idx = shown.findIndex((el) => el.dataset.act === active),
+      cur = shown[idx];
+    if (!cur) return;
+    if (e.key === 'ArrowDown' && idx < shown.length - 1) {
+      active = shown[idx + 1].dataset.act;
+      paint(true);
+    } else if (e.key === 'ArrowUp' && idx > 0) {
+      active = shown[idx - 1].dataset.act;
+      paint(true);
+    } else if (e.key === 'ArrowRight' && cur.dataset.act.length === 2) {
+      const i = +cur.dataset.act[1];
+      if (!expanded[i]) toggleFolder(i, true);
+      else {
+        active = 'f' + i + '-0';
+        paint(true);
+      }
+    } else if (e.key === 'ArrowLeft') {
+      if (cur.dataset.act.length === 2) {
+        const i = +cur.dataset.act[1];
+        if (expanded[i]) toggleFolder(i, false);
+      } else {
+        active = 'f' + cur.dataset.parent;
+        paint(true);
+      }
+    }
+  };
+  paint();
 });
 
-teach('data-grid-navigation', ({ view, one, all, act, set, say, root }, a, b) => {
+teach('data-grid-navigation', ({ view, all, act, set, say, root }, a, b) => {
   view(
     'Click a cell, then move with the arrow keys.',
     '<div role="grid" aria-label="Seat selection">' +
@@ -447,8 +574,12 @@ teach('carousel pagination', ({ id, view, one, act, set, say }, a, b) => {
   function go(n) {
     a = clamp(n, 1, 5);
     set(0, a);
+    const start = (a - 1) * b + 1,
+      end = a * b,
+      shown = Math.min(4, b),
+      rest = start + shown;
     box.innerHTML = slides
-      ? '<div class="slides" style="--width:' +
+      ? '<div class="slides" role="region" aria-roledescription="carousel" aria-label="Scenes" style="--width:' +
         (b ? 72 : 100) +
         '%">' +
         each(
@@ -463,10 +594,8 @@ teach('carousel pagination', ({ id, view, one, act, set, say }, a, b) => {
             '</div>',
         ) +
         '</div>'
-      : each(Math.min(4, b), (i) => '<p>Draft ' + ((a - 1) * b + i + 1) + '.md</p>') +
-        '<small>… through draft ' +
-        a * b +
-        '</small>';
+      : each(shown, (i) => '<p>Draft ' + (start + i) + '.md</p>') +
+        (end >= rest ? '<small>… ' + (end === rest ? 'draft ' + end : 'through draft ' + end) + '</small>' : '');
     one('b').textContent = a + ' / 5';
     one('[data-act=prev]').disabled = a === 1;
     one('[data-act=next]').disabled = a === 5;
@@ -478,14 +607,15 @@ teach('carousel pagination', ({ id, view, one, act, set, say }, a, b) => {
   }
   act((k) => go(a + (k === 'next' ? 1 : -1)));
   if (slides) {
-    let x;
-    box.onpointerdown = (e) => {
-      x = e.clientX;
-      box.setPointerCapture(e.pointerId);
-    };
-    box.onpointerup = (e) => {
-      if (Math.abs(x - e.clientX) > 28) go(a + Math.sign(x - e.clientX));
-    };
+    let dx = 0;
+    drag(
+      box,
+      () => (dx = 0),
+      (e, x) => (dx = x),
+      (e, cancel) => {
+        if (!cancel && Math.abs(dx) > 28) go(a - Math.sign(dx));
+      },
+    );
   }
   go(a);
 });
@@ -541,11 +671,14 @@ teach('window-splitter affordance', ({ id, view, one, set, say }, a, b) => {
         : 'Grab the divider to resize both panes.',
     '<div class="panes ' +
       (vertical ? 'vertical' : '') +
-      '"><div></div><button role="separator" aria-orientation="' +
+      '"><div></div><button type="button" role="separator" aria-orientation="' +
       (vertical ? 'horizontal' : 'vertical') +
-      '" aria-label="Pane size" aria-valuemin="22" aria-valuemax="78">' +
-      (b || split ? '⋮' : '') +
-      '</button><div></div></div>',
+      '" aria-label="Pane size" aria-valuemin="22" aria-valuemax="78"' +
+      (!split && a ? ' class="cursor"' : '') +
+      '>' +
+      (b || split ? (vertical ? '⋯' : '⋮') : '') +
+      '</button><div></div></div>' +
+      (split ? '' : '<small>' + (a ? 'Keyboard mode · focus divider and press ← or →' : 'Pointer mode · drag the divider') + '</small>'),
   );
   const box = one('.panes'),
     bar = one('button');
@@ -566,8 +699,8 @@ teach('window-splitter affordance', ({ id, view, one, set, say }, a, b) => {
   size(v);
 });
 
-teach('alert-banner', ({ view, one, set, act, say, fields }, a, b) => {
-  const alert = '<div class="notice" role="alert"></div>';
+teach('alert-banner', ({ view, one, set, act, say, fields, local }, a, b) => {
+  const alert = '<div class="notice" role="status"></div>';
   view(
     'Keep editing the draft while sending a status update.',
     (b ? '' : alert) +
@@ -575,6 +708,9 @@ teach('alert-banner', ({ view, one, set, act, say, fields }, a, b) => {
       (b ? alert : '') +
       group(fields[0].options, a),
   );
+  const input = one('input');
+  input.value = local.alertDraft ?? 'A day in the mountains';
+  input.oninput = (e) => (local.alertDraft = e.target.value);
   function show() {
     one('.notice').textContent = ['✓ Draft saved', '! Offline · saved locally', '× Could not save'][a];
     say('The message appears ' + (b ? 'below' : 'above') + ' the draft. Your text stays in place.');
@@ -605,10 +741,10 @@ teach('progress-bar meter-control', ({ id, view, one, set, say, act }, v, b) => 
     one('b').textContent = meter ? v + '% used' : v + ' of ' + b + ' files';
     one('meter,progress').value = v;
     one('[data-act=sub]').disabled = !v;
-    one('[data-act=add]').disabled = v === (meter ? 100 : b);
+    one('[data-act=add]').disabled = v >= (meter ? 100 : b);
     say(
       meter
-        ? v >= b
+        ? v > b
           ? 'Storage warning.'
           : 'Below the warning threshold.'
         : v === b
@@ -632,17 +768,21 @@ teach('skip-link', ({ view, one, act, set, say }, a, b) => {
       each(b, (i) => btn(i, ['News', 'Travel', 'Food', 'Culture', 'Film', 'Books'][i])) +
       '</div><article tabindex="-1" class="sheet">A weekend in Basel</article>',
   );
+  const article = one('article');
   act((k, el) => {
     if (k === 'skip') {
-      one('article').focus();
+      article.focus();
+      article.classList.add('cursor');
       set(0, 1);
       say('Moved past ' + b + ' navigation items.');
     } else {
-      one('article').textContent = 'Latest in ' + el.textContent;
+      article.textContent = 'Latest in ' + el.textContent;
+      article.classList.remove('cursor');
       set(0, 0);
+      say('Opened ' + el.textContent + '.');
     }
   });
-  one('article').classList.toggle('cursor', !!a);
+  article.classList.toggle('cursor', !!a);
 });
 
 teach('keyboard-shortcut-hint', ({ view, one, act, say, root, fields }, a, b) => {
@@ -650,19 +790,23 @@ teach('keyboard-shortcut-hint', ({ view, one, act, say, root, fields }, a, b) =>
   view(
     'Focus the example, then try the displayed shortcut.',
     btn('run', fields[0].options[a] + ' <kbd>' + shortcut + '</kbd>') +
-      '<div class="sheet">Field notes</div>',
+      '<div class="sheet" tabindex="0">Field notes</div>',
   );
   function run() {
     one('.sheet').textContent = ['Find in notes', 'Notes saved', 'Print preview · 1 page'][a];
     say('The shortcut and button both run the same local action.');
   }
   act(run);
-  root.onkeydown = (e) => {
-    if ((b ? e.ctrlKey : e.metaKey) && e.key.toLowerCase() === 'fsp'[a]) {
+  const host = root.closest('dialog') ?? root;
+  const onKey = (e) => {
+    const mod = b ? e.ctrlKey && !e.metaKey : e.metaKey && !e.ctrlKey;
+    if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'fsp'[a]) {
       e.preventDefault();
       run();
     }
   };
+  host.addEventListener('keydown', onKey);
+  return () => host.removeEventListener('keydown', onKey);
 });
 
 teach('password-visibility', ({ view, one, set, act, say }, a, b) => {

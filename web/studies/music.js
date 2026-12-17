@@ -23,8 +23,8 @@ function sound(topic, title, definition, apply, fields, synth, check, steps) {
         const pitch = (u) => (id === 'vibrato' ? f + 5 * Math.cos(u * tau * duration * k) : f + u * (k - f));
         const y = (u) => (id === 'vibrato' ? 45 - (23 * (pitch(u) - f)) / 5 : 73 - (pitch(u) - 110) * 0.077);
         g.plot((u) => [26 + 370 * u, y(u)], mint, 2, 400);
-        g.txt(f + ' Hz', 26, 10, muted, 11, 'left');
-        g.txt(id === 'vibrato' ? '±5 Hz' : k + ' Hz', 396, 10, muted, 11, 'right');
+        g.txt(f + ' Hz', 26, 6, muted, 10, 'left');
+        g.txt(id === 'vibrato' ? '±5 Hz' : k + ' Hz', 396, 6, muted, 10, 'right');
       },
     };
   register(id, fields, apply, synth, 2, guide);

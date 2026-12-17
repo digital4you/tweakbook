@@ -4,10 +4,17 @@
   "type": "module",
   "version": "1.0.0",
   "packageManager": "bun@1.4.2",
+  "bin": {
+    "tweakbook": "bin/tweakbook.mjs",
+    "tweakbook-mcp": "bin/tweakbook-mcp.mjs"
+  },
   "scripts": {
     "check": "bun web/catalog.mjs",
     "build": "bun web/build.mjs",
-    "build:site": "bun web/build.mjs --site"
+    "build:site": "bun web/build.mjs --site",
+    "tweakbook": "bun bin/tweakbook.mjs",
+    "find": "bun bin/tweakbook.mjs find",
+    "mcp": "bun bin/tweakbook-mcp.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "^5.2.0",

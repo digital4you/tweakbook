@@ -87,7 +87,7 @@ export default {
     pane(g, 35, 16, 350, 133, 'Form · ' + g.b);
     const i = g.rows.findIndex((r) => r[2]);
     g.r(54, 56, 312, 37, b ? '#51617d' : paper, 5);
-    code(g, 67, 74, i === 0 ? 'Sam▏' : 'Name', ink);
+    code(g, 67, 74, i === 0 ? 'Sam▏' : 'Name', b ? white : ink);
     box(g, 310, 121, 113, 'Submit', i === 1 ? mint : blue);
     if (i === 1) hand(g, 321, 117);
     if (i === 0) key(g, 110, 121, 'S', true);
@@ -111,22 +111,31 @@ export default {
     });
   },
   'target-disambiguation'(g, a, b) {
+    const [top, second] = g.rows.map((r) => r[1]).sort((x, y) => y - x);
+    const gap = top - second;
+    const ask = gap < b;
+    const win = g.rows.findIndex((r) => r[2]);
+    const idle = (i) => (ask && g.rows[i][1] >= second ? gold : muted);
     pane(g, 20, 16, 232, 120, 'Document editor');
     g.r(32, 49, 72, 78, '#324368', 3);
-    g.box(68, 70, 'Save', blue, 58, 24);
-    box(g, 175, 68, 98, 'Save', mint);
-    tag(g, 192, 118, 'Save draft', muted);
+    if (win === 1) box(g, 68, 70, 58, 'Save', mint, 24);
+    else g.box(68, 70, 'Save', idle(1), 58, 24);
+    if (win === 0) box(g, 175, 68, 98, 'Save', mint);
+    else g.box(175, 68, 'Save', idle(0), 98, 29);
+    tag(g, 192, 118, 'Save draft', win === 2 ? mint : idle(2));
     tag(g, 328, 40, 'Score gap', muted);
-    tag(g, 328, 74, Math.abs(a - 58), Math.abs(a - 58) < b ? gold : mint, 90, 30);
+    tag(g, 328, 74, gap, ask ? gold : mint, 90, 30);
     tag(g, 328, 117, 'Need ' + b, white);
   },
   'top-k-selection'(g, a, b) {
     head(g, 'Keep top ' + b, 'Selected in mint');
     const rows = [...g.rows].sort((a, b) => b[1] - a[1]);
     rows.forEach(([s, v, on], i) => {
-      const y = 49 + i * 35;
-      span(g, 38, y, Math.max(2, (340 * v) / 100), '', on ? mint : muted, 24);
-      tag(g, 92, y + 12, s + ' ' + v, v > 31 ? ink : white, 105);
+      const y = 49 + i * 35,
+        w = Math.max(2, (340 * v) / 100),
+        inside = w >= 105;
+      span(g, 38, y, w, '', on ? mint : muted, 24);
+      g.txt(s + ' ' + v, inside ? 46 : 46 + w, y + 12, inside ? ink : white, 13, 'left', 105);
     });
     g.p(
       [

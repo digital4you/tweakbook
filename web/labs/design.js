@@ -3,7 +3,6 @@ import {
   range as R,
   pick as P,
   seq,
-  mix,
   tau,
   white,
   muted,
@@ -87,8 +86,8 @@ lab(
     ])
       d(pt(x)[0], pt(x)[1] - s, s, f);
     return (
-      'An area × distance model tips toward the ' +
-      (angle > 0 ? 'right' : 'left') +
+      'An area × distance model ' +
+      (Math.abs(angle) < 1e-6 ? 'balances evenly' : 'tips toward the ' + (angle > 0 ? 'right' : 'left')) +
       '. Smaller shapes need more leverage.'
     );
   },
@@ -206,12 +205,15 @@ for (const id of [
           : 'The label fits inside this button.';
       }
       if (id === 'atomic-design') {
+        const iw = 172,
+          bw = 86,
+          left = 210 - (iw + b + bw) / 2;
         if (a === 2) r(17, 39, 386, 112, '#394364', 12);
         if (a) r(60, 76, 300, 44, ink, 7, muted);
-        txt('Search', 75, 57, white, 14, 'left');
-        r(60 + b, 83, 169, 30, white, 4);
-        r(230 + b, 83, 125 - b * 2, 30, mint, 4);
-        txt('Find', 292, 98, ink);
+        txt('Search', left, 57, white, 14, 'left');
+        r(left, 83, iw, 30, white, 4);
+        r(left + iw + b, 83, bw, 30, mint, 4);
+        txt('Find', left + iw + b + bw / 2, 98, ink);
         return (
           ['Separate parts', 'Combined control', 'Reusable toolbar'][a] +
           '. The same parts survive each level.'
@@ -303,7 +305,7 @@ for (const [id, fs] of Object.entries(type))
       case 'hanging-punctuation':
         r(94, 31, 1, 128, gold);
         txt('“', 95 - a, 65, white, b, 'left');
-        txt('All the windows', 95, 65, white, b, 'left');
+        txt('All the windows', 95 + Math.max(0, ctx.measureText('“').width - a), 65, white, b, 'left');
         txt('catch the sun.”', 95, 104, white, b, 'left');
         return 'The quote moves independently of the vertical text edge.';
       default:
@@ -336,16 +338,19 @@ for (const [id, f] of Object.entries({
   lab(id, [hue, f], ({ r, d, txt }, h, b) => {
     const base = hsl(h, 82, 65);
     if (id === 'complementary-colors' || id === 'analogous-colors' || id === 'color-temperature') {
+      const wrap = (v) => ((Math.round(v) % 360) + 360) % 360;
+      const dHue = ((31 - h + 540) % 360) - 180;
+      const warm = h + (dHue * b) / 100;
       let hues =
         id === 'analogous-colors'
           ? [h - b, h, h + b]
-          : [h, id === 'color-temperature' ? mix(h, 31, b / 100) : h + 180 + b];
+          : [h, id === 'color-temperature' ? warm : h + 180 + b];
       hues.forEach((v, i) => {
         let x = 210 + 116 * (i - (hues.length - 1) / 2);
         d(x, 86, 53, hsl(v, 78, 64));
-        txt(Math.round((v + 360) % 360) + '°', x, 155);
+        txt(wrap(v) + '°', x, 155);
       });
-      return 'The hue positions are ' + hues.map((v) => Math.round((v + 360) % 360) + '°').join(', ') + '.';
+      return 'The hue positions are ' + hues.map((v) => wrap(v) + '°').join(', ') + '.';
     }
     if (id === 'simultaneous-contrast') {
       [15, b].forEach((l, i) => {

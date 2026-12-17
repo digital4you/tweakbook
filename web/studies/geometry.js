@@ -92,7 +92,10 @@ for (const [name, def, act, key, fn] of [
     'An elliptic paraboloid is a bowl-shaped surface whose horizontal slices are ellipses. Changing their proportions stretches the bowl.',
     'Set bowl depth and inspect the widening rings.',
     'Bowl depth',
-    (u, v, k) => ring(u, (v + 1) * 34, 61 * k * ((v + 1) ** 2 / 4 - 0.5)),
+    (u, v, k) => {
+      const r = (v + 1) * 34;
+      return [r * 1.25 * cos(u), -61 * k * ((v + 1) ** 2 / 4 - 0.5), r * 0.85 * sin(u)];
+    },
   ],
   [
     'One-sheet hyperboloid',

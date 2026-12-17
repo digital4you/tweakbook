@@ -206,11 +206,15 @@ gi(
         on = i + 6 * j < n;
       if (on)
         g.p(
-          [
-            [u, v],
-            [Math.min(u, x), 80],
-            [30, 80],
-          ],
+          u < x
+            ? [
+                [u, v],
+                [30, 80],
+              ]
+            : [
+                [u, v],
+                [x, mix(v, 80, (u - x) / (u - 30))],
+              ],
           u < x ? gold + '79' : pink + '50',
         );
       g.d(u, v, 10, on ? (u < x ? gold : '#36435c') : muted);
@@ -270,9 +274,10 @@ gi(
   'bounce light through a blocky model of a room',
   'Voxel global illumination stores lit surfaces in a 3D grid and samples wider regions along a cone to estimate indirect light.',
   R('Cell size', 7, 24, 12),
-  R('Cone spread', 10, 54, 37, '°'),
+  R('Cone spread', 5, 25, 18, '°'),
   'How much of the grid does the cone cover? Collect light from successively coarser voxels.',
   (g, s, a) => {
+    const k = Math.tan((a * tau) / 720);
     for (let x = 40; x < 380; x += s)
       for (let y = 24; y < 145; y += s)
         g.r(
@@ -280,13 +285,13 @@ gi(
           y,
           s - 1,
           s - 1,
-          x < 70 ? pink : abs(y - 83) < ((355 - x) * a) / 190 ? pink + '65' : blue + '18',
+          x < 70 ? pink : abs(y + s / 2 - 83) < (355 - (x + s / 2)) * k ? pink + '65' : blue + '18',
         );
     g.p(
       [
-        [42, 83 - a * 1.6],
+        [42, 83 - 313 * k],
         [355, 83],
-        [42, 83 + a * 1.6],
+        [42, 83 + 313 * k],
       ],
       gold,
     );
@@ -472,10 +477,21 @@ sky(
   R('Hotspot width', 3, 32, 12),
   'Does the reflection rotate with the panorama? Match the reflection and sky orientation.',
   (g, a, w) => {
+    const rad = ((a - 180) * tau) / 360,
+      sx = sin(rad),
+      vis = Math.max(0, cos(rad));
     g.r(30, 20, 360, 38, g.grad(30, 0, 390, 0, blue, lilac, ink, blue), 6);
+    g.ctx.save();
+    g.ctx.clip();
     sun(g, 30 + a, 39, w * 0.7);
-    sphere(g, 210, 106, 44, blue, 0.14, 0.65 * sin((a * tau) / 360));
-    g.d(210 + sin((a * tau) / 360) * 24, 106 - cos((a * tau) / 360) * 24, w * 0.42, white);
+    g.ctx.restore();
+    sphere(g, 210, 106, 44, blue, mix(0.95, 0.14, vis), 0.65 * sx);
+    if (vis > 0) {
+      g.ctx.save();
+      g.ctx.clip();
+      g.d(210 + sx * 24, 86, w * 0.42, fade(white, vis));
+      g.ctx.restore();
+    }
     return a + '° panorama rotation';
   },
 );
@@ -487,13 +503,22 @@ sky(
   pct('Haze', 35),
   'Do the sky and sun warm together? Link atmospheric color to solar elevation.',
   (g, a, b) => {
-    const f = exp(-a / 16);
+    const f = exp(-a / 16),
+      h = b / 100;
     g.r(
       0,
       0,
       420,
       150,
-      g.grad(0, 0, 0, 148, '#254982', fade(blue, 1 - b / 160), shade(250, 220 - f * 105, 190 - f * 130)),
+      g.grad(
+        0,
+        0,
+        0,
+        148,
+        '#254982',
+        shade(mix(128, 216, h), mix(202, 230, h), mix(255, 246, h)),
+        shade(250, 220 - f * 105, 190 - f * 130),
+      ),
     );
     sun(g, 258, 132 - a * 1.33, 14, f > 0.35 ? gold : white);
     hills(g, 143, ink, 8);

@@ -5,6 +5,7 @@ import {
   pct,
   ms,
   seq,
+  clamp,
   mint,
   blue,
   lilac,
@@ -120,21 +121,22 @@ function feedback(closed) {
     'Drag to place the starting point. Add a disturbance after the first move.',
     (g, a, b, n) => {
       let pos = a;
+      const at = (v) => 60 + v * 2.6;
       banner(g, closed ? 'Feedback' : 'Fixed commands', 'Target 75');
-      g.r(300, 41, 2, 110, gold);
-      const path = [[30 + a * 3.6, 145]];
+      g.r(at(75), 41, 2, 110, gold);
+      const path = [[at(a), 145]];
       for (let i = 0; i < n; i++) {
         pos += (75 - (closed ? pos : a)) * (closed ? 0.6 : 1 / n);
         if (i === 0) pos += b;
-        path.push([30 + pos * 3.6, 145 - (95 * (i + 1)) / n]);
+        path.push([at(pos), 145 - (95 * (i + 1)) / n]);
       }
       g.p(path, mint, 3);
       path.forEach(([x, y]) => g.d(x, y, 5, blue));
       const out = 'Final ' + round(pos) + ' · error ' + round(Math.abs(75 - pos));
       footer(g, out);
-      return out + ' after ' + n + ' moves.';
+      return out + ' after ' + n + (n === 1 ? ' move.' : ' moves.');
     },
-    (x) => [(x - 30) / 3.6],
+    (x) => [(x - 60) / 2.6],
     [
       ['Push left', [null, -20]],
       ['Push right', [null, 20]],
@@ -219,7 +221,12 @@ function queue(batch) {
         groups + (batch ? ' chunks' : ' processing rounds') + ' for ' + n + ' actions at ' + k + ' per group.'
       );
     },
-    (x) => [(x - 22) / 37.5],
+    (x, y, n, k) =>
+      batch
+        ? [(x - 22) / 37.5]
+        : x < 92
+          ? [0]
+          : [Math.floor((x - 92) / 30) * k + clamp(Math.round((y - 96) / 24 + (k - 1) / 2), 0, k - 1) + 1],
     [
       ['Process one group', (a, b) => [Math.max(0, a - b)]],
       ['Fill queue', [10]],

@@ -145,9 +145,17 @@ add(
   P('Visibility test', 'Off|On', 1),
   'Is the sealed room dark? Reject occluded probes before interpolation.',
   (g, w, b) => {
+    const clip = (x, cw, fn) => {
+      g.ctx.save();
+      g.ctx.beginPath();
+      g.ctx.rect(x, 24, cw, 114);
+      g.ctx.clip();
+      fn();
+      g.ctx.restore();
+    };
     g.r(30, 24, 360, 114, ink, 6, muted);
-    glow(g, 160, 80, 124);
-    if (!b) g.glow(220 + w, 87, 115 - w, gold);
+    clip(30, 150, () => glow(g, 160, 80, 124));
+    if (!b) clip(180 + w, 210 - w, () => g.glow(220 + w, 87, 115 - w, gold));
     g.r(180, 24, w, 114, muted);
     g.p(
       [
@@ -225,10 +233,11 @@ units(
     g.r(0, 0, 420, 150, g.grad(0, 0, 0, 155, fade(blue, sin(a)), pink, gold));
     sun(g, 210 - 170 * cos(a), 132 - 106 * sin(a));
     hills(g, 138, ink, 7);
+    g.r(0, 136, 420, 19, '#2b3b55');
     g.p(
       [
-        [210, 133],
-        [210 + 2 * b * cos(a), 143],
+        [210, 138],
+        [210 + 2 * b * cos(a), 138],
       ],
       ink,
       7,

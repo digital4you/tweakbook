@@ -74,8 +74,9 @@ for (const [title, def, act, path] of [
     'Motion on twos',
     'Animation on twos holds each drawing for two frames. A 24-frame-per-second film then shows 12 distinct poses per second.',
     'Hold each pose for two frames at twelve frames per second.',
-    (t, k) => {
-      const p = floor((18 * t) / tau) / 18;
+    (t, k, n) => {
+      const steps = Math.max(1, Math.round(36 / n)),
+        p = floor((steps * t) / tau) / steps;
       return [p * 290 - 145, k * cos(p * tau)];
     },
   ],
@@ -83,7 +84,7 @@ for (const [title, def, act, path] of [
     'Backtracking motion',
     'Backtracking motion briefly reverses direction before moving forward again, suggesting hesitation or a search for the right path.',
     'Let the object reverse briefly at three points along its route.',
-    (t, k) => [(240 * t) / tau - 120 + k * 0.72 * sin(t * 3), 37 * cos(t * 3)],
+    (t, k) => [(240 * t) / tau - 120 + k * 0.85 * sin(t * 3), 37 * cos(t * 3)],
   ],
 ]) {
   const rolling = title === 'Rolling motion';
@@ -94,7 +95,7 @@ for (const [title, def, act, path] of [
     [px(rolling ? 'Wheel radius' : 'Amplitude', 16, 63, 45), R('Cycles per loop', 1, 4, 1)],
     (g, k, n, t) => {
       const pt = (u) => {
-          const [x, y] = path(tau * u, k);
+          const [x, y] = path(tau * u, k, n);
           return [210 + x, 95 + y];
         },
         u = (t * n) % 1;
@@ -188,7 +189,7 @@ for (const [title, def, act, move] of [
     'Fan spread',
     'Cards diverge from a common base into an arc.',
     'Rotate a stack into a fan and gather it again.',
-    (a, t, x, k) => [x * sin(PI * t), k * a * (a - 1) * 4 * sin(PI * t)],
+    (a, t, x, k) => [x * sin(PI * t), k * a * (a - 1) * 4 * sin(PI * t), 1, (a - 0.5) * 1.1 * sin(PI * t)],
   ],
   [
     'Domino motion',
@@ -225,10 +226,12 @@ for (const [title, def, act, move] of [
         const a = i / (n - 1),
           [x, y, s = 1, r = 0] = move(a, t, (a - 0.5) * 290, k, i, n),
           color = palette[i % 5];
+        const pivot = title === 'Domino motion' ? 18 : 0;
         g.ctx.save();
-        g.ctx.translate(210 + x, 95 + y);
+        g.ctx.translate(210 + x, 95 + y + pivot);
         g.ctx.rotate(r);
         g.ctx.scale(s, s);
+        g.ctx.translate(0, -pivot);
         g.r(-10, -18, 20, 36, g.grad(0, -18, 0, 18, color, color + '77'), 6, color);
         g.d(0, -9, 3, white);
         g.ctx.restore();

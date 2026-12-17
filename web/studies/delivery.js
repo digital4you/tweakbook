@@ -165,15 +165,16 @@ for (const [title, def, act, fields, render] of [
         gold,
         3,
       );
+      const done = min(35 + b, 10 * a);
       g.p(
         [
           [35, 160],
-          [385, 160 - 20 * a],
+          [385, 160 - 2 * done],
         ],
         mint,
         3,
       );
-      return 10 * a + ' delivered · ' + (35 + b) + ' in scope';
+      return done + ' delivered · ' + (35 + b) + ' in scope';
     },
   ],
   [
@@ -228,7 +229,7 @@ const score = series(
   'Does the result still support the same decision when you change one assumption?',
 );
 const ten = (name) => R(name, 1, 10, 6);
-const rate = (name) => R(name, 5, 100, 65, '%', 5);
+const rate = (name, start = 65) => R(name, 5, 100, start, '%', 5);
 for (const [title, def, act, f1, f2, formula, unit, note] of [
   [
     'RICE scoring',
@@ -344,8 +345,8 @@ for (const [title, def, act, f1, f2, formula, unit, note] of [
     'Experiment lift',
     'Experiment lift measures the relative improvement or decline from a baseline. Going from 10% to 12% conversion is a lift of 20%.',
     'Report the baseline and distinguish relative lift from a percentage point difference.',
-    rate('Control'),
-    rate('Variant'),
+    rate('Control', 40),
+    rate('Variant', 50),
     (a, b) => (100 * (b - a)) / a,
     '%',
     '(Variant − control) ÷ control × 100',

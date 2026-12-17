@@ -37,7 +37,8 @@ sky(
   pct('Aerosol haze', 40),
   'Does the horizon brighten with haze? Model sky color as a function of direction and air particles.',
   (g, a, b) => {
-    g.r(0, 0, 420, 150, g.grad(0, 0, 0, 150, '#124589', blue, white));
+    g.r(0, 0, 420, 154, g.grad(0, 0, 0, 154, '#124589', blue, '#b8dcff'));
+    g.r(0, 110, 420, 44, g.grad(0, 110, 0, 154, white + '00', fade(white, b / 100)));
     g.glow(278, 139 - a * 1.36, 45 + b * 2, fade(white, b / 100));
     sun(g, 278, 139 - a * 1.36, 12, white);
     hills(g, 141, ink, 9);
@@ -54,7 +55,7 @@ sky(
   (g, d, h) => {
     hills(g, 84, '#647dbb', 49);
     hills(g, 110, '#233456', 31, 2);
-    for (let y = 0; y < 142; y++) g.r(0, 150 - y, 420, 1, fade(white, (d / 100) * 2 ** (-y / h)));
+    for (let y = 0; y <= 145; y++) g.r(0, 154 - y, 420, 1, fade(white, (d / 100) * 2 ** (-y / h)));
     return round(d / 2) + '% density at ' + h + ' m';
   },
 );
@@ -296,8 +297,10 @@ wild(
   (g, m, t) => {
     let k = 0;
     grid(20, 7, (x, y) => {
-      let on = x * 5 >= m && y * 16 >= t;
-      g.r(35 + x * 18, 20 + y * 18, 17, 17, on ? '#284d48' : y * 16 < t ? blue : '#aa7553');
+      const warmth = ((6 - y) / 6) * 100,
+        moisture = (x / 19) * 100,
+        on = moisture >= m && warmth >= t;
+      g.r(35 + x * 18, 20 + y * 18, 17, 17, on ? '#284d48' : warmth < t ? blue : '#aa7553');
       if (on) {
         k++;
         tree(g, 43 + x * 18, 35 + y * 18, 14);
@@ -329,13 +332,16 @@ wild(
   'Landscape Layers',
   'paint grass rock and snow by elevation',
   'Landscape layers mix terrain materials using masks such as elevation, slope or brush strokes so a single landscape can carry several surfaces.',
-  R('Snowline', 25, 145, 60),
-  R('Grass line', 70, 146, 108),
+  R('Snowline', 5, 125, 90),
+  R('Grass line', 4, 80, 42),
   'Which elevations get rock? Blend terrain layers by elevation.',
   (g, a, b) => {
     for (let x = 0; x < 420; x++) {
       let y = 84 + 32 * sin(x * 0.026) + 29 * cos(x * 0.063);
-      for (let j = y; j < 150; j += 3) g.r(x, j, 1, 3, j < a ? white : j > b ? mint : muted);
+      for (let j = y; j < 150; j += 3) {
+        const elev = 150 - j;
+        g.r(x, j, 1, 3, elev > a ? white : elev < b ? mint : muted);
+      }
     }
     return 'White · snow     Gray · rock     Green · grass';
   },

@@ -4,6 +4,7 @@ import {
   R,
   P,
   seq,
+  clamp,
   white,
   mint,
   blue,
@@ -275,7 +276,10 @@ function rate(t, d, f, a, numerator, other, check, link) {
           ? x + ' of ' + total + ' · ' + out + '.'
           : 'Add at least one observation to calculate a rate.';
       },
-      (x) => [((x - 32) / 356) * 50],
+      (px, py, x, y) => {
+        const r = clamp((px - 32) / 356, 0, 0.99);
+        return [y ? (r * y) / (1 - r) : r * 50];
+      },
       [
         ['No samples', [0, 0]],
         ['All in first group', [20, 0]],

@@ -88,7 +88,7 @@ for (const [name, def, act, key, path] of [
     'Fast incandescent fragments cool and fade as they fall.',
     'Project sparks from one side along downward bending paths.',
     'Gravity',
-    (u, v, k) => [306 * u - 153, 18 - 184 * u + 225 * k * u * u + v * u * 23],
+    (u, v, k) => [306 * u - 153, 18 - 184 * u + 225 * (0.3 + 0.7 * k) * u * u + v * u * 23],
   ],
 ]) {
   spray(
@@ -97,14 +97,17 @@ for (const [name, def, act, key, path] of [
     act,
     [percent(key, 78), R('Particle count', 16, 160, 82)],
     (g, a, b, t) => {
-      const warm = ['Spark shower', 'Radial explosion', 'Vortex field'].includes(name);
+      const warm = ['Spark shower', 'Radial explosion', 'Vortex field'].includes(name),
+        orbital = name === 'Orbital particles';
       for (let j = 0; j < b; j++) {
-        const v = g.rand() * 2 - 1,
-          u = (t * (name === 'Orbital particles' ? 1 + (j % 3) : 1) + g.rand()) % 1;
+        const r = g.rand(),
+          band = j % 3,
+          v = orbital ? (1 - band) * 0.85 + (r - 0.5) * 0.14 : r * 2 - 1,
+          u = (t * (orbital ? 1 + band : 1) + g.rand()) % 1;
         const [x, y] = path(u, v, a / 100),
-          [X, Y] = path(Math.max(0, u - 0.027), v, a / 100);
+          [X, Y] = path(orbital ? (u - 0.027 + 1) % 1 : Math.max(0, u - 0.027), v, a / 100);
         const color = warm ? (v > 0 ? gold : pink) : v > 0 ? blue : mint;
-        g.ctx.globalAlpha = 0.18 + 0.82 * sin(PI * u);
+        g.ctx.globalAlpha = orbital ? 0.85 : 0.18 + 0.82 * sin(PI * u);
         g.p(
           [
             [210 + X, 95 + Y],
@@ -256,7 +259,13 @@ for (const [name, def, act, key, fn] of [
       for (let i = 0; i <= 10; i++) g.d(...pt(i / 10), 2.5, blue);
       const [x, y] = pt(t);
       if (name === 'Centripetal acceleration') g.arrow(x, y, 210, 94 - r, mint);
-      if (size(name)) g.r(x - r, y - r, 2 * r, 2 * r, gold, 3);
+      if (name === 'Inclined plane') {
+        g.ctx.save();
+        g.ctx.translate(x, y + r);
+        g.ctx.rotate(Math.atan2((124 * a) / 100, 318));
+        g.r(-r, -2 * r, 2 * r, 2 * r, gold, 3);
+        g.ctx.restore();
+      } else if (size(name)) g.r(x - r, y - r, 2 * r, 2 * r, gold, 3);
       else g.d(x, y, r, g.grad(x, y - r, x, y + r, white, gold, '#e37151'));
       return 'Blue marks are equally spaced in time. ' + act;
     },

@@ -1,7 +1,7 @@
 import { teach, btn, primary } from './kit.js';
 teach(
   'keyboard-navigation visible-focus accessible-names focus-management modal-dialog',
-  ({ id, view, one, all, icon, act, set, say }, position, treatment, closed) => {
+  ({ id, view, one, all, icon, act, set, say, root }, position, treatment, closed) => {
     const modal = id === 'modal-dialog' || id === 'focus-management',
       names = id === 'accessible-names';
     const commands = names
@@ -17,11 +17,13 @@ teach(
         primary('open', modal ? 'Edit title' : 'Show actions') +
         '</div>' +
         (modal
-          ? '<dialog class="mini" aria-label="Edit report title"><b>Edit report title</b><label>Title<input type="text" maxlength="36" value="April report"></label><div class="row">' +
+          ? '<div class="mini-backdrop" ' +
+            (closed ? 'hidden' : '') +
+            '><div class="mini" role="dialog" aria-modal="true" aria-label="Edit report title"><b>Edit report title</b><form><label>Title<input type="text" maxlength="36" value="April report"></label><div class="row">' +
             btn('clear', 'Clear') +
             btn('cancel', 'Cancel') +
-            primary('save', 'Save') +
-            '</div></dialog>'
+            '<button type="submit" class="go">Save</button>' +
+            '</div></form><p class="status" role="status"></p></div></div>'
           : '<div class="row strip" ' +
             (closed ? 'hidden' : '') +
             '>' +
@@ -35,21 +37,27 @@ teach(
               )
               .join('') +
             '</div>') +
-        '<p></p>',
+        '<p class="outside-status"></p>',
     );
     const trigger = one('[data-act=open]'),
-      popup = one('dialog'),
-      bar = one('.strip');
-    const items = all(modal ? 'dialog input,dialog button' : '.strip button');
+      backdrop = one('.mini-backdrop'),
+      popup = one('.mini'),
+      bar = one('.strip'),
+      innerStatus = one('.status'),
+      outerStatus = one('.outside-status');
+    const items = all(modal ? '.mini input,.mini button' : '.strip button');
     let title = 'April report';
+    root.classList.toggle('hide-focus', treatment === 2);
     function highlight() {
       items.forEach((item, i) => {
         item.classList.toggle('cursor', position === i + 1 && treatment === 0);
         item.classList.toggle('fill', position === i + 1 && treatment === 1);
       });
-      one('p').textContent =
+      const text =
         (names ? 'Accessible name · ' : 'Tab stop ' + position + ' of 4 · ') +
         (modal ? ['Title', 'Clear', 'Cancel', 'Save'][position - 1] : commands[position - 1]);
+      if (modal) innerStatus.textContent = text;
+      else outerStatus.textContent = text;
     }
     items.forEach(
       (item, i) =>
@@ -64,31 +72,57 @@ teach(
         bar.hidden = !!closed;
         trigger.textContent = closed ? 'Show actions' : 'Hide actions';
         trigger.setAttribute('aria-expanded', String(!closed));
-      } else trigger.textContent = closed ? 'Edit title' : 'Open editor';
+        if (closed) outerStatus.textContent = 'Actions closed.';
+        else highlight();
+      } else {
+        backdrop.hidden = !!closed;
+        trigger.setAttribute('aria-expanded', String(!closed));
+        outerStatus.hidden = !closed;
+        if (closed) outerStatus.textContent = 'Dialog closed.';
+        else highlight();
+      }
       set(2, closed);
-      if (closed) one('p').textContent = 'Actions closed.';
-      else highlight();
+    }
+    function closeModal() {
+      closed = 1;
+      visibility();
+      trigger.focus({ preventScroll: true });
+      say('Focus returned to Edit title. ' + title + ' is the saved title.');
     }
     visibility();
     if (modal) {
-      // A second native dialog traps focus only after the visitor opens it.
-      popup.onclose = () => {
-        closed = 1;
-        visibility();
-        trigger.focus({ preventScroll: true });
-        say('Focus returned to Edit title. ' + title + ' is the saved title.');
+      one('.mini form').onsubmit = (e) => {
+        e.preventDefault();
+        title = one('input').value.trim() || 'Untitled';
+        one('b').textContent = title;
+        closeModal();
       };
-      say('The editor will focus ' + ['Title', 'Clear', 'Cancel', 'Save'][position - 1] + ' when opened.');
+      popup.onkeydown = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
+        } else if (e.key === 'Tab') {
+          const first = items[0],
+            last = items.at(-1);
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      };
+      say('The editor focuses ' + ['Title', 'Clear', 'Cancel', 'Save'][position - 1] + ' when opened.');
     }
     act((k, el) => {
       if (k === 'open') {
         if (modal) {
-          const target = items[position - 1];
           closed = 0;
-          visibility();
           one('input').value = title;
-          popup.showModal();
-          target.focus();
+          visibility();
+          items[position - 1].focus();
         } else {
           closed = 1 - closed;
           visibility();
@@ -97,12 +131,8 @@ teach(
       } else if (k === 'clear') {
         one('input').value = '';
         one('input').focus();
-      } else if (k === 'save' || k === 'cancel') {
-        if (k === 'save') {
-          title = one('input').value.trim() || 'Untitled';
-          one('b').textContent = title;
-        }
-        popup.close();
+      } else if (k === 'cancel') {
+        closeModal();
       } else {
         el.focus();
         say(el.getAttribute('aria-label') + ' activated from tab stop ' + position + '.');
@@ -114,10 +144,7 @@ teach(
       }
     });
     return () => {
-      if (popup) {
-        popup.onclose = null;
-        popup.close();
-      }
+      root.classList.remove('hide-focus');
     };
   },
 );
@@ -147,11 +174,13 @@ teach('alternative-text', ({ view, one, act, say }, decor, hints) => {
       (decor ? 'Your weekly roundup is ready.' : 'Traffic grew each week.') +
       (hidden && hints && alt ? ' ' + alt : '');
     say(
-      decor
-        ? 'Decorative imagery adds no information.'
-        : hints
-          ? 'The text alternative carries the numerical trend.'
-          : 'Without a description, the exact values are lost.',
+      !hidden
+        ? 'The image is visible again.'
+        : decor
+          ? 'Decorative imagery adds no information.'
+          : hints
+            ? 'The text alternative carries the numerical trend.'
+            : 'Without a description, the exact values are lost.',
     );
   });
 });
@@ -211,7 +240,7 @@ teach('reflow', ({ view, one, act, set, say }, a, b) => {
   });
   paint();
 });
-teach('redundant-encoding', ({ view, one, act, set, say }, failure, hints) => {
+teach('redundant-encoding', ({ view, one, act, set, say, local }, failure, hints) => {
   view(
     'Remove color, then compare the two outcomes.',
     '<div class="sheet signal"></div><div class="row">' +
@@ -219,7 +248,7 @@ teach('redundant-encoding', ({ view, one, act, set, say }, failure, hints) => {
       btn('toggle', 'Change result') +
       '</div>',
   );
-  let gray = false;
+  let gray = !!local.gray;
   function paint() {
     const signal = one('.signal');
     signal.innerHTML =
@@ -237,7 +266,7 @@ teach('redundant-encoding', ({ view, one, act, set, say }, failure, hints) => {
     );
   }
   act((k) => {
-    if (k === 'color') gray = !gray;
+    if (k === 'color') gray = local.gray = !gray;
     else failure = 1 - failure;
     paint();
   });

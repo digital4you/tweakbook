@@ -134,13 +134,19 @@ for (const [title, def, act, key, fn] of [
     [R(key, 3, 10, 5), px('Stroke', 1, 6, 2)],
     (g, n, w, t) => {
       const pts = seq(481, (i) => fn(i / 480, n));
-      if (title === 'Spirolateral')
-        for (const axis of [0, 1]) {
-          const values = pts.map((p) => p[axis]),
-            lo = Math.min(...values),
-            hi = Math.max(...values);
-          for (const p of pts) p[axis] = ((p[axis] - (lo + hi) / 2) * 140) / (hi - lo);
+      if (title === 'Spirolateral') {
+        const xs = pts.map((p) => p[0]),
+          ys = pts.map((p) => p[1]),
+          xLo = Math.min(...xs),
+          xHi = Math.max(...xs),
+          yLo = Math.min(...ys),
+          yHi = Math.max(...ys),
+          scale = 140 / Math.max(xHi - xLo, yHi - yLo);
+        for (const p of pts) {
+          p[0] = (p[0] - (xLo + xHi) / 2) * scale;
+          p[1] = (p[1] - (yLo + yHi) / 2) * scale;
         }
+      }
       g.ctx.translate(210, 95);
       const end = Math.floor(480 * t),
         color = g.grad(-100, -65, 100, 70, mint, lilac, pink);

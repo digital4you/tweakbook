@@ -37,16 +37,18 @@ function windows(g, a, b, mode) {
   const window = (i) => {
     const x = 21 + 151 * i,
       y = 12 + 36 * i,
-      on = i === active;
-    pane(g, x, y, 226, 103, i ? 'Mail' : 'Editor', on ? mint : muted);
+      on = i === active,
+      covered = !i && active === 1,
+      tone = mode === 'owner' ? (!a && !b ? mint : pink) : on ? mint : gold;
+    pane(g, x, y, 226, 103, i ? 'Mail' : 'Editor', on ? tone : muted);
     lines(g, x + 14, y + 35, 189, 3, on ? white : muted);
     const mark = mode === 'owner' ? i === b : mode === 'focus' ? i === a : i === 0;
     if (mark)
       box(
         g,
-        x + 110,
+        covered ? x + 75 : x + 110,
         y + 80,
-        184,
+        covered ? 134 : 184,
         mode === 'owner'
           ? g.a
           : mode === 'focus'
@@ -58,7 +60,7 @@ function windows(g, a, b, mode) {
               : b
                 ? 'Keyboard input'
                 : 'Named edit',
-        on ? mint : gold,
+        tone,
         24,
       );
   };
@@ -222,7 +224,7 @@ export default {
     if (b) g.d(329, 110, 6, mint);
   },
   'electron-accessibility-activation'(g, a, b) {
-    pane(g, 34, 24, 148, 107, 'Electron');
+    pane(g, 34, 24, 148, 107, 'Electron', a ? mint : blue);
     box(g, 108, 85, 90, 'Open', blue);
     if (a || b) {
       g.arrow(186, 75, 239, 75, mint);
@@ -231,6 +233,7 @@ export default {
       code(g, 243, 109, '  Open', mint);
     } else lock(g, 299, 73);
     tag(g, 103, 146, b ? 'App enabled' : 'Automatic', muted);
+    tag(g, 300, 146, a ? 'AT detected' : 'No AT detected', a ? mint : muted, 160);
   },
   'hybrid-visual-semantic-grounding'(g, a, b) {
     pane(g, 16, 20, 197, 118, 'Screenshot');

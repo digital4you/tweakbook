@@ -5,7 +5,12 @@ const pc = (name, start) => R(name, 0, 100, start, '%'),
 const wave = (f, x, ph = 0) => Math.sin(tau * (x * f + ph)),
   fade = (x) => Math.exp(-Math.max(0, x)),
   pulse = (x, f, k = 9) => (x < 0 ? 0 : wave(f, x) * fade(k * x));
-const noise = (x) => Math.sin(45554 * Math.sin(777 * x));
+export const noise = (x) => {
+  let n = ((Math.floor(x * 48000 + 1e-9) | 0) + 0x9e3779b9) | 0;
+  n = Math.imul(n ^ (n >>> 16), 0x85ebca6b);
+  n = Math.imul(n ^ (n >>> 13), 0xc2b2ae35);
+  return ((n ^ (n >>> 16)) >>> 0) / 2147483648 - 1;
+};
 const detail = new Set([
   'sine-oscillator',
   'pulse-width',
@@ -23,7 +28,7 @@ const detail = new Set([
   'stereo-image',
 ]);
 export function register(id, fields, note, synth, duration = 1.6, spectrum) {
-  const closeUp = detail.has(id);
+  const closeUp = !spectrum && detail.has(id);
   function make(...args) {
     const sample = synth(...args);
     return (x, ch = 0) => clamp(sample(x, ch), -1, 1);
@@ -32,7 +37,7 @@ export function register(id, fields, note, synth, duration = 1.6, spectrum) {
     const { p, txt, r } = drawing;
     const sample = make(...args);
     const stereo = id === 'stereo-image' || spectrum?.stereo;
-    if (spectrum) spectrum.draw(drawing, sample, duration, ...args);
+    if (spectrum) spectrum.draw(drawing, sample, duration, ...('stereo' in spectrum ? [stereo] : args));
     else if (closeUp) {
       // The full clip hides individual cycles. Keep it below the close-up
       // so the playback cursor follows the correct time axis.

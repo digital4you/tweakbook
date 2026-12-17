@@ -4,7 +4,7 @@
 
 [Open Tweakbook](https://tweakbook.dev/), an interactive encyclopedia for people who build things.
 
-Explore 1,788 concepts across 25 disciplines, from typography and game feel to computer vision, agent interfaces, programming, sound and cinematography. Every entry has a visual example, adjustable parameters, an explanation and a prompt that updates with your choices.
+Explore 2,030 concepts across 31 disciplines, from typography, CSS layout, UI aesthetics and game engineering to SEO, security, networking, growth & copywriting, computer vision, agent interfaces, programming, sound and cinematography. Every entry has a visual example, adjustable parameters, an explanation and a prompt that updates with your choices.
 
 ![Tweakbook gallery with interactive concepts from game design, user experience, programming, photography, agent interfaces and animation](tweakbook.png)
 
@@ -44,7 +44,30 @@ Run `bun bench/run.mjs` to measure retrieval on the authored requests in `bench/
 
 ## Read with an agent
 
-The Pages build publishes [llms.txt](https://tweakbook.dev/llms.txt) with one description and Markdown link per concept. For a shorter route, start with the [discipline index](https://tweakbook.dev/index.md), then open a subject such as [Animation](https://tweakbook.dev/disciplines/motion/index.md). Each [concept page in Markdown](https://tweakbook.dev/concepts/staggered-motion/index.md) includes a prompt using the default settings, available controls, a check and a link to the interactive example.
+The Pages build publishes [llms.txt](https://tweakbook.dev/llms.txt) with one description and Markdown link per concept, a structured [catalog.json](https://tweakbook.dev/catalog.json) with fields, aliases, anti-pattern links and contrast pairs, and a drop-in [skill.md](https://tweakbook.dev/skill.md) guide you can install into your coding agent. For a shorter route, start with the [discipline index](https://tweakbook.dev/index.md), then open a subject such as [Animation](https://tweakbook.dev/disciplines/motion/index.md) or [SEO & Search](https://tweakbook.dev/disciplines/seo/index.md). Each [concept page in Markdown](https://tweakbook.dev/concepts/staggered-motion/index.md) includes a prompt using the default settings, available controls, a check, contrast notes when nearby terms are often confused, remedies for tagged anti-patterns, and a link to the interactive example.
+
+You can also query Tweakbook locally without fetching the full index into context, using the built-in CLI or stdio MCP server (reusing the same hybrid keyword + Potion-8M search index, with zero extra dependencies):
+
+```sh
+bun run find "stop google indexing duplicate sort urls" --json
+bun run tweakbook get canonical-url --stack http --json
+bun run tweakbook compare debouncing throttling
+bun run tweakbook translate "pin the header, fade cards in one after another, prevent double-clicking pay"
+bun run tweakbook skill > SKILL.md
+```
+
+Or register the MCP server (`bun bin/tweakbook-mcp.mjs`) in your agent client (exposes `tweakbook_search`, `tweakbook_get`, `tweakbook_compare`, `tweakbook_translate_prompt`, and `tweakbook_list_disciplines`, plus `tweakbook://index` and `tweakbook://skill` resources):
+
+```json
+{
+  "mcpServers": {
+    "tweakbook": {
+      "command": "bun",
+      "args": ["bin/tweakbook-mcp.mjs"]
+    }
+  }
+}
+```
 
 Try giving a browsing agent this request.
 
@@ -63,7 +86,7 @@ Visible animations play automatically. Search keeps matching previews running. A
 
 **Reduced motion** in the sidebar stops gallery previews, timeline playback, animated effects and interface transitions. Drag a timeline to inspect individual frames. The switch follows your device setting until you make a choice. Your preference persists across reloads.
 
-1,076 examples respond directly to your input. Try all 89 in **UX & Interaction**, from choosing a command in **Command palette** to dragging items in **Direct manipulation**. In **Rule of thirds**, drag the subject across the photo to change the framing. In **Debouncing**, type quickly and see when a search runs. Adjust the settings below an example to see how the prompt changes. Text entered into a sample form or scratchpad stays in that example.
+1,318 examples respond directly to your input. Try all 89 in **UX & Interaction**, all 50 in **Web & CSS**, all 50 in **Security & Networking** (from OAuth PKCE, SQL injection and AES-GCM to `Cache-Control`, HTTP/3, DNS and mTLS), all 50 in **Game Engineering** (netcode, ECS, combat frame data, 3D artifacts and spatial math), all 42 in **SEO & Search**, all 25 in **UI Aesthetics**, all 25 in **Growth & Copy**, or drag items in **Direct manipulation**. In **Rule of thirds**, drag the subject across the photo to change the framing. In **Debouncing**, type quickly and see when a search runs. Adjust the settings below an example to see how the prompt changes. Text entered into a sample form or scratchpad stays in that example.
 
 All 66 **Agentic UI** examples wait for your input. Inspect a branch in **Agent tree**, approve one request in **Decision inbox**, or type a command in **Floating Command Palette**.
 
@@ -101,7 +124,14 @@ For a related set of examples, use `series` from `web/studies/series.js` to regi
 - `web/agent-example.js` renders the agent simulations and their available actions.
 - `web/explorations/` contains interactive lessons from the reading list. Use `collection()` for a draggable example, `fx()` for an audible one, and `reading.mjs` to connect them to references.
 - `web/field/` contains game art, sound-adjacent interaction and rendering lessons. They illustrate mechanisms with simplified scenes. Vendor-specific upscaling examples show model inputs and visual tradeoffs without running vendor engines.
-- `web/discovery.mjs` builds discovery notes and nearby comparisons. `web/semantic/build.mjs` creates search vectors during each build. Run `bun web/semantic/pack.mjs` only to regenerate the checked-in vocabulary from the pinned, checksum-verified model files.
+- `web/discovery.mjs` and `web/contrasts.mjs` build discovery observations, curated "X vs Y" contrast pairs and anti-pattern remedy links. `web/semantic/build.mjs` creates search vectors during each build. Run `bun web/semantic/pack.mjs` only to regenerate the checked-in vocabulary from the pinned, checksum-verified model files.
+- `web/seo/` contains the interactive **SEO & Search** discipline (crawling, on-page, structured data, Web Vitals and AI search).
+- `web/webdev/` contains the interactive **Web & CSS** discipline (layout, cascade & units, modern CSS, browser rendering and frontend architecture).
+- `web/security/` contains the interactive **Security & Networking** discipline (auth & identity, web vulnerabilities, cryptography, HTTP & APIs, and networking & protocols).
+- `web/gamedev/` contains the interactive **Game Engineering** discipline (multiplayer netcode, engine architecture, combat & game feel, 3D artifacts & pipelines, and game math & spatial structures).
+- `web/aesthetics/` contains the interactive **UI Aesthetics** discipline (modern & tactile UI, retro & futurist movements, and art & editorial styles).
+- `web/growth/` contains the interactive **Growth & Copy** discipline (copywriting frameworks, pricing & growth metrics, and deceptive UX & dark patterns).
+- `web/agent-api.mjs`, `bin/tweakbook.mjs` and `bin/tweakbook-mcp.mjs` expose local search, lookup, comparison, prompt translation and MCP stdio tools over the same catalog and semantic index.
 - `web/computer/` registers interactive simulations by topic. Each lesson supplies its title, plain-language description, definition, prompt, experiment and optional links to existing lessons. Add alternate search phrases in `queries.mjs`. The same descriptions and phrases appear in `llms.txt`.
 - `web/live/` adds hands-on interactions to existing examples. Register a concept with `teach` or an entire topic with `topic`. The gallery uses the original drawing as a still preview.
 - `web/pages.js` and `web/publish.mjs` define the public URLs, metadata and static HTML.

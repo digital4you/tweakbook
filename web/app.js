@@ -47,6 +47,14 @@ import {
   ZoomIn,
   ZoomOut,
   CircleHelp,
+  Globe,
+  PanelsTopLeft,
+  ShieldCheck,
+  Cpu,
+  SwatchBook,
+  TrendingUp,
+  TriangleAlert,
+  ArrowLeftRight,
 } from 'lucide';
 import { labs, initial, fmt } from './labs/index.js';
 import { gallery, player } from './playback.js';
@@ -110,6 +118,14 @@ const icons = {
   ZoomIn,
   ZoomOut,
   CircleHelp,
+  Globe,
+  PanelsTopLeft,
+  ShieldCheck,
+  Cpu,
+  SwatchBook,
+  TrendingUp,
+  TriangleAlert,
+  ArrowLeftRight,
 };
 const cache = {};
 const icon = (name, size = 18) =>
@@ -640,7 +656,7 @@ function show(c, restoring = false) {
   modal(
     `
     <div class="lab-head">${saveButton(c)}
-      <div class="meta">${category(c)} ${icon('ChevronRight', 13)} ${c.topic}${c.simulation ? ' · Simulation' : ''}</div>
+      <div class="meta">${category(c)} ${icon('ChevronRight', 13)} ${c.topic}${c.simulation ? ' · Simulation' : ''}${c.kind === 'anti-pattern' ? ' <span class="pitfall-badge">' + icon('TriangleAlert', 13) + 'Anti-pattern</span>' : ''}</div>
       <h2 id="modal-title">${esc(c.title)}</h2><p>${esc(c.definition)}</p>
       ${c.aliases ? '<small>Also called ' + esc(c.aliases.join(' or ')) + '</small>' : ''}
     </div>
@@ -678,8 +694,32 @@ function show(c, restoring = false) {
       <p></p></div>
       <h3>Example request</h3><p>${esc(c.description[0].toUpperCase() + c.description.slice(1))}</p>
       <h3>Check the result</h3><p>${esc(c.check)}</p>
+      ${
+        c.solvedBy?.length
+          ? `<h3>Usually fixed with</h3><div class="chips">${c.solvedBy
+              .filter((id) => index.has(id))
+              .map((id) => routeLink('open:' + id, conceptPath(id), esc(index.get(id).title) + icon('ChevronRight', 16)))
+              .join('')}</div>`
+          : ''
+      }
       ${references.length ? `<h3>References</h3><div class="refs">${references.join('')}</div>` : ''}
     </div></div>
+    ${
+      c.discovery.contrasts?.length
+        ? `<section class="contrasts" aria-label="Don’t confuse with"><h3>${icon('ArrowLeftRight', 15)} Don’t confuse with</h3><div class="contrast-list">${c.discovery.contrasts
+            .filter(([id]) => index.has(id))
+            .map(
+              ([id, diff, useThis, useOther]) =>
+                routeLink(
+                  'open:' + id,
+                  conceptPath(id),
+                  `<strong>${esc(index.get(id).title)} ${icon('ChevronRight', 15)}</strong><span>${esc(diff)}</span><small><b>${esc(c.title)}:</b> ${esc(useThis)} · <b>${esc(index.get(id).title)}:</b> ${esc(useOther)}</small>`,
+                  'class="contrast-card"',
+                ),
+            )
+            .join('')}</div></section>`
+        : ''
+    }
     ${related.length ? `<section class="related" aria-label="Related concepts"><h3>Related concepts</h3><div class="chips">${related.map((id) => routeLink('open:' + id, conceptPath(id), esc(index.get(id).title) + icon('ChevronRight', 16))).join('')}</div></section>` : ''}
     <div class="actions"><button class="secondary" data-do="pick:${c.id}">${selected.has(c.id) ? icon('Layers') + ' Open builder' : icon('Plus') + ' Add to prompt'}</button>
     <button class="primary" data-do="copy:${c.id}">${icon('Copy')}Copy prompt</button></div>`,

@@ -138,7 +138,9 @@ const plots = [
           i < a[2] ? mint : i < a[0] ? blue : '#333b56',
           2,
         );
-      g.txt('Target ' + a[0] + '%', 210, 22, blue);
+      const t = Math.max(0, a[0] - 1);
+      g.r(70.5 + (t % 20) * 14, 41.5 + Math.floor(t / 20) * 19, 12, 16, null, 2.5, gold, 2);
+      g.txt('Target ' + a[0] + '%', 210, 22, gold);
     },
   ],
   [
@@ -159,7 +161,7 @@ const plots = [
     (g, a, p) =>
       p.forEach(([x, y], i) => {
         const prev = i ? p[i - 1][1] : 152;
-        g.r(x - 20, y, 40, prev - y, prev < y ? pink : mint, 2);
+        g.r(x - 20, Math.min(y, prev), 40, Math.abs(prev - y), prev < y ? pink : mint, 2);
         if (i) g.r(x - 62, prev, 42, 1, muted);
       }),
   ],
@@ -191,6 +193,16 @@ for (const [name, def, act, draw] of plots)
       a,
       a.map((n, j) => [46 + j * 82, 152 - n * 1.3]),
     );
+    if (name === 'Waffle chart') {
+      g.txt('Actual ' + a[2] + '%', 150, 172, mint, 14);
+      g.txt('Target ' + a[0] + '%', 270, 172, gold, 14);
+      return 'Value is ' + a[2] + '% against a target of ' + a[0] + '%. ' + act;
+    }
+    if (name === 'Bullet chart') {
+      g.txt('Actual ' + a[2], 150, 172, mint, 14);
+      g.txt('Goal ' + a[3], 270, 172, gold, 14);
+      return 'Value is ' + a[2] + ' against a goal of ' + a[3] + '. ' + act;
+    }
     if (name !== 'Radar chart') a.forEach((n, j) => g.txt(n, 46 + j * 82, 172, palette[j], 14));
     return (
       'The values are ' +

@@ -343,6 +343,6 @@ sphere(
     pts
       .sort((a, b) => a[2] - b[2])
       .forEach(([x, y, z]) => g.d(210 + 72 * x, 79 + 72 * y, 1.9 + z, fade(mint, 0.58 + z * 0.4)));
-    return n + ' points · ' + round(360 * step) + '° per turn';
+    return n + ' points · ' + round(360 * step) + '° per point';
   },
 );

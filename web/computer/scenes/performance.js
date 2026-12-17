@@ -49,7 +49,11 @@ function film(g, n, b, kind) {
     g,
     210,
     151,
-    kind === 0 ? 'Lost frames in pink' : kind === 1 ? 'Frames within budget' : 'Every ' + b + ' frames',
+    kind === 0
+      ? 'Lost frames in pink'
+      : kind === 1
+        ? 'Frames within budget'
+        : 'Every ' + b + ' frame' + (b === 1 ? '' : 's'),
     muted,
     295,
   );

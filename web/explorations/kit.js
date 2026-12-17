@@ -25,7 +25,10 @@ export function collection(area, topic) {
       check + '?',
       tip,
       (g, ...values) => {
-        const text = draw(g, ...values);
+        let text;
+        clip(g, 0, 0, 420, 155, () => {
+          text = draw(g, ...values);
+        });
         footer(g, text);
         return text;
       },

@@ -105,7 +105,7 @@ function navbar(u, a, b) {
     floating = u.id === 'floating-navigation';
   u.view(
     'Scroll the example or choose a section. Watch the content pass beneath the navigation.',
-    navSample({ glass, floating, blur: a, tint: b, offset: a, height: b }),
+    navSample({ glass, floating, ...(glass ? { blur: a, tint: b } : { offset: a, height: b }) }),
   );
   return wireNav(u.root);
 }
@@ -171,25 +171,27 @@ export function wireNav(root, follow, spring) {
   return () => bounce?.cancel();
 }
 function tile(g, margin, offset, h, tint = 100, blur = 0) {
-  g.r(46, 14, 328, 158, g.grad(46, 14, 374, 164, '#7758cc', '#e18dae', '#477bb9'), 10);
+  const bg = g.grad(46, 14, 374, 164, '#7758cc', '#e18dae', '#477bb9'),
+    x = 46 + margin,
+    y = 16 + offset,
+    w = 328 - margin * 2,
+    rad = margin ? 16 : 3;
+  g.r(46, 14, 328, 158, bg, 10);
   g.d(279, 78, 53, mint);
   g.ctx.save();
-  g.r(
-    46 + margin,
-    16 + offset,
-    328 - margin * 2,
-    h,
-    'rgba(20,23,49,' + tint / 100 + ')',
-    margin ? 16 : 3,
-    white + '98',
-  );
+  g.r(x, y, w, h, null, rad);
   g.ctx.clip();
   if (blur > 0) {
+    g.r(x, y, w, h, bg);
     g.ctx.filter = 'blur(' + blur + 'px)';
-    g.d(279, 78, 53, 'rgba(120,232,206,' + (1 - tint / 100) + ')');
+    g.r(46, 14, 328, 158, bg, 10);
+    g.d(279, 78, 53, mint);
+    g.ctx.filter = 'none';
   }
+  g.r(x, y, w, h, 'rgba(20,23,49,' + tint / 100 + ')');
   g.ctx.restore();
-  for (let i = 0; i < 3; i++) g.txt(['Coast', 'Forest', 'Dusk'][i], 120 + 90 * i, 16 + offset + h / 2, white);
+  g.r(x, y, w, h, null, rad, white + '98');
+  for (let i = 0; i < 3; i++) g.txt(['Coast', 'Forest', 'Dusk'][i], 120 + 90 * i, y + h / 2, white);
 }
 demo(
   'Glassmorphism',

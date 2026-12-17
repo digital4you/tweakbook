@@ -14,6 +14,7 @@ import {
   pink,
   lilac,
   glow,
+  clip,
   clamp,
   tau,
 } from './kit.js';
@@ -69,7 +70,7 @@ sight(
     g.p(hits, g.grad(0, 0, 420, 145, '#9d603f', gold, '#a25937'), 0);
     for (const hit of hits) g.p([[x, y], hit], '#fff7dc48', 1);
     room(g);
-    glow(g, x, y, 36);
+    clip(g, 12, 8, 396, 143, () => glow(g, x, y, 36));
     handle(g, x, y);
     return 'Light at (' + x + ', ' + y + ') · shadows follow the wall ends';
   },
@@ -86,23 +87,27 @@ sight(
     const t = (tau * a) / 360,
       hit = ray(x, 46, t);
     g.p([[x, 46], ...seq(a + 1, (i) => ray(x, 46, (tau * i) / 360))], blue + '42', 0);
-    for (const [u, v] of edges)
-      g.p(
-        [
-          [x, 46],
-          [u, v],
-        ],
-        muted,
-        1,
-        [3, 4],
-      );
+    for (const [x1, y1, x2, y2] of edges)
+      for (const [u, v] of [
+        [x1, y1],
+        [x2, y2],
+      ])
+        g.p(
+          [
+            [x, 46],
+            [u, v],
+          ],
+          muted,
+          1,
+          [3, 4],
+        );
     room(g);
     g.arrow(x, 46, ...hit, gold);
     handle(g, ...hit, gold);
     g.d(x, 46, 4, white);
     return a + '° · first hit ' + Math.round(Math.hypot(hit[0] - x, hit[1] - 46)) + ' px away';
   },
-  { actions: [['Turn 15°', (a) => [(a + 15) % 360]]] },
+  { actions: [['Turn 15°', (a) => [a >= 360 ? 0 : Math.min(360, a + 15)]]] },
 );
 sight(
   'Line of sight|LOS',
@@ -159,7 +164,7 @@ function board(g, kind, price, limit) {
     open.delete(u);
     if (!flood && u === end) break;
     for (const v of neighbors(u)) {
-      const d = dist[u] + cost(flood ? u : v);
+      const d = dist[u] + cost(kind === 'flow' || kind === 'distance' ? u : v);
       if (wall(v) || seen.has(v) || dist[v] <= d) continue;
       dist[v] = d;
       prev[v] = u;

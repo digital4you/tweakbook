@@ -37,7 +37,9 @@ export function drag(el, start, move, end) {
   el.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
     origin = { x: e.clientX, y: e.clientY, id: e.pointerId };
-    el.setPointerCapture(e.pointerId);
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch {}
     start?.(e);
   };
   el.onpointermove = (e) => {

@@ -52,7 +52,8 @@ lab(
     txt('Export PNG', 101, top + 22, white, 16, 'left');
     r(84, top + 42, 252, 1, '#e1d4ff40');
     txt('Advanced', 101, top + 63, white, 14, 'left');
-    if (c) txt(c + ' active', 221, top + 63, '#c7f3ed', 12);
+    const active = Math.min(b, c);
+    if (active) txt(active + ' active', 221, top + 63, '#c7f3ed', 12);
     ctx.save();
     ctx.translate(308, top + 63);
     ctx.rotate(open * Math.PI);
@@ -281,7 +282,7 @@ for (const id of [
         'Focus is on ' +
         labels[a - 1] +
         '. ' +
-        (c ? 'Focus belongs to the page.' : 'Tab should stay in the dialog.')
+        (modal ? 'Tab should stay in the dialog.' : 'Tab moves through the visible controls in order.')
       );
     },
   );

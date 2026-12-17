@@ -1,4 +1,4 @@
-import { series, percent, px, R, gold, blue } from './series.js';
+import { series, percent, px, R, gold, blue, white } from './series.js';
 const blend = series(
   'render',
   'Blend modes',
@@ -158,20 +158,53 @@ for (const [op, title, rule, goal] of [
     'Limit drawing to a moving rectangular window.',
   ],
 ]) {
-  comp(title, rule, goal, [px('Disc center X', 110, 320, 242), px('Disc radius', 38, 81, 66)], (g, x, r) => {
-    const ctx = g.ctx;
-    ctx.clearRect(0, 0, 420, 190);
-    if (op === 'clear') {
-      ctx.beginPath();
-      ctx.rect(x - r, 24, 2 * r, 140);
-      ctx.clip();
-    }
-    g.r(79, 31, 172, 128, g.grad(100, 25, 219, 149, blue, '#3259db'), 16);
-    if (op !== 'clear') ctx.globalCompositeOperation = op;
-    g.d(x, 95, r, g.grad(x, 95 - r, x, 95 + r, gold, '#e14b6b'));
-    ctx.globalCompositeOperation = 'destination-over';
-    for (let j = 0; j < 10; j++)
-      for (let i = 0; i < 21; i++) g.r(i * 20, j * 20, 20, 20, (i + j) % 2 ? '#172039' : '#212b43');
-    return 'Blue is the existing destination. Orange is the new source. Checks indicate transparency.';
-  });
+  const scissor = op === 'clear';
+  comp(
+    title,
+    rule,
+    goal,
+    scissor
+      ? [px('Scissor center X', 110, 310, 210), px('Scissor width', 48, 200, 128)]
+      : [px('Disc center X', 110, 320, 242), px('Disc radius', 38, 81, 66)],
+    (g, x, r) => {
+      const ctx = g.ctx;
+      const checks = () => {
+        for (let j = 0; j < 10; j++)
+          for (let i = 0; i < 21; i++) g.r(i * 20, j * 20, 20, 20, (i + j) % 2 ? '#172039' : '#212b43');
+      };
+      ctx.clearRect(0, 0, 420, 190);
+      if (scissor) {
+        checks();
+        g.r(79, 31, 172, 128, g.grad(100, 25, 219, 149, blue, '#3259db'), 16);
+        const sx = x - r / 2,
+          sy = 42,
+          sh = 106;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(sx, sy, r, sh);
+        ctx.clip();
+        g.d(242, 95, 66, g.grad(242, 29, 242, 161, gold, '#e14b6b'));
+        ctx.restore();
+        g.p(
+          [
+            [sx, sy],
+            [sx + r, sy],
+            [sx + r, sy + sh],
+            [sx, sy + sh],
+            [sx, sy],
+          ],
+          white,
+          1.5,
+          [5, 4],
+        );
+        return 'Only pixels inside the dashed scissor rectangle are updated; the blue plate and checks outside stay unchanged while the orange disc is clipped.';
+      }
+      g.r(79, 31, 172, 128, g.grad(100, 25, 219, 149, blue, '#3259db'), 16);
+      ctx.globalCompositeOperation = op;
+      g.d(x, 95, r, g.grad(x, 95 - r, x, 95 + r, gold, '#e14b6b'));
+      ctx.globalCompositeOperation = 'destination-over';
+      checks();
+      return 'Blue is the existing destination. Orange is the new source. Checks indicate transparency.';
+    },
+  );
 }

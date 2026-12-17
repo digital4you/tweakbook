@@ -33,6 +33,15 @@ export function mountExample(dialog, c, icon, esc, settings, save, prompt) {
     timers.clear();
     cleanup?.();
     cleanup = null;
+    root.onclick =
+      root.onkeydown =
+      root.oninput =
+      root.onchange =
+      root.onpointerdown =
+      root.onpointermove =
+      root.onpointerup =
+      root.onscroll =
+        null;
   }
   function after(ms, fn) {
     const id = setTimeout(() => {
@@ -52,7 +61,9 @@ export function mountExample(dialog, c, icon, esc, settings, save, prompt) {
           esc(f.name) +
           '</span><div class="agent-choices">' +
           f.options
-            .map((s, j) => '<button data-index="' + i + '" data-option="' + j + '">' + esc(s) + '</button>')
+            .map(
+              (s, j) => '<button type="button" data-index="' + i + '" data-option="' + j + '">' + esc(s) + '</button>',
+            )
             .join('') +
           '</div></div>'
         : '<label><span>' +
@@ -117,15 +128,16 @@ export function mountExample(dialog, c, icon, esc, settings, save, prompt) {
       (...args) => {
         if (mounted === revision && dialog.open && root.isConnected) return fn(...args);
       };
-    root.onclick = root.onkeydown = root.oninput = root.onchange = null;
     values = [...settings()];
+    if (c.id === 'progress-bar') values[0] = Math.min(values[0], values[1]);
+    if (c.id === 'progressive-disclosure') values[2] = Math.min(values[2], values[1]);
     sync();
     cleanup = interact(
       {
         id: c.id,
         c,
         root,
-        view,
+        view: current(view),
         one,
         all,
         say: current(say),
@@ -146,7 +158,10 @@ export function mountExample(dialog, c, icon, esc, settings, save, prompt) {
   params.onclick = (e) => {
     const btn = e.target.closest('[data-option]');
     if (btn) {
-      set(+btn.dataset.index, +btn.dataset.option);
+      const i = +btn.dataset.index,
+        v = +btn.dataset.option;
+      if (v === values[i]) return;
+      set(i, v);
       start();
     }
   };

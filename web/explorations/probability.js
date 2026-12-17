@@ -164,7 +164,7 @@ add(
     for (let i = 0; i < 380; i++) {
       const t = ((i + 0.5) * 8) / 380 - 4,
         h = f(t) * 305,
-        hit = abs(t - c) <= w;
+        hit = w > 0 && abs(t - c) <= w;
       if (hit) a += (f(t) * 8) / 380;
       g.r(20 + i, 142 - h, 1.15, h, hit ? mint : '#43526f');
     }

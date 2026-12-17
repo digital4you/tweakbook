@@ -43,9 +43,9 @@ function inspect(name, variants, detail, check) {
         return status;
       }
       if (!['Property', 'Direction'].includes(name)) {
-        g.r(18, 38, 171, 117, '#232e48', 8, i === 0 ? gold : muted);
-        g.txt('Toolbar', 103, 51, muted, 12);
         const focus = name === 'Keyboard focus' ? (b ? 1 : 3) : i;
+        g.r(18, 38, 171, 117, '#232e48', 8, focus === 0 ? gold : muted);
+        g.txt('Toolbar', 103, 51, muted, 12);
         g.box(103, 80, 'Save', focus === 1 ? gold : blue, 130, 25);
         g.r(39, 101, 16, 16, focus === 2 ? gold + '33' : null, 3, focus === 2 ? gold : muted);
         if (name === 'Pin state' && b) g.txt('✓', 47, 109, mint);
@@ -293,10 +293,10 @@ function tree(mode) {
       }
       g.box(210, 43, 'Root', lilac, 80, 22);
       const msg = [
-        b + ' decorative leaves omitted',
-        b + ' attributes per record',
-        n - b + ' unchanged nodes reused',
-        b + ' nodes per request',
+        b + ' decorative ' + (b === 1 ? 'leaf' : 'leaves') + ' omitted',
+        b + ' ' + (b === 1 ? 'attribute' : 'attributes') + ' per record',
+        n - b + ' unchanged ' + (n - b === 1 ? 'node' : 'nodes') + ' reused',
+        b + ' ' + (b === 1 ? 'node' : 'nodes') + ' per request',
       ][mode];
       footer(g, msg);
       return labels[mode] + ' · ' + (mode === 1 ? n * b + ' fields' : count) + '. ' + msg + '.';

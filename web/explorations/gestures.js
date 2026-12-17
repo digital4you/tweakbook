@@ -43,10 +43,26 @@ function sheet(g, y) {
 }
 function release(fn) {
   return ({ one, values, change }) => {
-    const el = one('canvas'),
-      finish = () => change(fn(...values));
+    const el = one('canvas');
+    let active = null;
+    const start = (e) => {
+      if (e.isPrimary && e.button === 0) active = e.pointerId;
+    };
+    const finish = (e) => {
+      if (e.pointerId !== active) return;
+      active = null;
+      change(fn(...values));
+    };
+    el.addEventListener('pointerdown', start);
     el.addEventListener('pointerup', finish);
-    return () => el.removeEventListener('pointerup', finish);
+    el.addEventListener('pointercancel', finish);
+    el.addEventListener('lostpointercapture', finish);
+    return () => {
+      el.removeEventListener('pointerdown', start);
+      el.removeEventListener('pointerup', finish);
+      el.removeEventListener('pointercancel', finish);
+      el.removeEventListener('lostpointercapture', finish);
+    };
   };
 }
 add(

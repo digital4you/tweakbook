@@ -120,7 +120,7 @@ for (const id of ['bulkhead-isolation', 'load-shedding', 'token-bucket', 'dead-l
     [
       R(
         id === 'dead-letter-queue'
-          ? 'Retry limit'
+          ? 'Attempt limit'
           : id === 'token-bucket'
             ? 'Available tokens'
             : id === 'bulkhead-isolation'
@@ -152,10 +152,10 @@ for (const id of ['bulkhead-isolation', 'load-shedding', 'token-bucket', 'dead-l
       }
       if (id === 'token-bucket') {
         r(39, 24, 106, 142, ink, 12, blue);
-        seq(a, (i) => r(51, 147 - 12 * i, 82, 9, i < used ? gold + '63' : gold, 4));
+        seq(a, (i) => r(51, 150 - 11 * i, 82, 8, i >= a - used ? gold + '63' : gold, 4));
         arrow(150, 93, 193, 93, gold);
         seq(b, (i) => d(218 + (i % 4) * 47, 62 + Math.floor(i / 4) * 28, 10, i < a ? mint : pink));
-        txt(a - used + ' left', 92, 39, gold);
+        txt(a - used + ' left', 92, 37, gold);
         txt('One token per job', 289, 31);
         return used + ' tokens spent. ' + extra + ' jobs must wait for a refill or be rejected.';
       }
@@ -236,7 +236,7 @@ for (const id of [
         d(x(write ? (i ? b : a) : i ? a : 0), y, 6, mint);
       });
       r(x(b) - 1, 30, 2, 129, gold);
-      r(110, 85, a * 0.54, 14, blue + '66');
+      if (!write) r(110, 85, a * 0.54, 14, blue + '66');
       txt(b + ' ms', x(b), 17, gold);
       if (write)
         return (
