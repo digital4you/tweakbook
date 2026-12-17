@@ -2,7 +2,7 @@
 
 *See it. Tweak it. Prompt it.*
 
-An interactive encyclopedia for people who build things.
+[Open Tweakbook](https://digital4you.github.io/tweakbook/), an interactive encyclopedia for people who build things.
 
 Explore 548 concepts across 18 disciplines, from typography and game feel to agent interfaces, programming, sound and cinematography. Every entry has a visual example, adjustable parameters, an explanation and a prompt that updates with your choices.
 
@@ -10,15 +10,19 @@ Explore 548 concepts across 18 disciplines, from typography and game feel to age
 
 ## Run locally
 
-Use Node.js 22 or newer. From the project folder, run
+Install [Bun](https://bun.sh/) using the version in `package.json`. From the project folder, run
 
 ```sh
-npm ci
-npm run check
-npm run build
+bun install --frozen-lockfile
+bun run check
+bun run build
 ```
 
 Open `index.html` in a modern browser. The file works offline without a server, API key or connector. External resources only load if you follow a link.
+
+## GitHub Pages
+
+Each push to `master` runs the [Pages workflow](.github/workflows/pages.yml). It checks the catalog, builds a standalone `_site/index.html` with Bun and publishes only the contents of `_site/`. You can also run the workflow manually from the Actions tab.
 
 ## Try an example
 
@@ -57,7 +61,7 @@ Register each new example in a module under `web/labs/`. Import new modules in `
 The repository includes every interactive example. If all 14 original JPEGs listed in `web/catalog.mjs` are present beside `package.json`, the build also enables a reference gallery. These local inputs are excluded from Git. The default build loads them by relative path. To create an additional standalone copy with any enabled sheets embedded, pass an output path in an existing directory.
 
 ```sh
-npm run build -- Tweakbook.html
+bun run build Tweakbook.html
 ```
 
 The build includes DM Sans and Lucide with their license notices.

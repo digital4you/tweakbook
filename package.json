@@ -3,12 +3,10 @@
   "private": true,
   "type": "module",
   "version": "1.0.0",
-  "engines": {
-    "node": ">=22"
-  },
+  "packageManager": "bun@1.4.2",
   "scripts": {
-    "check": "node web/catalog.mjs",
-    "build": "node web/build.mjs"
+    "check": "bun web/catalog.mjs",
+    "build": "bun web/build.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "^5.2.0",
