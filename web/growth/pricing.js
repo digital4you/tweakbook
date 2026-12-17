@@ -220,7 +220,7 @@ add(
       const bx = xs[i];
       const active = i !== 1 || shown;
       g.txt('Share', bx + 2, 121, muted, 7.2, 'left', 40);
-      g.txt(active ? s + '%' : '—', bx + cw - 2, 121, active ? cols[i] : fade(muted, 0.5), 8, 'right', 40);
+      g.txt(active ? s + '%' : '–', bx + cw - 2, 121, active ? cols[i] : fade(muted, 0.5), 8, 'right', 40);
       meter(g, bx, 128, cw, 9, active ? s / 100 : 0, active ? cols[i] : '#222c44');
     });
 
@@ -349,7 +349,7 @@ add(
   'Losing a dollar hurts roughly twice as much as gaining one',
   'Explain loss aversion and prospect theory value curve',
   'Kahneman and Tversky showed that the subjective value curve is steeper for losses than for equivalent gains. Framing an identical offer around avoiding a loss typically carries roughly double the emotional weight.',
-  'Are you framing the value as a gain when a preventable loss is clearer? Toggle gain versus loss across equal dollar amounts honestly, without fear-mongering.',
+  'Would a gain or an avoidable loss explain the value more clearly? Describe the same verifiable amount in the selected framing. Avoid exaggerated risks and pressure.',
   [P('Framing', 'Gain|Loss', 1), R('Amount', 10, 100, 20, 'USD', 10)],
   (g, rawFrame, rawAmt) => {
     const isLoss = pick(rawFrame, 2) === 1;

@@ -324,16 +324,23 @@ add(
 );
 
 // 3. CSS Grid Tracks
+const templates = ['1fr 1fr 1fr', '1fr 2fr 1fr', '100px 1fr 1fr', 'repeat(3, minmax(70px, 1fr))'];
 add(
   'CSS Grid Tracks|grid-template-columns|fr unit|minmax',
   'Divide a grid into flexible fractional columns with fixed or minimum widths',
   'How CSS grid fr units and minmax compute column pixel widths',
   'Grid tracks reserve fixed sizes and gaps first, then split the remaining space proportionally across fr units. Wrapping a track in minmax(min, 1fr) prevents it from collapsing below a readable floor.',
-  'Are column tracks sized with fr and minmax instead of brittle percentages? Subtract gaps mentally and set a minimum floor with minmax() so narrow viewports never crush content.',
-  [P('Template', '1fr 1fr 1fr|1fr 2fr 1fr|100px 1fr 1fr|minmax(70,1fr)', 1), R('Container width', 200, 360, 320, 'px', 20)],
+  'Do all tracks and gaps fit the container? Use the selected grid-template-columns with display: grid and an 8px gap. If minimum widths cause overflow, reduce the column count at that breakpoint.',
+  [P('Template', templates.join('|'), 1), R('Container width', 200, 360, 320, 'px', 20)],
   (g, ti, w) => {
-    const labels = ['1fr 1fr 1fr', '1fr 2fr 1fr', '100px 1fr 1fr', 'minmax(70,1fr)'];
-    segToggle(g, 14, 8, 392, 19, labels, ti, blue, 8);
+    const labels = [...templates.slice(0, 3), '3 × min 70px'];
+    if (g.compact) {
+      g.txt('Equal', 61, 20, ti === 0 ? blue : muted, g.labelSize);
+      g.txt('2fr', 161, 20, ti === 1 ? blue : muted, g.labelSize);
+      g.txt('100px', 259, 20, ti === 2 ? blue : muted, g.labelSize);
+      g.txt('Min 70', 357, 20, ti === 3 ? blue : muted, g.labelSize);
+      g.r(22 + 98 * ti, 34, 82, 3, blue, 2);
+    } else segToggle(g, 14, 8, 392, 19, labels, ti, blue, 8);
 
     const x0 = 24;
     const gap = 8;
@@ -358,7 +365,7 @@ add(
       specs = ['min 70', 'min 70', 'min 70'];
     }
 
-    hRuler(g, x0, x0 + w, 36, w + ' px · gap 8px', white, 8.2);
+    if (!g.compact) hRuler(g, x0, x0 + w, 36, w + ' px · gap 8px', white, 8.2);
     card(g, x0, 46, w, 74, clamped ? gold : fade(white, 0.3), '#101728', 8);
 
     const tones = clamped ? [gold, gold, gold] : [blue, mint, lilac];
@@ -368,28 +375,39 @@ add(
       dashLine(g, x + tw, 43, x + tw, 123, fade(muted, 0.35), 0.9, [2, 2]);
       const c = tones[i];
       g.r(x + 2, 50, tw - 4, 40, fade(c, 0.24), 5, c, 1.1);
-      g.txt(specs[i], x + tw / 2, 64, c, 8.5, 'center', tw - 8);
-      g.txt(round(tw) + 'px', x + tw / 2, 78, white, 9.2, 'center', tw - 8);
+      if (g.compact) g.txt(i + 1, x + tw / 2, 70, c, 24);
+      else {
+        g.txt(specs[i], x + tw / 2, 64, c, 8.5, 'center', tw - 8);
+        g.txt(round(tw) + 'px', x + tw / 2, 78, white, 9.2, 'center', tw - 8);
+      }
       g.r(x + 2, 95, tw - 4, 20, fade(c, 0.14), 5, fade(c, 0.5), 0.9);
-      g.txt('Cell ' + (i + 4), x + tw / 2, 105, muted, 7.6, 'center', tw - 8);
+      if (!g.compact) g.txt('Cell ' + (i + 4), x + tw / 2, 105, muted, 7.6, 'center', tw - 8);
       if (i < 2) hatch(g, x + tw, 47, gap, 72, fade(muted, 0.25), 5);
       x += tw + gap;
     });
 
     handle(g, x0 + w, 83, clamped ? gold : blue);
 
-    tag(g, x0, 138, 'avail: ' + avail + ' px', muted, 'left', 130);
-    if (clamped) {
+    if (g.compact) {
+      g.legend(...tracks.map((tw, i) => ['Column ' + (i + 1) + ' · ' + specs[i], round(tw) + ' px', tones[i]]));
+      g.txt('8px gaps · ' + avail + 'px left', x0, 138, white, g.labelSize, 'left', 360);
+    } else if (clamped) {
       const over = 226 - w;
       pill(g, 196, 130, 208, 17, '70px floor hit · overflows +' + over + ' px', gold, ink, 8);
     } else {
       const sumStr = tracks.map((t) => Math.round(t)).join(' / ') + ' px';
       pill(g, 252, 130, 152, 17, sumStr, fade(blue, 0.2), blue, 8.2);
     }
-    return labels[ti] + ' @ ' + w + 'px' + (clamped ? ' (clamped 70px)' : '');
+    return templates[ti] + ' at ' + w + 'px' + (clamped ? ' · overflows by ' + (226 - w) + 'px' : '');
   },
   {
     tip: 'Pick a column template at the top, or drag the right handle to resize the grid.',
+    compact: true,
+    prompt: (i, width) =>
+      'Use display: grid; grid-template-columns: ' + templates[i] + '; gap: 8px; ' +
+      (i === 3 && width < 226
+        ? 'Three 70px columns and two gaps require 226px. At ' + width + 'px, switch to two columns to avoid overflow.'
+        : 'Verify the three columns fit at ' + width + 'px with the two gaps included.'),
     point: (x, y) => {
       if (y <= 32) return [clamp(floor(((x - 14) / 392) * 4), 0, 3), null];
       return [null, clamp(x - 24, 200, 360)];

@@ -200,7 +200,7 @@ add(
   'E-E-A-T|EEAT|search quality signals|trust signals',
   'Demonstrate firsthand experience, expertise, authority and trust',
   'Strengthen E-E-A-T trust signals on sensitive pages',
-  'E-E-A-T summarizes the quality rater signals—Experience, Expertise, Authoritativeness and Trustworthiness—used to judge whether content is reliable. Trust is the central anchor.',
+  'E-E-A-T stands for experience, expertise, authoritativeness and trustworthiness. Search quality raters use these qualities to assess reliability, looking for evidence such as first-hand work, relevant qualifications and transparent sources.',
   'Is Trustworthiness backed by verifiable authorship and evidence? Show named author credentials, cite primary sources, display update dates and state who owns the site.',
   [percent('Primary evidence', 75), percent('Author + trust cues', 70)],
   (g, ev, cue) => {

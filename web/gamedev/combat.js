@@ -117,14 +117,17 @@ function drawFighter(g, x, y, pose, color, dir = 1) {
   const hipY = y - 12 + crouch * 0.6;
 
   // Back leg
+  g.ctx.save();
+  g.ctx.globalAlpha *= 0.65;
   g.p(
     [
       [hipX, hipY],
       [x - dir * 7, y],
     ],
-    fade(color, 0.65),
+    color,
     2.8,
   );
+  g.ctx.restore();
   // Front leg
   g.p(
     [
@@ -168,7 +171,7 @@ add(
   'Frame Data|Startup active recovery|Attack phases',
   'Break an attack into windup, active hitbox, and vulnerable recovery frames',
   'Explain fighting game frame data startup active recovery',
-  'Frame data counts how many discrete animation frames an attack spends in startup (winding up), active (dealing damage with a hitbox), and recovery (returning to neutral). Shorter startup wins trades, while shorter recovery keeps missed attacks safe.',
+  'Frame data counts the steps in an attack. Startup frames wind up the move, active frames let the hitbox connect and recovery frames delay the next action. A shorter recovery gives the opponent less time to punish a miss.',
   'How long before a move hits and when can the attacker act again? Inspect startup frames for speed, active frames for hitbox overlap, and recovery frames for punish windows.',
   [R('Scrub frame', 1, 24, 6, 'f', 1), P('Move', 'Jab|Heavy|Sweep', 0)],
   (g, rawFrame, rawMove) => {
@@ -192,7 +195,11 @@ add(
       pose = 'recovery';
     }
 
-    frame(g, `${m.name} frame timeline`, phase, tone, 98);
+    if (g.compact) {
+      g.ctx.save();
+      g.ctx.translate(44, -40);
+      g.ctx.scale(1.5, 1.5);
+    } else frame(g, `${m.name} frame timeline`, phase, tone, 98);
 
     // Stage silhouette box
     card(g, 20, 36, 174, 64, fade(muted, 0.25), WELL, 6);
@@ -218,27 +225,33 @@ add(
       const bh = m.low ? 11 : 15;
       g.glow(bx + bw / 2, by + bh / 2, 18, fade(pink, 0.5));
       g.r(bx, by, bw, bh, fade(pink, 0.35), 3, pink, 1.3);
-      g.txt('HIT', bx + bw / 2, by + bh / 2 + 0.3, white, 7.2, 'center', bw - 4);
+      if (!g.compact) g.txt('HIT', bx + bw / 2, by + bh / 2 + 0.3, white, 7.2, 'center', bw - 4);
     }
-    tag(g, 28, 46, `F${String(f).padStart(2, '0')} / ${total}f`, white, 'left', 80);
+    if (!g.compact) tag(g, 28, 46, `F${String(f).padStart(2, '0')} / ${total}f`, white, 'left', 80);
 
-    // Phase breakdown panel
-    card(g, 204, 36, 196, 64, fade(muted, 0.25), WELL, 6);
-    const rows = [
-      ['Startup', `${m.startup}f`, gold, 'Windup'],
-      ['Active', `${m.active}f`, pink, 'Hitbox on'],
-      ['Recovery', `${m.recovery}f`, lilac, 'Vulnerable'],
-    ];
-    rows.forEach(([label, val, col, note], i) => {
-      const ry = 49 + i * 14;
-      const cur = phase.startsWith(label);
-      if (cur) g.r(209, ry - 6, 186, 12, fade(col, 0.16), 3);
-      g.d(216, ry, 3, col);
-      g.txt(label, 224, ry, cur ? white : muted, 8.2, 'left', 62);
-      tag(g, 294, ry, val, col, 'left', 34);
-      g.txt(note, 390, ry, fade(muted, cur ? 0.95 : 0.65), 7.6, 'right', 64);
-    });
-    g.txt(`Total: ${total}f`, 390, 91, fade(white, 0.8), 7.6, 'right', 80);
+    if (g.compact) {
+      g.ctx.restore();
+      g.txt('F' + String(f).padStart(2, '0'), 15, 49, tone, 23, 'left', 54);
+      g.legend(['Startup', m.startup + ' frames', gold], ['Active', m.active + ' frames', pink],
+        ['Recovery', m.recovery + ' frames', lilac]);
+    } else {
+      card(g, 204, 36, 196, 64, fade(muted, 0.25), WELL, 6);
+      const rows = [
+        ['Startup', `${m.startup}f`, gold, 'Windup'],
+        ['Active', `${m.active}f`, pink, 'Hitbox on'],
+        ['Recovery', `${m.recovery}f`, lilac, 'Vulnerable'],
+      ];
+      rows.forEach(([label, val, col, note], i) => {
+        const ry = 49 + i * 14;
+        const cur = phase.startsWith(label);
+        if (cur) g.r(209, ry - 6, 186, 12, fade(col, 0.16), 3);
+        g.d(216, ry, 3, col);
+        g.txt(label, 224, ry, cur ? white : muted, 8.2, 'left', 62);
+        tag(g, 294, ry, val, col, 'left', 34);
+        g.txt(note, 390, ry, fade(muted, cur ? 0.95 : 0.65), 7.6, 'right', 64);
+      });
+      g.txt(`Total: ${total}f`, 390, 91, fade(white, 0.8), 7.6, 'right', 80);
+    }
 
     // 24-frame bar
     const tx = 20;
@@ -273,6 +286,7 @@ add(
         );
       }
     }
+    if (g.compact) return `${m.name} · Frame ${f} · ${phase} · ${total} frames per attack`;
     [1, 6, 12, 18, 24].forEach((n) => {
       const mx = tx + (n - 1) * (cw + gap) + cw / 2;
       tag(g, mx, 139, `${n}`, n === f ? white : fade(muted, 0.75), 'center', 24);
@@ -280,6 +294,16 @@ add(
 
     const pShort = phase === 'Active hitbox' ? 'active' : phase.toLowerCase();
     return `${m.name} f${f}: ${pShort} (${m.startup}S / ${m.active}A / ${m.recovery}R, ${total}f)`;
+  },
+  {
+    compact: true,
+    tip: 'Drag sideways to step through the attack frames and vertically to change the move.',
+    prompt: (frame, move) => {
+      const m = MOVES[move];
+      const end = m.startup + m.active;
+      const phase = frame <= m.startup ? 'startup' : frame <= end ? 'active' : frame <= end + m.recovery ? 'recovery' : 'idle';
+      return `Time the ${m.name.toLowerCase()} with ${m.startup} startup frames, ${m.active} active frames and ${m.recovery} recovery frames. Enable its hitbox only on frames ${m.startup + 1} to ${end}. Verify that frame ${frame} is ${phase}.`;
+    },
   },
 );
 
@@ -848,7 +872,7 @@ add(
       g.txt(rem, 331, 125, hasPity ? muted : pink, 7.2, 'center', 126);
     }
 
-    if (guaranteed) return 'Pull 80/80: hard pity reached — 100% guaranteed!';
+    if (guaranteed) return 'Pull 80/80: hard pity reached · 100% guaranteed!';
     return `Pull ${pulls}/80 (${hasPity ? 'pity on' : 'no pity'}): ${rate < 10 ? rate.toFixed(1) : Math.round(rate)}% drop rate`;
   },
 );

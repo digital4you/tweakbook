@@ -10,7 +10,13 @@ export function parameterText(c, values) {
 
 export function examplePrompt(c, values) {
   const lab = labs.get(c.id);
+  const settings = parameterText(c, values);
+  const pitfall = c.kind === 'anti-pattern';
+  if (pitfall || c.diagnostic) {
+    const goal = pitfall ? 'Avoid ' + c.title + '. ' : c.title + '\n';
+    return goal + c.apply + '\n\nExample only (current conditions to evaluate)\n' + settings;
+  }
   const action = lab.prompt ? lab.prompt(...values) : c.apply;
-  const prefix = c.kind === 'anti-pattern' ? 'Avoid ' : 'Apply ';
-  return prefix + c.title + '. ' + action + '\n\n' + parameterText(c, values);
+  const label = c.simulation ? 'Use this example to check the result' : 'Starting settings';
+  return c.title + '\n' + action + '\n\n' + label + '\n' + settings;
 }

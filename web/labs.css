@@ -37,6 +37,20 @@ dialog.concept {
   height: auto;
   display: block;
 }
+.timeline-view.expanded {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.timeline-view.expanded canvas {
+  width: max(760px, 150%);
+  max-width: none;
+}
+.workbench .timeline-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
 .listen {
   float: right;
   margin: 10px 0 12px 14px;
@@ -348,8 +362,11 @@ dialog.concept {
   flex: 0 1 194px;
 }
 @media (max-width: 810px) {
+  .example-controls .agent-choices button {
+    min-height: 44px;
+  }
   .workbench {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 0 17px;
     gap: 19px;
   }

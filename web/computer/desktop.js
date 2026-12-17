@@ -248,7 +248,7 @@ add(
   'Minimum Jerk Trajectories',
   'Ease a pointer into motion with zero end speed and acceleration',
   'A minimum-jerk trajectory makes the pointer start gently, move fastest in the middle and stop smoothly by minimizing abrupt changes in acceleration.',
-  'Use the quintic timing on the horizontal axis and compare it with a lifted path.',
+  'Move the pointer smoothly from rest to rest. For normalized time t from 0 to 1, use progress 10t³ − 15t⁴ + 6t⁵. Check that speed peaks near the middle and reaches zero at both ends.',
   move(false),
 );
 add(

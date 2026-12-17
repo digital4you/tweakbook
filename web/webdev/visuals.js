@@ -640,7 +640,7 @@ add(
 
 // 6. Overscroll Behavior
 add(
-  'Overscroll Behavior|overscroll-behavior contain|scroll chaining',
+  'Overscroll Behavior|overscroll-behavior contain|Prevent scroll chaining',
   'Stop a modal or drawer from scrolling the background page behind it',
   'Prevent scroll chaining when reaching the bottom of a scrollable modal',
   'When a nested scroll container hits its edge, browsers chain leftover scroll energy to the parent page by default. Setting overscroll-behavior: contain traps the pull inside the inner container.',

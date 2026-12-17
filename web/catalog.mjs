@@ -154,7 +154,7 @@ const aliases = {
   'gestalt-proximity': ['Proximity'],
   'modular-grid': ['Grid'],
   'easing-curve': ['Easing'],
-  'staggered-motion': ['Stagger', 'Animation stagger'],
+  'staggered-motion': ['Stagger animation', 'Animation stagger'],
   'spring-motion': ['Spring', 'Spring physics'],
   'interactive-canvas': ['Hit testing', 'Coordinate space transformation'],
   'fittss-law': ['Target acquisition'],
@@ -177,7 +177,12 @@ for (const [id, names] of Object.entries(aliases)) byId.get(id).aliases = names;
 for (const [id, names] of Object.entries(vocabulary)) {
   const item = byId.get(id);
   if (!item) throw Error('Unknown vocabulary item ' + id);
-  item.aliases = [...new Set([...(item.aliases || []), ...(item.shortNames || []), ...names])];
+  item.aliases = [...new Set([...(item.aliases || []), ...names])];
+}
+for (const item of concepts) {
+  if (!item.shortNames) continue;
+  item.aliases = [...new Set([...(item.aliases || []), ...item.shortNames])];
+  delete item.shortNames;
 }
 for (const [id, query] of Object.entries(queries)) {
   if (!byId.has(id)) throw Error('Unknown search example ' + id);

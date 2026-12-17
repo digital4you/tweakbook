@@ -2,7 +2,6 @@ import {
   labs,
   slug,
   fmt,
-  render,
   range,
   pick,
   seq,
@@ -17,6 +16,7 @@ import {
   ink,
 } from '../labs/core.js';
 import { btn, drag } from '../live/kit.js';
+import { diagram, diagramControls } from './diagram.js';
 import { illustrate } from './scenes/index.js';
 export { range as R, pick as P, seq, clamp, white, muted, mint, gold, pink, blue, lilac, ink };
 export const pct = (name, start = 60) => range(name, 0, 100, start, '%', 5);
@@ -34,16 +34,18 @@ function mount(u, model) {
   const buttons = actions.map((_, i) => btn(i, '')).join('');
   view(
     model.tip,
-    '<canvas width="1050" height="475" role="img" aria-label="' +
+    '<div class="diagram-window"><canvas width="1050" height="475" role="img" aria-label="' +
       esc(c.title) +
-      '" aria-describedby="reading"></canvas>' +
+      '" aria-describedby="reading"></canvas></div>' +
+      diagramControls +
       (buttons ? '<div class="row">' + buttons + '</div>' : '') +
       '<div class="practice-space"></div>',
   );
   const el = one('canvas');
+  const scene = diagram(u, model, el);
   const controls = actions.map((_, i) => one('[data-act="' + i + '"]'));
   const draw = () => {
-    say(render(el, c, window.tweakbook.disciplines[c.area][2], values));
+    say(scene.draw());
     controls.forEach((button, i) => {
       const label = actions[i][0];
       button.textContent = typeof label === 'function' ? label(...values) : label;
@@ -83,7 +85,11 @@ function mount(u, model) {
       change(typeof next === 'function' ? next(...values) : next);
     });
   draw();
-  return custom?.({ ...u, space: one('.practice-space'), draw, change });
+  const cleanup = custom?.({ ...u, space: one('.practice-space'), draw, change });
+  return () => {
+    scene.dispose();
+    cleanup?.();
+  };
 }
 export function section(area, topic) {
   return (title, description, definition, apply, model, connections = '') => {
@@ -110,7 +116,7 @@ export function section(area, topic) {
       draw: (g, ...args) => paint(g, ...args.slice(0, fields.length)),
       prompt: model.outcome
         ? (...values) => apply + '\nSample result · ' + model.outcome(...values)
-        : undefined,
+        : model.prompt,
       interact: (u) => mount(u, model),
     });
     return labs.get(id).study;

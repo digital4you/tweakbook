@@ -230,7 +230,7 @@ add(
   'Frutiger Aero|Glossy aqua|Web 2.0 glass',
   'Sunlit cerulean skies, rolling lime hills, floating bubbles, and aqua gel UI',
   'Design a glossy Frutiger Aero Web 2.0 aqua button and bubbles',
-  'Frutiger Aero blends optimistic mid-2000s nature photography cues—cerulean skies, lush rolling hills, sunlight bokeh, and soap bubbles—with hyper-glossy aqua gel buttons topped by crisp curved white glass reflections.',
+  'Frutiger Aero combines the bright nature imagery of the mid-2000s with glossy digital controls. Blue skies and green hills sit behind translucent aqua buttons with curved white highlights.',
   'Channeling bright, optimistic Web 2.0 gloss? Layer a vivid sky-to-horizon gradient and soft green hill under a vibrant rounded gel button with a crisp upper-half specular reflection and floating translucent bubbles.',
   [pct('Gloss & bubbles', 75), P('Sky', 'Daylight|Aqua', 0)],
   (g, rawGloss, rawSky) => {
@@ -700,7 +700,7 @@ add(
   'Vaporwave|Pastel 90s retro|Aesthetic vapor',
   'Pastel sunset skies, checkered perspective floors, and beveled 90s dialogs',
   'Style a Vaporwave scene with a pastel sky and Win95 dialog window',
-  'Vaporwave remixes nostalgic 1990s desktop chrome—gray beveled dialog windows, crisp OK and Cancel buttons, and checkered perspective floors—with dreamy pastel pink-to-teal gradients, classical columns, and calm palm silhouettes.',
+  'Vaporwave combines 1990s computer imagery with surreal pastel scenery. Beveled windows, classical columns and palms appear against pink and teal gradients or a grid stretching to the horizon.',
   'Blending dreamy retro nostalgia with playful irony? Float a crisp high-contrast 1990s beveled window above a soft pastel gradient sky and checkered perspective floor without cluttering the dialog body.',
   [P('Palette', 'Sunset|Mallsoft', 0), R('Grid density', 4, 10, 6, '×', 1)],
   (g, rawPal, rawDens) => {

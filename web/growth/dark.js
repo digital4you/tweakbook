@@ -115,7 +115,7 @@ add(
   'Contrast a one-click signup against a tangled multi-step cancellation maze',
   'Roach motel dark pattern hard to cancel subscription UX',
   'A Roach Motel makes entering a subscription effortless while burying cancellation behind extra screens, retention offers, mandatory surveys, or phone-only hours. Ethical design applies symmetry of interaction: leaving takes roughly the same effort as joining.',
-  'Is canceling as easy as signing up? Step through the dark-pattern cancellation maze and toggle to an ethical one-click cancel flow.',
+  'Is canceling as easy as signing up? Put a clearly labeled cancellation action in account settings. Allow cancellation without a call or retention survey and confirm when billing stops.',
   [P('Flow', 'Dark pattern|Ethical', 0), R('Cancel step', 1, 4, 2, '', 1)],
   (g, rawFlow, rawStep) => {
     const ethical = idx(rawFlow, 2) === 1;
@@ -240,8 +240,8 @@ add(
   'Confirmshaming|Guilt-trip opt-out|Shaming decline button',
   'Spot manipulative decline links that guilt users into accepting an offer',
   'Confirmshaming dark pattern guilt trip decline button copy',
-  'Confirmshaming phrases the opt-out button so declining sounds foolish, stingy, or irresponsible—such as "No thanks, I hate saving money." Honest modals state both choices plainly and respect a user saying no.',
-  'Does the decline button judge the user instead of stating a neutral choice? Switch between shaming and neutral copy across three common signup modals.',
+  'Confirmshaming pressures people to accept an offer by making the decline button insulting. “No thanks, I hate saving money” is an example. A neutral “No thanks” leaves the choice to the reader.',
+  'Does the decline button judge the user instead of stating a neutral choice? Give accept and decline actions clear, neutral labels. Let people dismiss the offer without guilt or pressure.',
   [P('Copy tone', 'Shaming|Neutral', 0), P('Offer', '20% off|Newsletter|Pro trial', 0)],
   (g, rawTone, rawOffer) => {
     const neutral = idx(rawTone, 2) === 1;
@@ -325,7 +325,7 @@ add(
   'Reveal mandatory fees sneaking in across checkout versus an honest all-in price',
   'Drip pricing hidden checkout fees junk fees dark pattern',
   'Drip Pricing advertises an enticing base price on the listing page and gradually adds mandatory service, venue, or processing fees during cart and checkout. All-in upfront pricing shows the true final cost from the very first step.',
-  'Does the customer see the real total before investing time in checkout? Step from listing to checkout and compare drip fees against all-in upfront pricing.',
+  'Does the customer see the real total before investing time in checkout? Show the total including all mandatory fees on the listing. Itemize those fees at checkout without increasing the advertised total.',
   [P('Pricing', 'Drip fees|All-in upfront', 0), P('Stage', 'Listing|Cart|Checkout', 2)],
   (g, rawMode, rawStage) => {
     const upfront = idx(rawMode, 2) === 1;
@@ -441,7 +441,7 @@ add(
   'Track how a free trial silently converts to billing versus sending an opt-in reminder',
   'Forced continuity silent free trial auto renew dark pattern',
   'Forced Continuity collects payment details upfront for a free trial and begins charging full price when it ends with no warning. Ethical trials remind users days in advance and ask for explicit opt-in before billing.',
-  'Does the trial warn the user before charging their card? Scrub across days 1 to 21 and compare silent conversion against a day-11 reminder plus opt-in.',
+  'Does the trial warn the user before charging their card? State the renewal date and price upfront, send a reminder before the trial ends and require explicit consent before billing.',
   [R('Day', 1, 21, 15, '', 1), P('Mode', 'Silent charge|Reminder + opt-in', 0)],
   (g, rawDay, rawMode) => {
     const day = clamp(Math.round(rawDay), 1, 21);
@@ -512,14 +512,14 @@ add(
 
     const msg = ethical
       ? day < 11
-        ? 'Trial active — reminder email scheduled for day 11'
+        ? 'Trial active · reminder email scheduled for day 11'
         : day < 14
           ? 'Email sent: "3 days left. Keep Pro or pause?"'
-          : 'Trial paused — $0 billed without explicit opt-in'
+          : 'Trial paused · $0 billed without explicit opt-in'
       : day < 11
-        ? 'Card on file — auto-renews silently on day 14'
+        ? 'Card on file · auto-renews silently on day 14'
         : day < 14
-          ? 'Silent window — zero warning before billing starts'
+          ? 'Silent window · zero warning before billing starts'
           : day === 14
             ? 'Billed $29.00 automatically with no prompt'
             : 'Charged $29.00 on day 14 · next charge day 44';
@@ -544,7 +544,7 @@ add(
   'Expose a resetting countdown timer versus a steady truthful stock indicator',
   'Fake urgency false scarcity resetting countdown timer dark pattern',
   'Fake Urgency manufactures panic with "Only 1 left!" badges and countdown timers that restart whenever the page reloads. Honest storefronts display real inventory counts and only show timers for genuine deadlines.',
-  'Does the countdown keep resetting when you reload the page? Increase page reloads from 1 to 5 and compare a fake timer against real stock.',
+  'Does the countdown keep resetting when you reload the page? Show a deadline or stock count only when verified. Keep the same deadline across reloads and remove the countdown when no real deadline exists.',
   [R('Page reloads', 1, 5, 3, '', 1), P('Mode', 'Fake timer|Real stock', 0)],
   (g, rawReloads, rawMode) => {
     const reloads = clamp(Math.round(rawReloads), 1, 5);
@@ -626,7 +626,7 @@ add(
   'Show pre-checked extras inflating checkout totals versus explicit opt-in boxes',
   'Preselected add-on sneak into basket opt-out checkbox trap',
   'Preselected Add-Ons quietly check optional insurance, SMS alerts, or upgrades by default so rushed buyers pay extra unless they notice and opt out. Ethical checkouts leave optional add-ons unchecked until chosen.',
-  'Are optional extras unchecked until the buyer chooses them? Toggle between pre-checked and opt-in defaults and vary the number of add-ons.',
+  'Are optional extras unchecked until the buyer chooses them? Leave every paid extra unchecked by default. Show its price beside the choice and update the total only when the buyer opts in or out.',
   [P('Default state', 'Pre-checked|Opt-in', 0), P('Add-ons count', '1|2|3', 1)],
   (g, rawDef, rawCount) => {
     const optIn = idx(rawDef, 2) === 1;
@@ -718,7 +718,7 @@ add(
   'Compare withheld-payoff headlines that spike clicks against clear trust-building copy',
   'Clickbait curiosity gap misleading headline reader trust',
   'The Clickbait Curiosity Gap intentionally withholds the core fact behind vague, hyped phrasing ("you will not believe this") to force a click. It lifts short-term curiosity while eroding reader trust when the payoff feels trivial.',
-  'Does the headline deliver the core takeaway or bait a disappointed click? Compare clickbait against accurate headlines across tech, health, and finance.',
+  'Does the headline deliver the core takeaway or bait a disappointed click? Write a specific headline that states the key finding and matches what the reader will actually learn.',
   [P('Style', 'Clickbait|Accurate', 0), P('Topic', 'Tech|Health|Finance', 0)],
   (g, rawStyle, rawTopic) => {
     const accurate = idx(rawStyle, 2) === 1;
@@ -733,7 +733,7 @@ add(
         name: 'Health',
         bait: 'Doctors are stunned by this morning drink trick!',
         fair: 'Drinking water before coffee eases mild dehydration',
-        reality: 'A plain glass of water on waking — no secret supplement.',
+        reality: 'A plain glass of water on waking · no secret supplement.',
       },
       {
         name: 'Finance',

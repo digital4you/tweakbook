@@ -219,7 +219,7 @@ add(
       384,
       17,
       !signedIn
-        ? '401 · identity unknown — stops at Gate 1 before role is checked'
+        ? '401 · identity unknown · stops at Gate 1 before role is checked'
         : admin
           ? '200 · verified Ada with Admin role passes both gates'
           : '403 · identity known (Ada), but Viewer role lacks delete permission',
@@ -663,7 +663,7 @@ add(
         96,
         w - 24,
         14,
-        issued ? '15m AT' + n + (revoked ? ' ✗' : isUsed ? ' · old' : '') : 'AT' + n + ' —',
+        issued ? '15m AT' + n + (revoked ? ' ✗' : isUsed ? ' · old' : '') : 'AT' + n + ' –',
         atLive ? fade(lilac, 0.22) : revoked && issued ? fade(pink, 0.15) : '#161f35',
         atLive ? lilac : revoked && issued ? pink : muted,
         6.7,
@@ -690,7 +690,7 @@ add(
       revoked
         ? 'Reuse detector: spent RT1 replayed -> revoked RT1–RT' + step + ', force re-login'
         : race
-          ? 'RT1 not rotated yet — next refresh with RT1 will collide and revoke family'
+          ? 'RT1 not rotated yet · next refresh with RT1 will collide and revoke family'
           : 'RT' + step + ' active (15m AT' + step + ') · earlier refresh tokens spent',
       fade(tone, 0.14),
       tone,
@@ -842,7 +842,7 @@ add(
       stolen
         ? 'Password typed on examp1e.com is sent straight to the phisher'
         : phish
-          ? 'WebAuthn compares RP ID hashes — lookalike domains cannot trigger signing'
+          ? 'WebAuthn compares RP ID hashes · lookalike domains cannot trigger signing'
           : passkey
             ? 'Private key stays in hardware; only a one-time signature crosses the wire'
             : 'Valid on example.com, but still vulnerable on a lookalike phishing domain',
@@ -1241,8 +1241,8 @@ add(
       384,
       17,
       guarded
-        ? 'All 3 flags set — ' + cur.flag + ' neutralizes ' + cur.title.toLowerCase()
-        : 'No flags set — add ' + cur.flag + ' to stop ' + cur.title.toLowerCase(),
+        ? 'All 3 flags set · ' + cur.flag + ' neutralizes ' + cur.title.toLowerCase()
+        : 'No flags set · add ' + cur.flag + ' to stop ' + cur.title.toLowerCase(),
       fade(tone, 0.14),
       tone,
       7.4,
@@ -1372,7 +1372,7 @@ add(
         : blocked
           ? 'Blocked! Attacker has the password but not the 30s TOTP code'
           : mfa
-            ? 'Owner passes both password and TOTP — protected if password leaks'
+            ? 'Owner passes both password and TOTP · protected if password leaks'
             : 'Owner enters safely, but a password leak would immediately breach it',
       fade(tone, 0.14),
       tone,
@@ -1525,8 +1525,8 @@ add(
         : safeDeny
           ? 'Safe default · denies with 503/403 until auth recovers'
           : failOpen
-            ? 'Healthy now — but would bypass auth if dependency times out'
-            : 'Healthy now — configured to deny safely if auth times out',
+            ? 'Healthy now · but would bypass auth if dependency times out'
+            : 'Healthy now · configured to deny safely if auth times out',
       fade(tone, 0.14),
       tone,
       7.3,

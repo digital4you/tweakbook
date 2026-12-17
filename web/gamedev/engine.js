@@ -241,7 +241,7 @@ add(
   'Object Pooling|Entity pool|Memory pool',
   'Reuse pre-allocated slots instead of allocating and triggering GC spikes',
   'Why do game engines use object pooling for bullets and particles',
-  'Spawning and destroying short-lived objects like bullets fragments the heap and forces periodic garbage collection pauses that drop frames. Object pooling pre-allocates a fixed slab of instances and toggles them between active and free slots with zero runtime allocations.',
+  'Object pooling keeps a set of reusable objects, such as projectiles. When one expires, its slot becomes available again. Reusing slots can reduce allocation and garbage collection pauses. This simulation shows 16 slots and illustrative frame times.',
   'Are rapid projectile spawns causing heap fragmentation and frame-time spikes? Pre-allocate a fixed-size object pool and recycle expired instances instead of creating new ones.',
   [P('Strategy', 'Spawn/GC|Object pool', 1), R('Burst rate', 2, 16, 10, '/s', 2)],
   (g, rawStrat, rawBurst) => {
@@ -251,6 +251,30 @@ add(
     const deadCount = pool ? 0 : Math.max(1, Math.floor(burst * 0.45));
     const liveCount = pool ? burst : burst - deadCount;
     const tone = pool ? mint : gcMs >= 7.5 ? pink : gold;
+    const scatter = [1, 10, 4, 14, 7, 0, 12, 3, 15, 6, 9, 2, 13, 5, 11, 8];
+    const period = Math.max(3, Math.round(24 / burst));
+    const result = pool
+      ? `Pool · ${burst}/16 active, ${16 - burst} free, 0 GC spikes`
+      : `Spawn/GC · ${burst}/s burst, ${deadCount} dead, ${gcMs.toFixed(1)} ms pause`;
+    if (g.compact) {
+      for (let i = 0; i < 16; i++) {
+        const rank = pool ? i : scatter.indexOf(i);
+        const col = rank < liveCount ? (pool ? mint : gold) : rank < burst ? pink : blue;
+        const x = 15 + (i % 8) * 49, y = 12 + Math.floor(i / 8) * 42;
+        g.r(x, y, 42, 34, fade(col, rank < burst ? 0.25 : 0.06), 7, col, 1.6);
+        if (rank < burst) g.d(x + 21, y + 17, 7, col);
+      }
+      g.txt('Frame time', 16, 124, white, g.labelSize, 'left', 130);
+      for (let i = 0; i < 21; i++) {
+        const spike = !pool && i && i % period === 0;
+        const h = spike ? 15 + gcMs * 3 : 8 + burst * 0.6 + i % 3;
+        g.r(151 + i * 12, 140 - h, 8, h, spike ? pink : pool ? mint : blue, 3);
+      }
+      g.legend([pool ? 'Reused' : 'New', liveCount, pool ? mint : gold],
+        pool ? ['Free slots', 16 - burst, blue] : ['Waiting for cleanup', deadCount, pink],
+        ['Peak pause', gcMs.toFixed(1) + ' ms', tone]);
+      return result;
+    }
 
     frame(
       g,
@@ -272,7 +296,6 @@ add(
       236,
     );
 
-    const scatter = [1, 10, 4, 14, 7, 0, 12, 3, 15, 6, 9, 2, 13, 5, 11, 8];
     const sw = 26;
     const sh = 17;
     const gx = 4;
@@ -304,7 +327,6 @@ add(
     // Bottom-left frame-time graph
     card(g, 18, 105, 256, 35, fade(muted, 0.3), '#0d1424', 7);
     g.txt('Frame ms', 26, 122, muted, 6.8, 'left', 48);
-    const period = Math.max(3, Math.round(24 / burst));
     seq(22, (i) => {
       const bx = 80 + i * 8.4;
       const isSpike = !pool && i > 0 && i % period === 0;
@@ -334,10 +356,9 @@ add(
       100,
     );
 
-    return pool
-      ? `Pool · ${burst}/16 active, ${16 - burst} free, 0 GC spikes`
-      : `Spawn/GC · ${burst}/s burst, ${deadCount} dead, ${gcMs.toFixed(1)} ms pause`;
+    return result;
   },
+  { compact: true },
 );
 
 // 3. Fixed Timestep Loop

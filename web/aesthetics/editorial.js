@@ -232,7 +232,7 @@ add(
   'Bauhaus Style|Primary geometric|Form follows function',
   'Compose balanced tension with pure primary triangles, squares, circles, and black rules',
   'Bauhaus geometric primary shapes form follows function style',
-  'Bauhaus design strips decoration down to elemental geometry and the three primary colors—red, cobalt blue, and cadmium yellow—anchored by crisp black structural rules on warm cream paper. Visual balance comes from asymmetric counter-weight rather than symmetry.',
+  'This Bauhaus-inspired composition uses circles, lines and blocks of primary color to guide the eye. A large shape on one side balances several smaller elements on the other.',
   'Are the primary shapes holding dynamic balance without decorative clutter? Shift the horizontal balance and compare classic vs muted primaries on cream paper.',
   [R('Balance', -40, 40, 0, '%', 5), P('Palette', 'Classic|Muted', 0)],
   (g, rawBal, rawPal) => {
@@ -369,7 +369,7 @@ add(
   'Pair deep jewel backdrops with champagne gold sunbursts and stepped symmetry',
   'Art Deco 1920s geometric luxury sunburst gold frame style',
   'Art Deco celebrates 1920s glamour through crisp bilateral symmetry, stepped architectural corners, radiating sunburst rays, and metallic champagne gold on deep obsidian or emerald grounds. Wide-tracked geometric lettering anchors the center like a brass marquee.',
-  'Does the frame radiate symmetrical energy toward a bold centered plaque? Adjust the sunburst ray count and compare obsidian against emerald backdrops.',
+  'Does the frame draw attention to the centered plaque? Frame the title with a symmetrical sunburst and thin geometric gold lines on the selected dark backdrop.',
   [R('Rays', 8, 20, 14, '', 2), P('Backdrop', 'Obsidian|Emerald', 0)],
   (g, rawRays, rawBg) => {
     const rays = clamp(Math.round(rawRays), 8, 20);
@@ -751,7 +751,7 @@ add(
   'Blend warm linen, natural oak, slender hairlines, and generous breathing room',
   'Japandi Japanese Scandinavian warm minimal linen aesthetic',
   'Japandi fuses Japanese wabi-sabi restraint with Scandinavian warmth and function. Soft linen surfaces, muted oak or cedar accents, stone-toned cards, slender charcoal hairlines, and abundant negative space create calm, tactile clarity.',
-  'Does the layout leave enough quiet linen around each element to feel unhurried? Adjust the warmth from pale oatmeal to sunlit cedar and compare balanced vs generous whitespace.',
+  'Does the layout leave enough quiet space around each element? Pair warm linen and wood tones with simple silhouettes. Use the selected spacing to separate each object from its neighbors.',
   [pct('Warmth', 50), P('Whitespace', 'Balanced|Generous', 1)],
   (g, rawWarmth, rawSpace) => {
     const warmPct = clamp(Math.round(rawWarmth), 0, 100);
@@ -844,7 +844,7 @@ add(
   'Create crisp magazine authority with pure black-and-white rules and oversized serif type',
   'Monochrome editorial magazine black and white high contrast serif',
   'Monochrome Editorial drops color entirely so scale, contrast, and hairline rules carry the page. Oversized serif headlines, tight issue metadata, clean column hairlines, and high-contrast duotone-gray photography evoke classic print magazines.',
-  'How strongly do hairline rules anchor the spread against the serif headline? Flip between paper and noir themes and adjust the rule weight from crisp hairline to bold print bar.',
+  'Do the rules separate sections without competing with the headline? Set a high-contrast serif headline on the chosen monochrome background. Use the selected rule weight to divide the spread.',
   [P('Theme', 'Paper|Noir', 0), R('Rule weight', 1, 3, 1, 'px', 0.5)],
   (g, rawTheme, rawRw) => {
     const noir = idx(rawTheme, 2) === 1;
@@ -948,7 +948,7 @@ add(
       });
       g.r(px, py, pw, ph, null, 0, pal.fg, rw);
 
-      typed(g, 'FIG. 02 — CONCRETE LIGHT STUDY', px, 125, pal.sub, 5.7, 'left', 136, 'DM', 700);
+      typed(g, 'FIG. 02 · CONCRETE LIGHT STUDY', px, 125, pal.sub, 5.7, 'left', 136, 'DM', 700);
       typed(g, rw + 'PX', 394, 125, pal.fg, 5.7, 'right', 32, 'monospace', 700);
       hLine(g, px, 394, 134, pal.fg, rw * 0.75);
     });
@@ -1059,7 +1059,7 @@ add(
 
 // 8. Squircle
 add(
-  'Squircle|Superellipse|Continuous corner curve',
+  'Squircle|Squarish superellipse|Continuous corner curve',
   'Compare a smooth superellipse curve against a circular border-radius corner',
   'Squircle superellipse continuous corner curve vs border-radius',
   'A squircle is a superellipse defined by |x/a|ⁿ + |y/b|ⁿ = 1 (typically n ≈ 4–5). Unlike a standard CSS border-radius whose curvature snaps abruptly where straight edges meet a circular arc (G1), a squircle eases curvature continuously along the entire edge (G2).',

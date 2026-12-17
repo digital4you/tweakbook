@@ -966,7 +966,7 @@ add(
     // Header strip
     g.r(20, 16, 380, 22, '#0b1020', 5, fade(csp ? mint : pink, 0.65), 1);
     g.txt(
-      csp ? "CSP: script-src 'self' 'nonce-x9'" : 'CSP: (none — unrestricted)',
+      csp ? "CSP: script-src 'self' 'nonce-x9'" : 'CSP: (none · unrestricted)',
       28,
       27,
       csp ? mint : pink,

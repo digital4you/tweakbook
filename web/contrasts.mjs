@@ -15,7 +15,7 @@ canonical-url|http-redirects|A canonical tag hints which duplicate URL to index;
 canonical-url|noindex-directive|Canonical merges duplicate pages into one preferred URL; noindex removes a page from search results entirely.|consolidating near-duplicate URLs and signals|keeping thank-you, admin, or private pages out of search
 noindex-directive|robots-txt|Noindex tells crawlers to drop a crawled URL from the index; robots.txt blocks them from crawling it at all.|deindexing a page crawlers must still read first|saving crawl budget on useless directories or endpoints
 largest-contentful-paint|time-to-first-byte|LCP measures when the main visible element finishes rendering; TTFB measures how fast the first byte arrives.|diagnosing slow hero images, fonts, or render blocking|diagnosing slow servers, queries, or cache misses
-cumulative-layout-shift|layout-shift|Layout shift is a single unexpected move of visible content; CLS is the metric summing those shifts.|scoring overall visual stability across a page visit|pinpointing one late element pushing text aside
+cumulative-layout-shift|layout-shift|A layout shift is one movement of visible content. CLS is the largest sum of unexpected shift scores in a session window during a visit.|scoring overall visual stability across a page visit|pinpointing one late element pushing text aside
 internal-linking|backlink-profile|Internal links connect pages inside your own site; a backlink profile is links pointing in from other domains.|routing crawlers, readers, and authority within a site|measuring external trust, mentions, and referrals
 xml-sitemap|crawl-depth|An XML sitemap lists URLs directly for crawlers; crawl depth counts clicks needed from the home page.|helping bots discover fresh, deep, or isolated URLs|keeping key pages reachable in just a few clicks
 title-tag|meta-description|The title tag sets the clickable headline and directly aids ranking; the meta description summarizes it.|signaling page topic and primary query to search|writing compelling copy that earns more clicks
@@ -28,7 +28,7 @@ fixed-window-rate-limiting|token-bucket|Fixed window resets quota at clock bound
 canary-release|blue-green-deployment|Canary shifts a small slice of traffic first to watch errors; blue-green flips all traffic between two stacks.|verifying risky changes on real users incrementally|instant full cutover with fast rollback to standby
 eventual-consistency|linearizability|Eventual consistency converges after a delay; linearizability guarantees every read sees the latest write.|high availability across regions when brief lag is okay|balances, locks, and inventory requiring strict order
 cache-aside|cache-stampede|Cache-aside loads missing keys into cache on demand; a cache stampede is many callers rebuilding one at once.|explicit application-level read caching with fallback|diagnosing load spikes when a popular key expires
-memoization|dynamic-programming|Memoization caches top-down recursive subcalls on demand; dynamic programming builds bottom-up in table order.|sparse subproblems when recursion reads most clearly|dense subproblems needing tight memory and no recursion
+memoization|dynamic-programming|Memoization caches results by input. Dynamic programming solves overlapping subproblems using a recurrence, either top-down with memoization or bottom-up with a table.|reusing results for repeated calls with the same inputs|defining subproblems, base cases and how to combine their answers
 breadth-first-search|depth-first-search|BFS explores graphs layer by layer with a queue; DFS follows one branch to its end before backtracking.|shortest path in unweighted graphs or nearest neighbor|cycle checks, backtracking, and topological ordering
 a-pathfinding|dijkstras-algorithm|A* adds a heuristic aiming toward one goal; Dijkstra expands uniformly to find shortest paths everywhere.|fast single-target navigation with an admissible guide|multi-target distance maps or graphs with no heuristic
 a-pathfinding|greedy-best-first-search|A* balances distance traveled with estimated remaining cost; greedy best-first chases only the estimate.|guaranteed shortest paths with smart pruning|fast approximate paths where optimality is optional
@@ -165,7 +165,7 @@ export const antiPatterns = {
   'soft-404': ['http-redirects', 'noindex-directive'],
   'orphan-pages': ['internal-linking', 'xml-sitemap', 'topic-clusters'],
   'keyword-cannibalization': ['canonical-url', 'http-redirects', 'topic-clusters'],
-  'index-bloat': ['noindex-directive', 'canonical-url', 'robots-txt'],
+  'index-bloat': ['noindex-directive', 'canonical-url'],
   'thin-content': ['topic-clusters', 'answer-first-formatting', 'noindex-directive'],
   'keyword-stuffing': ['anchor-text', 'concrete-language', 'audience-design'],
   'simpsons-paradox': ['cohort-analysis', 'small-multiples'],

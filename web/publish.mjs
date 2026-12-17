@@ -106,11 +106,7 @@ function reading(data, area, item) {
         .join('')
     );
   }
-  const lab = labs.get(item.id);
-  const example = lab.prompt ? lab.prompt(...lab.fields.map((f) => f.start)) : item.apply;
-  const fields = lab.fields
-    .map((f) => '<li>' + escape(f.name) + ' = ' + escape(fmt(f, f.start)) + '</li>')
-    .join('');
+  const example = examplePrompt(item, initial(item.id));
   const byId = new Map(concepts.map((c) => [c.id, c]));
   const related = [
     ...new Set([
@@ -128,7 +124,7 @@ function reading(data, area, item) {
       return (
         '<li><strong>' +
         link(conceptPath(other.id), other.title) +
-        '</strong> — ' +
+        '</strong> · ' +
         escape(difference) +
         ' <em>(Use ' +
         escape(item.title) +
@@ -150,7 +146,7 @@ function reading(data, area, item) {
     ${item.aliases?.length ? '<p>Also called ' + escape(item.aliases.join(' or ')) + '</p>' : ''}
     ${item.kind === 'anti-pattern' && fixes.length ? '<h2>Usually fixed with</h2><div class="directory">' + links(fixes) + '</div>' : ''}
     <h2>Example request</h2><p>${escape(item.description)}</p>
-    <h2>Example prompt</h2><p>${escape(example)}</p><ul>${fields}</ul>
+    <h2>Example prompt</h2><p>${escape(example).replaceAll('\n', '<br>')}</p>
     <h2>Check the result</h2><p>${escape(item.check)}</p>
     ${contrasts ? '<h2>Don’t confuse with</h2><ul>' + contrasts + '</ul>' : ''}
     ${related.length ? '<h2>Related concepts</h2><div class="directory">' + links(related) + '</div>' : ''}`;

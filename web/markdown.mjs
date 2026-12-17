@@ -48,7 +48,7 @@ function conceptPage(c, areaName, siblings, resources, byId) {
     .map(([otherId, difference, useThis, useOther]) => {
       const other = byId.get(otherId);
       return other
-        ? `**${conceptLink(other)}** — ${difference} *(Use ${c.title}: ${stripDot(useThis)}. Use ${other.title}: ${stripDot(useOther)}.)*`
+        ? `**${conceptLink(other)}** · ${difference} *(Use ${c.title}: ${stripDot(useThis)}. Use ${other.title}: ${stripDot(useOther)}.)*`
         : null;
     })
     .filter(Boolean);
@@ -106,7 +106,7 @@ export function skillGuide({ concepts, disciplines }) {
   const counts = new Map();
   for (const c of concepts) counts.set(c.area, (counts.get(c.area) || 0) + 1);
   const disciplineList = Object.entries(disciplines).map(
-    ([area, [name]]) => `\`${area}\` — ${name} (${counts.get(area) || 0})`,
+    ([area, [name]]) => `\`${area}\` · ${name} (${counts.get(area) || 0})`,
   );
   return (
     [
@@ -127,17 +127,17 @@ export function skillGuide({ concepts, disciplines }) {
       '',
       '## How to query (lowest token cost first)',
       '',
-      '1. **Local MCP server** (`bun bin/tweakbook-mcp.mjs`) — structured stdio tools `tweakbook_search`, `tweakbook_get`, `tweakbook_compare`, `tweakbook_translate_prompt`, and `tweakbook_list_disciplines`.',
-      '2. **Local CLI** — `bun bin/tweakbook.mjs find "..." --json`, `get <id>`, `compare <a> <b>`, and `translate "..."`.',
-      `3. **Hosted JSON index** — [catalog.json](${origin}/catalog.json) returns all concepts, fields, aliases, \`kind\`, \`solved_by\`, \`contrasts\`, and \`md_url\` in one structured payload.`,
-      `4. **Hosted Markdown** — start at [index.md](${origin}/index.md) and drill into discipline and concept \`index.md\` pages, or fetch the full single-file [llms.txt](${origin}/llms.txt).`,
+      '1. **Local MCP server** (`bun bin/tweakbook-mcp.mjs`) · structured stdio tools `tweakbook_search`, `tweakbook_get`, `tweakbook_compare`, `tweakbook_translate_prompt`, and `tweakbook_list_disciplines`.',
+      '2. **Local CLI** · `bun bin/tweakbook.mjs find "..." --json`, `get <id>`, `compare <a> <b>`, and `translate "..."`.',
+      `3. **Hosted JSON index** · [catalog.json](${origin}/catalog.json) returns all concepts, fields, aliases, \`kind\`, \`solved_by\`, \`contrasts\`, and \`md_url\` in one structured payload.`,
+      `4. **Hosted Markdown** · start at [index.md](${origin}/index.md) and drill into discipline and concept \`index.md\` pages, or fetch the full single-file [llms.txt](${origin}/llms.txt).`,
       '',
       '## Workflow',
       '',
-      '1. **Resolve** — search the user’s wording (or run `translate` on a multi-part request) to map symptoms and adjectives to canonical concept IDs.',
-      '2. **Disambiguate** — inspect `contrasts` so you pick the right technique over a close neighbor, and inspect `solved_by` whenever `kind` is `anti-pattern`.',
-      '3. **Parameterize** — fetch the concept with `get`, adjust its tweakable fields to fit the user’s context, and keep values within valid ranges/options.',
-      '4. **Cite** — name the canonical term(s) and include the interactive Tweakbook link (`url`) so the user can inspect and tweak the settings directly.',
+      '1. **Resolve** · search the user’s wording (or run `translate` on a multi-part request) to map symptoms and adjectives to canonical concept IDs.',
+      '2. **Disambiguate** · inspect `contrasts` so you pick the right technique over a close neighbor, and inspect `solved_by` whenever `kind` is `anti-pattern`.',
+      '3. **Parameterize** · fetch the concept with `get`, adjust its tweakable fields to fit the user’s context, and keep values within valid ranges/options.',
+      '4. **Cite** · name the canonical term(s) and include the interactive Tweakbook link (`url`) so the user can inspect and tweak the settings directly.',
       '',
       '## Disciplines',
       '',

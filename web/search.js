@@ -1,4 +1,4 @@
-import { clarify, combine } from './intents.js';
+import { clarify, combine, cueIds } from './intents.js';
 import soundCategories from './explorations/ucs.json';
 export const normalize = (s) =>
   s
@@ -9,6 +9,31 @@ export const normalize = (s) =>
     .replace(/[’']/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
+
+// Keep punctuation until the scope of an exclusion is known. In a list,
+// "and" continues an exclusion unless a new instruction follows it.
+function splitIntent(input) {
+  const marker =
+    /\b(?:without|avoid(?:ing)?|no(?!\s+(?:more|longer)\b)|never|do not|don['’]?t|not(?!\s+only\b)|disable|turn off|skip|exclude|remove|instead of|except for)\b/i;
+  if (!marker.test(input)) return { positive: input, exclusions: [] };
+  const positive = [],
+    exclusions = [];
+  for (const clause of input.split(
+    /[;!?\n]+|[.,](?!\d)|\b(?:but|then|instead use|and (?=(?:use|add|keep|make|show|include|enable|apply|give|let|allow)\b))\b/i,
+  )) {
+    const [head, ...rest] = clause.split(marker);
+    if (head.trim()) positive.push(head.trim());
+    for (const part of rest) {
+      for (const term of part.split(/\b(?:or|and|nor)\b/i)) {
+        const phrase = term
+          .trim()
+          .replace(/^(?:(?:use|using|add|adding|include|show|enable|apply|want|any|a|an|the)\s+)+/i, '');
+        if (phrase && !/^(?:a|an|the|any)$/i.test(phrase)) exclusions.push(phrase);
+      }
+    }
+  }
+  return { positive: positive.join(', '), exclusions };
+}
 
 const categoryNames = new Set(
   soundCategories.flatMap(([code, group, type]) => [normalize(code), normalize(group + ' ' + type)]),
@@ -222,7 +247,7 @@ export function createSearch({ concepts, disciplines, resources, sheets }, model
   };
   for (const c of [...concepts, ...resources, ...sheets]) {
     const title = normalize(c.title),
-      aliases = [...(c.aliases || []), ...(c.shortNames || [])].map(normalize);
+      aliases = (c.aliases || []).map(normalize);
     names.set(c, {
       title,
       aliases,
@@ -346,8 +371,79 @@ export function createSearch({ concepts, disciplines, resources, sheets }, model
     }
     return { items, match: describe ? best.item : null, previews };
   }
-  rank.useModel = (next) => {
+  function intent(source, raw) {
+    const query = normalize(raw);
+    const split = splitIntent(raw);
+    const excluded = new Set(),
+      remedies = new Set();
+    const unchanged = { positive: raw, exclusions: [], excluded, remedies };
+    if (
+      !split.exclusions.length ||
+      source.some((c) => {
+        const n = names.get(c);
+        return (
+          n.title === query || n.aliases.includes(query) || n.phrase === query || n.alternative === query
+        );
+      })
+    )
+      return unchanged;
+    for (const phrase of split.exclusions) {
+      const term = normalize(phrase).replace(/\b(effects|animations|ripples|springs)\b/g, (word) =>
+        word.slice(0, -1),
+      );
+      const broadMotion = /^(animation|motion|movement)$/.test(term);
+      const text = ' ' + term + ' ';
+      for (const c of source) {
+        const { title, aliases } = names.get(c);
+        const named = [title, ...aliases].some(
+          (name) => name === term || (name.includes(' ') && text.includes(' ' + name + ' ')),
+        );
+        const effect =
+          (c.id === 'parallax-scrolling' && /\bparallax\b/.test(term)) ||
+          (c.id === 'ripple-effect' && /\bripple\b/.test(term)) ||
+          (c.id === 'tracking' && /\bletters?\b/.test(term) && /\b(spacing|spaced|apart)\b/.test(term)) ||
+          (c.id === 'spring-motion' && /\b(spring|springy|bounce)\b/.test(term));
+        const motion =
+          c.area === 'motion' || ['ripple-effect', 'parallax-scrolling', 'button-wiggle'].includes(c.id);
+        if (!named && !effect && !(broadMotion && motion && c.id !== 'reduced-motion')) continue;
+        if (c.kind === 'anti-pattern') remedies.add(c);
+        else excluded.add(c);
+      }
+    }
+    // A symptom like “avoid recalculating identical inputs” describes
+    // a problem. The whole sentence helps locate a solution.
+    if (
+      !excluded.size &&
+      !remedies.size &&
+      !/\b(?:never|turn off|disable|don['’]?t use|do not use)\b/i.test(raw)
+    )
+      return unchanged;
+    return { ...split, excluded, remedies };
+  }
+  function search(source, raw, facet = '') {
+    const { positive, exclusions, excluded, remedies } = intent(source, raw);
+    const remaining = normalize(positive);
+    if (!exclusions.length) return rank(source, remaining, facet);
+    const available = source.filter((c) => !excluded.has(c));
+    // A noun left over after stripping a constraint is weak evidence.
+    // Retain named effects and short phrases that express a specific action.
+    const subject = remaining.replace(/^(?:please )?(?:use|add|show|apply|include) (?:an? |the )?/, '');
+    const meaningful =
+      terms(remaining).length >= 3 ||
+      /\b(bigger|smaller|faster|slower|lighter|darker)\b/.test(remaining) ||
+      cueIds(remaining).length ||
+      available.some((c) => {
+        const { title, aliases } = names.get(c);
+        return title === subject || aliases.includes(subject);
+      });
+    const result = meaningful ? rank(available, remaining, facet) : { items: [], previews: [], match: null };
+    if (!remedies.size) return result;
+    const items = [...new Set([...remedies, ...result.items])];
+    return { ...result, items, previews: items.slice(0, 3), match: result.match || items[0] };
+  }
+  search.intent = intent;
+  search.useModel = (next) => {
     model = next;
   };
-  return rank;
+  return search;
 }

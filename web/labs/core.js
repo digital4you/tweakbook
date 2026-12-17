@@ -159,11 +159,13 @@ export function stage(canvas, accent, seed = 127) {
   ctx.lineJoin = 'round';
   return { canvas, ctx, accent, rand, r, d, p, txt, wrap, grad, glow, arrow, box, plot, flow, bars };
 }
-export function render(canvas, c, color, values, t = 0.6) {
+export function render(canvas, c, color, values, t = 0.6, layout) {
   const ctx = canvas.getContext('2d');
   ctx.save();
   try {
-    return labs.get(c.id).draw(stage(canvas, color), ...values, t, c.id);
+    const g = stage(canvas, color);
+    if (layout) Object.assign(g, layout);
+    return labs.get(c.id).draw(g, ...values, t, c.id);
   } finally {
     ctx.restore();
   }

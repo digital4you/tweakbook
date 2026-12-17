@@ -471,7 +471,7 @@ add(
   'Skeuomorphism|Realistic UI|Physical metaphor UI',
   'Physical textures, beveled glossy buttons, and analog hardware gauges',
   'Recreate Skeuomorphism brushed metal and glossy beveled controls',
-  'Skeuomorphism borrows real-world materials, lighting, and mechanical metaphors—such as brushed metal, stitched leather, glass-covered gauges, and beveled switches—so controls communicate how they work through familiar physical affordances.',
+  'Skeuomorphism gives digital controls the appearance of familiar physical objects. Highlights, shadows and material textures make a switch look pressable or a dial look ready to turn.',
   'Need unmistakable tactile affordance inspired by real instruments or craft? Match material grain, consistent top-down bevel lighting, recessed wells, and restrained specular gloss.',
   [pct('Gloss & bevel', 70), P('Material', 'Brushed metal|Warm leather', 0)],
   (g, rawGloss, rawMat) => {
@@ -804,7 +804,7 @@ add(
   'Bento UI|Bento grid|Modular tile layout',
   'Asymmetric rounded grid tiles tied together by one uniform gutter and radius',
   'Arrange a dashboard using a Bento UI modular grid layout',
-  'Bento UI organizes varied highlights—metrics, sparklines, avatars, icons, and status bars—into a tight asymmetric mosaic of rounded tiles. A single consistent gutter width and shared corner radius keep heterogeneous content feeling calm and cohesive.',
+  'Bento UI groups information in a grid of rounded tiles. Larger tiles draw attention to important content while shared spacing and aligned edges make the whole group easy to scan.',
   'Grouping several unrelated summary widgets on one screen? Lock every tile to a shared outer margin, uniform inner gap, and matched corner radius, then give one hero tile the largest span.',
   [R('Gap', 4, 14, 8, 'px', 2), R('Radius', 4, 22, 12, 'px', 2)],
   (g, rawGap, rawRad) => {

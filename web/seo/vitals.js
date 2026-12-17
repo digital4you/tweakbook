@@ -111,7 +111,7 @@ add(
   'Interaction to Next Paint|INP|input responsiveness',
   'Track the full delay from a user click to the next painted frame',
   'Fix sluggish button clicks by lowering INP below 200 ms',
-  'Interaction to Next Paint measures the latency between a user input and the next visual update: input delay waiting for the main thread, event handler processing, and presentation work.',
+  'Interaction to Next Paint (INP) reports one of the slowest interactions during a visit, ignoring some outliers on busy pages. Each click, tap or key press includes input delay, event processing and time to paint the next frame. This example models one interaction.',
   'Does the click produce a visible frame within 200 ms? Break up long event handlers and defer non-urgent rendering so interactions stay responsive.',
   [R('Input + render', 20, 260, 70, 'ms', 10), R('Event handler', 20, 440, 110, 'ms', 10)],
   (g, overhead, handler) => {
@@ -192,12 +192,20 @@ add(
 add(
   'Cumulative Layout Shift|CLS|visual stability score',
   'Stop late-loading banners from jumping page content downward',
-  'Compute CLS from impact fraction and distance fraction',
-  'Cumulative Layout Shift multiplies the viewport fraction affected by an unexpected move (impact) by the fraction it traveled (distance). Keeping CLS at or below 0.1 prevents mis-clicks.',
-  'Does every late-loading banner or image stay within CLS 0.1? Reserve explicit aspect ratios or slot heights so content never shifts downward mid-read.',
-  [R('Impact fraction', 0.1, 0.9, 0.4, '', 0.05), R('Distance fraction', 0.0, 0.6, 0.2, '', 0.05)],
-  (g, impact, dist) => {
-    const cls = round(impact * dist);
+  'Compute CLS from impact, distance and the time between unexpected shifts',
+  'Cumulative Layout Shift (CLS) measures visual instability. Each unexpected shift scores the affected fraction of the viewport times the distance fraction. Shifts less than a second apart form windows up to five seconds long. The largest window total is CLS. Try changing the gap between two equal shifts.',
+  'Does the worst window stay at or below 0.1? Reserve space for images and banners before they load. Measure unexpected shifts across the visit and aim for CLS at or below 0.1.',
+  [
+    R('Impact fraction', 0.1, 0.9, 0.4, '', 0.05),
+    R('Distance fraction', 0, 0.6, 0.2, '', 0.05),
+    R('Gap between shifts', 0.1, 3, 0.5, 's', 0.1),
+  ],
+  (g, impact, dist, gap) => {
+    // Both fractions step by 0.05. Score in ten-thousandths to avoid
+    // rounding across a grade boundary, including exact 0.10 and 0.25.
+    const shift = Math.round(impact * dist * 10000) / 10000;
+    const joined = gap < 1;
+    const cls = joined ? shift * 2 : shift;
     const [tone, verdict] = grade(cls, 0.1, 0.25);
     card(g, 20, 10, 98, 138, fade(muted, 0.55), '#111829', 12);
     g.r(56, 15, 26, 3.5, fade(muted, 0.4), 2);
@@ -210,7 +218,7 @@ add(
     g.r(31, vy + 2, 76, cardH, null, 4, fade(blue, 0.45), 1);
     if (distH >= 8) {
       g.r(31, vy + 2, 76, distH - 2, fade(pink, 0.8), 3);
-      if (distH >= 15) g.txt('AD BANNER', 69, vy + 1 + distH / 2, ink, 7.5, 'center', 70);
+      if (distH >= 15 && !g.compact) g.txt('AD BANNER', 69, vy + 1 + distH / 2, ink, 7.5, 'center', 70);
     }
     const afterY = Math.min(vy + vh - cardH, vy + 2 + distH);
     g.r(31, afterY, 76, cardH, '#253554', 4, blue, 1);
@@ -219,43 +227,27 @@ add(
     if (distH >= 6) g.arrow(123, vy + 4, 123, afterY + 2, pink);
     else g.txt('0', 124, vy + 12, mint, 9);
     card(g, 138, 10, 268, 138, fade(muted, 0.4), '#182136', 8);
-    g.txt('CLS = impact × distance', 152, 26, muted, 10.5, 'left', 200);
-    pill(g, 152, 39, 60, 28, impact.toFixed(2), fade(gold, 0.2), gold, 13, fade(gold, 0.6));
-    g.txt('×', 221, 53, white, 14);
-    pill(g, 230, 39, 60, 28, dist.toFixed(2), fade(pink, 0.2), pink, 13, fade(pink, 0.6));
-    g.txt('=', 299, 53, white, 14);
-    pill(g, 308, 39, 84, 28, cls.toFixed(2), tone, ink, 14);
-    pill(g, 308, 72, 84, 16, verdict, fade(tone, 0.2), tone, 8.5, fade(tone, 0.6));
-    g.txt('Impact region', 152, 79, gold, 8.5, 'left', 74);
-    g.txt('Shift arrow', 230, 79, pink, 8.5, 'left', 68);
-    const gx = 152;
-    const gw = 240;
-    const maxC = 0.54;
-    const cx = (v) => gx + (clamp(v, 0, maxC) / maxC) * gw;
-    g.r(gx, 104, cx(0.1) - gx, 12, mint, 4);
-    g.r(cx(0.1), 104, cx(0.25) - cx(0.1), 12, gold, 2);
-    g.r(cx(0.25), 104, gx + gw - cx(0.25), 12, pink, 4);
-    const mx = cx(cls);
-    g.p(
-      [
-        [mx, 102],
-        [mx - 5, 94],
-        [mx + 5, 94],
-      ],
-      white,
-      0,
-    );
-    g.txt('0', gx, 126, muted, 9);
-    g.txt('0.10', cx(0.1), 126, mint, 9);
-    g.txt('0.25', cx(0.25), 126, gold, 9);
-    g.txt('0.54', gx + gw, 126, pink, 9);
-    g.txt('Gold box = union area · arrow = shift', 272, 140, muted, 8.5);
-    return impact.toFixed(2) + ' × ' + dist.toFixed(2) + ' = CLS ' + cls.toFixed(2) + ' · ' + verdict;
+    if (g.compact) {
+      g.legend(['Impact', impact, gold], ['Distance', dist, pink], ['Each shift', impact + ' × ' + dist + ' = ' + shift, blue]);
+      g.txt(joined ? 'One window' : 'Two windows', 272, 30, white, g.labelSize);
+    } else g.txt('Each shift   ' + impact + ' × ' + dist + ' = ' + shift, 272, 28, white, 15, 'center', 232);
+    const x2 = 255 + gap * 33;
+    g.p([[188, 73], [x2, 73]], muted, 2, [3, 3]);
+    if (joined) g.r(149, 51, x2 - 110, 44, fade(tone, 0.16), 9, tone);
+    for (const x of [188, x2]) {
+      if (!joined) g.r(x - 39, 51, 78, 44, fade(tone, 0.16), 9, tone);
+      pill(g, x - 32, 59, 64, 28, shift, '#101727', tone, g.compact ? g.labelSize : 15);
+    }
+    g.txt(gap + ' s gap', 272, g.compact ? 119 : 108, muted, g.compact ? g.labelSize : 13);
+    if (!g.compact) g.txt(joined ? 'One window · add both' : 'Two windows · tied', 272, 130, tone, 14);
+    return (joined ? shift + ' + ' + shift : 'max(' + shift + ', ' + shift + ')') + ' = CLS ' + cls + ' · ' + verdict;
   },
   {
+    compact: true,
     actions: [
-      ['No shift (0.00)', (a) => [a, 0]],
-      ['Big jump (0.24)', [0.6, 0.4]],
+      ['Same window', [0.4, 0.2, 0.5]],
+      ['Separate windows', [0.4, 0.2, 2]],
+      ['Reserve space', (a) => [a, 0]],
     ],
     links: 'layout-shift skeleton-loading aspect-ratio',
   },
@@ -338,18 +330,34 @@ add(
   'Critical Rendering Path|render-blocking resources|FCP|First Contentful Paint',
   'Remove blocking scripts and CSS that stall the first paint',
   'Speed up First Contentful Paint by deferring JS and inlining CSS',
-  'The critical rendering path is the chain of bytes—HTML, CSS and synchronous JavaScript—a browser must download and parse before painting the first pixel.',
-  'Are synchronous scripts or full stylesheets stalling first paint? Inline above-the-fold critical CSS and mark non-essential scripts defer so paint happens earlier.',
-  [R('Blocking scripts', 0, 4, 2), P('CSS strategy', 'Full blocking CSS|Inline critical CSS')],
-  (g, scripts, inlineCss) => {
+  'The critical rendering path is the work a browser must finish before it can draw a page. First Contentful Paint (FCP) records when text or an image first appears. This simplified timeline adds blocking work in sequence. FCP is good up to 1.8 s and poor above 3 s.',
+  'Are synchronous scripts or full stylesheets stalling first paint? Inline only essential above-the-fold styles where practical and defer nonessential scripts. Measure FCP again and aim for 1.8 seconds or less.',
+  [R('Blocking scripts', 0, 4, 2), P('CSS strategy', 'Full blocking CSS|Inline critical CSS'), R('Time per script', 100, 760, 260, 'ms', 20)],
+  (g, scripts, inlineCss, jsMs) => {
     const htmlMs = 180;
     const cssMs = inlineCss ? 80 : 420;
-    const jsMs = 260;
     const fcp = htmlMs + cssMs + scripts * jsMs;
-    const [tone, verdict] = grade(fcp, 800, 1200);
+    const [tone, verdict] = grade(fcp, 1800, 3000);
+    if (g.compact) {
+      const px = ms => 18 + ms * 0.1;
+      g.txt('FCP   ' + fcp + ' ms', 18, 24, white, g.labelSize, 'left');
+      g.txt(verdict, 398, 24, tone, g.labelSize, 'right');
+      g.r(18, 52, 380, 38, '#252f48', 5);
+      g.r(18, 52, htmlMs * 0.1, 38, blue, 3);
+      g.r(px(htmlMs), 52, cssMs * 0.1, 38, lilac, 3);
+      for (let i = 0; i < scripts; i++) g.r(px(htmlMs + cssMs + i * jsMs), 52, jsMs * 0.1 - 1, 38, gold, 3);
+      g.p([[px(fcp), 46], [px(fcp), 96]], white, 3);
+      for (const [ms, color] of [[1800, mint], [3000, pink]]) {
+        g.r(px(ms), 96, 2, 10, color);
+        g.txt(ms / 1000 + ' s', px(ms), 125, color, g.labelSize);
+      }
+      g.legend(['HTML', htmlMs + ' ms', blue], [inlineCss ? 'Inline CSS' : 'Full CSS', cssMs + ' ms', lilac],
+        ['Scripts', scripts + ' × ' + jsMs + ' ms', gold]);
+      return fcp + ' ms FCP · ' + verdict + ' · ' + scripts + ' blocking scripts';
+    }
     const x0 = 64;
-    const w = 334;
-    const maxMs = 1900;
+    const w = 304;
+    const maxMs = 3800;
     const px = (ms) => x0 + (ms / maxMs) * w;
     pill(g, 266, 10, 134, 19, 'FCP ' + fcp + ' ms · ' + verdict, tone, ink, 9);
     g.txt(inlineCss ? 'Inline critical CSS (80 ms)' : 'Full CSS (420 ms)', 14, 19, inlineCss ? mint : pink, 9.5, 'left', 220);
@@ -380,16 +388,18 @@ add(
       tone,
       2,
     );
-    g.txt('First Paint', clamp(fx, 96, 368), 137, tone, 8.5);
-    for (const t of [0, 500, 1000, 1500]) {
-      g.txt(t + ' ms', px(t), 147, muted, 8.5);
+    g.txt('FCP', fx, 134, tone, 10);
+    for (const t of [0, 900, 1800, 2400, 3000, 3800]) {
+      g.txt(t + ' ms', px(t), 147, t === 1800 ? mint : t === 3000 ? gold : muted, 9);
     }
-    return fcp + ' ms FCP · ' + scripts + ' blocking JS · ' + (inlineCss ? 'inline CSS' : 'full CSS');
+    return fcp + ' ms FCP · ' + verdict + ' · ' + scripts + ' blocking scripts';
   },
   {
+    compact: true,
     actions: [
       ['Toggle inline CSS', (a, b) => [a, 1 - b]],
       ['Defer all JS', (_, b) => [0, b]],
+      ['Slow scripts', [4, 0, 680]],
     ],
     links: 'largest-contentful-paint resource-hints font-display',
   },

@@ -189,7 +189,7 @@ add(
     if (!rev) {
       pill(g, 28, 114, 78, 18, 'Reverse: off', fade(muted, 0.16), muted, 7.4);
       dashArrow(g, 388, 123, 112, 123, fade(muted, 0.4), 1.2, 5);
-      pill(g, 158, 114, 186, 18, 'Forward pass only — test reverse', '#131b2e', muted, 7.4, fade(muted, 0.35));
+      pill(g, 158, 114, 186, 18, 'Forward pass only · test reverse', '#131b2e', muted, 7.4, fade(muted, 0.35));
     } else if (!enc) {
       pill(g, 28, 114, 74, 18, '✗ Blocked', pink, ink, 7.6);
       dashLine(g, 302, 123, 290, 123, fade(pink, 0.65), 1.3, [3, 2]);
@@ -602,12 +602,12 @@ add(
       184,
       19,
       valid
-        ? '✓ Verified — intact & authentic'
+        ? '✓ Verified · intact & authentic'
         : tampered && wrongKey
-          ? '✗ Rejected — tampered & bad key'
+          ? '✗ Rejected · tampered & bad key'
           : tampered
-            ? '✗ Rejected — payload tampered'
-            : '✗ Rejected — wrong key',
+            ? '✗ Rejected · payload tampered'
+            : '✗ Rejected · wrong key',
       vTone,
       ink,
       7.4,
@@ -661,8 +661,8 @@ add(
     if (valid) return 'HMAC · tags match (a7c1f8), message verified';
     if (tampered && wrongKey) return 'HMAC · rejected (tampered body & wrong secret)';
     return tampered
-      ? 'HMAC · rejected — tampered body shifts tag to 3d84e1'
-      : 'HMAC · rejected — wrong secret produces c5127a';
+      ? 'HMAC · rejected · tampered body shifts tag to 3d84e1'
+      : 'HMAC · rejected · wrong secret produces c5127a';
   },
   {
     tip: 'Click the transit wire to tamper the payload, or click Receiver to swap its secret.',
@@ -752,10 +752,10 @@ add(
     );
 
     if (ok) return 'Ed25519 · clean file verified with Alice’s public key';
-    if (mod && wrongKey) return 'Ed25519 · invalid — modified byte and wrong key';
+    if (mod && wrongKey) return 'Ed25519 · invalid · modified byte and wrong key';
     return mod
-      ? 'Ed25519 · invalid — 1-byte change broke the signature'
-      : 'Ed25519 · invalid — signature does not match this key';
+      ? 'Ed25519 · invalid · 1-byte change broke the signature'
+      : 'Ed25519 · invalid · signature does not match this key';
   },
   {
     tip: 'Click the published bundle to flip 1 byte, or click Verifier to swap the public key.',
@@ -775,7 +775,7 @@ add(
   'Authenticated Encryption|AES-GCM|AEAD|nonce reuse',
   'Combine encryption and tamper detection while never reusing a nonce',
   'Use AEAD AES-GCM with unique nonces to stop ciphertext tampering',
-  'Authenticated encryption with associated data (AEAD) such as AES-GCM encrypts plaintext and attaches an integrity tag in one step. Unlike unauthenticated CBC, AEAD rejects flipped bits before returning data — but reusing a nonce with the same key breaks confidentiality and authenticity.',
+  'Authenticated encryption protects the contents of a message and lets the recipient verify its integrity before accepting it. AES-GCM uses an authentication tag and requires a unique nonce for each message under a given key.',
   'Are you using an AEAD mode with a guaranteed-unique nonce per message? Default to AES-256-GCM or ChaCha20-Poly1305 and never reuse a nonce under the same key.',
   [P('Mode', 'Unauthenticated (CBC)|AEAD (AES-GCM)', 1), P('Condition', 'Clean|Bit-flipped ciphertext|Nonce reused!', 1)],
   (g, rawMode, rawCond) => {
@@ -849,11 +849,11 @@ add(
       oTone = pink;
       badge = 'CORRUPT!';
       headline = 'Silent corruption: "pay $99"';
-      detail = 'CBC has no tag — flipped bits silently change plaintext!';
+      detail = 'CBC has no tag · flipped bits silently change plaintext!';
     } else if (!aead && cond === 2) {
       oTone = pink;
       badge = 'LEAKS!';
-      headline = 'IV reused — matching blocks leak';
+      headline = 'IV reused · matching blocks leak';
       detail = 'Identical prefixes yield identical ciphertext under CBC.';
     } else if (aead && cond === 0) {
       oTone = mint;

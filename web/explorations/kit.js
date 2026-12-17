@@ -29,13 +29,17 @@ export function collection(area, topic) {
         clip(g, 0, 0, 420, 155, () => {
           text = draw(g, ...values);
         });
-        footer(g, text);
+        if (!g.hideFooter) footer(g, text);
         return text;
       },
       point,
       options.actions,
       options.custom,
     );
+    model.collection = true;
+    model.dense = ['web', 'security', 'seo', 'growth', 'gamedev', 'aesthetics'].includes(area);
+    model.compact = options.compact;
+    model.prompt = options.prompt;
     const study = add(title, description, definition, apply, model, options.links);
     study.query = query;
     if (aliases.length) study.aliases = aliases;

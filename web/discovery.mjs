@@ -199,7 +199,7 @@ structured-data|add hidden JSON-LD markup so Google understands recipes, FAQs or
 open-graph-tags|control the image and preview card when someone shares a link in Slack or X|stop pasted links from showing a blank box or wrong headline|Meta properties specify the exact title, summary and thumbnail for social unfurls.|Blog posts, docs, launches and shareable tool pages|Untagged links look bare or grab an awkward random icon when shared in chat.|structured-data meta-description
 largest-contentful-paint|how long until the main hero image or headline actually finishes showing|measure when a page feels visibly loaded to a real visitor|Tracks the render timestamp of the biggest image or text block inside the viewport.|Performance audits, hero banners and Core Web Vitals|Slow heroes or blocking scripts leave visitors staring at an almost blank screen.|time-to-first-byte critical-rendering-path
 interaction-to-next-paint|the page feels frozen for a moment after clicking a button or menu|measure the lag between user input and the next visual update|Captures the slowest end-to-end delay from tap or keypress through the painted frame.|Heavy interactive apps, filters and Core Web Vitals|Long main-thread scripts make clicks feel sluggish even after the page loaded.|largest-contentful-paint debouncing
-cumulative-layout-shift|score how much a page jumps around while images and ads load in|measure unexpected visual movement across an entire page visit|Sums the impact fraction and distance of every unprompted shift of visible content.|Core Web Vitals, news articles and ad-supported layouts|Sudden jumps make readers lose their place or tap the wrong button by accident.|layout-shift aspect-ratio
+cumulative-layout-shift|score how much a page jumps around while images and ads load in|measure the worst burst of unexpected movement during a visit|Each shift scores impact times distance. CLS takes the highest sum in a window of closely spaced unexpected shifts.|Core Web Vitals, news articles and ad-supported layouts|Sudden jumps make readers lose their place or tap the wrong button by accident.|layout-shift aspect-ratio
 time-to-first-byte|how long the browser waits before the server sends the very first data|diagnose slow backend response before any HTML even starts loading|Measures round-trip time from requesting a URL until the first byte comes back.|Server tuning, caching, CDNs and Core Web Vitals|A sluggish server delays every asset downstream no matter how small the frontend is.|largest-contentful-paint cache-aside
 font-display|stop text from turning invisible while a custom web font downloads|show a fallback font immediately and swap when the custom one arrives|Controls whether the browser hides text or renders a system face while loading fonts.|Custom typography, articles and Core Web Vitals|Blank invisible text hides the headline on slow connections until the font finishes.|cumulative-layout-shift critical-rendering-path
 llms-txt|put a short markdown guide at the site root for AI assistants to read|help language models find key docs without scraping cluttered HTML|A concise index links straight to clean documentation files in plain text.|Developer docs, APIs and knowledge bases|Heavy navigation chrome and scattered pages make it harder for agents to locate key docs.|robots-txt answer-first-formatting
@@ -341,6 +341,23 @@ for (const row of observations.trim().split('\n')) {
   entries.set(id, rest);
 }
 
+const scenarios = {
+  'css-grid-tracks': ['make the middle column twice as wide as its neighbors', 'give the center column more room than the sides'],
+  'preselected-add-on': ['the online store already ticked the travel insurance box', 'checkout added an extra warranty for me without asking'],
+  'open-graph-tags': ['the article preview is blank in chat', 'paste a blog link into a message and get a headline and picture'],
+  'webhooks-vs-polling': ['receive a notification from another server when a job finishes', 'stop constantly asking a service for updates'],
+  'critical-rendering-path': ['prevent a flash of unstyled content while the page loads', 'my page stays blank until scripts finish downloading'],
+  'type-scale': ['make the text bigger without stretching the letters', 'increase all the font sizes together'],
+  'frame-data': ['count the windup frames before a punch can land', 'when does an attack connect and how long until the fighter can move again'],
+};
+
+// These examples start from a workload or a failing state, not a target configuration.
+const diagnostic = new Set([
+  'critical-rendering-path', 'cumulative-layout-shift', 'interaction-to-next-paint', 'largest-contentful-paint',
+  'time-to-first-byte', 'noindex-directive', 'object-pooling', 'cookie-security-flags', 'csrf-protection',
+  'content-security-policy', 'font-display', 'cors-preflight', 'responsive-images', 'scrollbar-gutter',
+]);
+
 // Use the brief, practice question and example controls already maintained with
 // each lesson. Related terms are restricted to a topic unless explicitly linked.
 export function discover(concepts) {
@@ -386,6 +403,8 @@ export function discover(concepts) {
   );
   for (const c of concepts) {
     const [first, second, traits, uses, problem, compare] = entries.get(c.id) || [];
+    if (diagnostic.has(c.id)) c.diagnostic = true;
+    if (c.id === 'critical-rendering-path') c.tags += ' FOUC flash of unstyled content';
     const related = compare?.split(' ') || c.connections || [];
     for (const id of related)
       if (!byId.has(id) || id === c.id) throw Error('Unknown comparison ' + id + ' on ' + c.id);
@@ -406,7 +425,7 @@ export function discover(concepts) {
     const question = 'What changes when I adjust ' + controls.join(' and ') + '?';
     const phrases = [
       ...new Set(
-        [c.description, c.query, first || c.apply.split('. ')[0], second || c.check, question].filter(
+        [c.description, c.query, ...(scenarios[c.id] || []), first || c.apply.split('. ')[0], second || c.check, question].filter(
           Boolean,
         ),
       ),

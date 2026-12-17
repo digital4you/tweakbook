@@ -609,10 +609,10 @@ add(
 
 // 6. Social Proof
 add(
-  'Social Proof|Trust signals|Testimonials and logos',
+  'Social Proof|Customer trust signals|Testimonials and logos',
   'Reduce buyer doubt near the CTA with specific, verifiable proof',
   'Types of social proof and why specific testimonials convert',
-  'Social proof borrows credibility from existing customers through logos, quotes, or usage metrics. Specific details—real names, roles, and concrete numbers—lift trust far more than generic praise.',
+  'Social proof helps people assess a product by showing how others use it. Verified customer quotes, adoption figures and named case studies let prospective buyers judge whether the evidence fits their situation.',
   'Is your proof specific enough to be believed or easy to dismiss? Place named, quantified proof right beside the signup or checkout action.',
   [P('Proof type', 'None|Logos|Quote|Metrics', 2), P('Specificity', 'Generic|Specific', 1)],
   (g, rawType, rawSpec) => {
@@ -691,7 +691,7 @@ add(
         214,
       );
       g.txt(
-        spec ? '— Maya Lin, VP Ops at Kite' : '— Happy customer',
+        spec ? 'Maya Lin, VP Ops at Kite' : 'Happy customer',
         36,
         124,
         spec ? mint : muted,

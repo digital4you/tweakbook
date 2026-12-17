@@ -89,7 +89,7 @@ add(
         cache: 'Yes',
         sTone: mint,
         verdict: retry ? 'Unchanged · safe retry ✓' : 'Read-only · 200 OK',
-        note: 'Never mutate server state on GET — crawlers & caches repeat it',
+        note: 'Never mutate server state on GET · crawlers & caches repeat it',
         foot1: 'GET · safe, idempotent, and cacheable read',
         foot2: 'GET ×2 · safe retry, server state untouched',
       },
@@ -306,7 +306,7 @@ add(
             retry: 'Retry: Use cache',
             fCol: mint,
             rCol: mint,
-            hint: 'Saves full payload bandwidth — browser reuses cached bytes',
+            hint: 'Saves full payload bandwidth · browser reuses cached bytes',
           },
         ],
       },
@@ -351,7 +351,7 @@ add(
             retry: 'Retry: Yes + backoff',
             fCol: mint,
             rCol: mint,
-            hint: 'Transient proxy error — retry with exponential backoff + jitter',
+            hint: 'Transient proxy error · retry with exponential backoff + jitter',
           },
           {
             code: '503',
@@ -508,14 +508,14 @@ add(
     // Bottom takeaway pill
     const note =
       dir === 0
-        ? 'Never saved to disk/CDN — use for PII & auth tokens'
+        ? 'Never saved to disk/CDN · use for PII & auth tokens'
         : dir === 1
           ? 'Myth check: no-cache DOES store, always revalidates!'
           : dir === 2
             ? fresh
               ? 'Fresh (< 60s) · serves from cache with zero network'
               : 'Expired (≥ 60s) · sends ETag check to origin'
-            : 'Best for hashed files (app.9f2a.js) — zero checks';
+            : 'Best for hashed files (app.9f2a.js) · zero checks';
     pill(g, 18, 126, 384, 16, note, fade(tone, 0.14), tone, 7.3, fade(tone, 0.45));
 
     if (dir === 0) return 'no-store · never cached, always fetches origin (' + age + 's)';
@@ -700,7 +700,7 @@ add(
       384,
       17,
       png
-        ? 'PNG/JPEG/WebP are already compressed — wastes CPU!'
+        ? 'PNG/JPEG/WebP are already compressed · wastes CPU!'
         : enc === 0
           ? 'No Content-Encoding header · full 420 KB transferred'
           : 'Content-Encoding: ' + cur.hdr + ' · Brotli/zstd beat gzip on text',
@@ -958,7 +958,7 @@ add(
   'Webhooks vs Polling|event callbacks|replay protection',
   'Compare periodic polling requests against instant event-driven webhooks',
   'Choose webhooks over polling for sparse asynchronous events',
-  'Polling checks an endpoint on a fixed timer, wasting empty requests when nothing changed and delaying delivery until the next tick. Webhooks push an HTTP POST only when an event occurs — saving traffic and latency, while requiring HMAC signature and replay checks.',
+  'Polling asks another service for updates at regular intervals. A webhook lets that service send an HTTP request to your server when an event occurs. This can reduce empty requests and shorten the wait for an update.',
   'How often do events occur and can your receiver accept inbound HTTPS POSTs? Use webhooks for sparse, real-time events (with HMAC + timestamp checks), or polling when behind a strict firewall.',
   [P('Pattern', 'Polling (every 30s)|Webhook push', 0), P('Events in 10m', '0 events|2 events|6 events', 1)],
   (g, rawHook, rawEv) => {
@@ -1029,7 +1029,7 @@ add(
     const stats = [
       ['Requests', String(total), tone],
       ['Wasted empty', String(wasted), wasted > 0 ? pink : mint],
-      ['Avg delay', n === 0 ? '—' : hook ? '~0.1 s' : '~15 s', hook ? mint : gold],
+      ['Avg delay', n === 0 ? '–' : hook ? '~0.1 s' : '~15 s', hook ? mint : gold],
     ];
     stats.forEach(([lbl, val, col], i) => {
       const sx = 18 + i * 131;

@@ -196,7 +196,7 @@ topic('Argument analysis', ({ id, view, one, act, set, esc, say, c }, a, b) => {
       const prefix = !call ? '' : call === 'no' ? 'Good catch. ' : 'Careful. ';
       feedback = prefix + note + ' (' + verdict + '.) ' + c.apply;
     } else {
-      const prefix = !call ? '' : call === 'no' ? 'Good catch — ' : 'Not quite — ';
+      const prefix = !call ? '' : call === 'no' ? 'Good catch · ' : 'Not quite · ';
       feedback =
         prefix +
         (call ? 'the ' : 'The ') +

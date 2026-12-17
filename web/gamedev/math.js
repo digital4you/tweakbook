@@ -695,7 +695,7 @@ add(
   'Keep camera and motion smoothing identical across any frame rate',
   'How to make lerp frame rate independent in a game loop',
   'Calling lerp(a, b, alpha) each frame advances faster at 120 FPS than 30 FPS because it applies more steps per second. Replacing alpha with 1 - exp(-k * dt) solves exact exponential decay so every frame rate follows the identical continuous curve.',
-  'Does smoothing speed change with frame rate? Toggle the formula and adjust stiffness k to compare 30, 60, and 120 FPS.',
+  'Does smoothing speed change with frame rate? Smooth toward the target using a blend factor of 1 − exp(−k × elapsed seconds). Check for equal progress after one second at 30, 60 and 120 FPS.',
   [P('Formula', 'Naive lerp|1 - exp(-k·dt)', 0), R('Stiffness k', 2, 16, 6, '', 1)],
   (g, rawFormula, rawK) => {
     const exact = Math.round(rawFormula) === 1;
@@ -853,7 +853,7 @@ add(
   'Interpolate 3D orientations along the shortest arc without wobble',
   'Why use quaternion slerp instead of Euler angles in games',
   'Interpolating Euler pitch, yaw, and roll independently bends an object along an uneven, wobbling curve that depends on axis order. Quaternion spherical linear interpolation (slerp) rotates around one fixed axis at constant angular speed along the shortest great-circle arc.',
-  'Why does the spaceship dip and wobble mid-turn? Scrub progress t and compare Euler XYZ interpolation with quaternion slerp.',
+  'Why does the spaceship dip and wobble mid-turn? Use quaternion slerp for a constant-speed turn along the shorter rotation path. Check the midpoint against interpolating Euler angles independently.',
   [R('Progress t', 0, 100, 50, '%', 5), P('Method', 'Euler XYZ|Quaternion Slerp', 0)],
   (g, rawT, rawMethod) => {
     const pctVal = Math.round(rawT);
@@ -1023,8 +1023,8 @@ add(
   'Gimbal Lock|Euler lock|Lost rotation axis',
   'Watch two Euler gimbal rings align and collapse a rotation axis',
   'What causes gimbal lock at 90 degrees pitch',
-  'Nested Euler rotations stack three rings—yaw, pitch, and roll—in order. Pitching the middle ring to 90° swings the inner roll ring parallel to the outer yaw ring, merging two controls onto the same axis and dropping from 3 to 2 degrees of freedom.',
-  'When do two rotation controls collapse into one? Tilt pitch toward 90° and spin to see yaw and roll align.',
+  'Gimbal lock happens when two rotation axes line up. In this yaw, pitch and roll sequence, pitching to 90° makes yaw and roll act along the same axis. Only two independent rotation directions remain.',
+  'When do two rotation controls collapse into one? Store orientation as a unit quaternion and compose rotation increments directly. Verify that pitch near 90° does not disable a rotation control.',
   [R('Pitch', 0, 90, 30, '°', 5), R('Yaw/Roll spin', -90, 90, 20, '°', 5)],
   (g, rawPitch, rawSpin) => {
     const pitchDeg = Math.round(rawPitch);
@@ -1198,7 +1198,7 @@ add(
     );
 
     return locked
-      ? 'Pitch 90° · Yaw & Roll aligned — lost 1 axis (3 → 2 DOF)'
+      ? 'Pitch 90° · Yaw & Roll aligned · lost 1 axis (3 → 2 DOF)'
       : `Pitch ${pitchDeg}° · Yaw/Roll gap ${sepDeg}° · ${nearLock ? 'approaching lock' : '3 free axes'}`;
   },
 );
@@ -1600,8 +1600,8 @@ add(
   'Separating Axis Theorem|SAT collision|Convex overlap test',
   'Test convex polygon overlap by projecting shadows onto edge normals',
   'How does the Separating Axis Theorem detect convex polygon collisions',
-  'Two convex polygons are separated if and only if at least one axis—perpendicular to one of their edges—shows a gap between their 1D shadow intervals. If every candidate axis overlaps, the shapes are colliding and the smallest overlap gives the push-out vector.',
-  'Can a line of light slip between the two shapes? Slide shape B and switch modes to inspect the projected 1D shadows.',
+  'The separating axis theorem tests whether two convex polygons overlap. Project both shapes onto a line perpendicular to each edge in turn. A gap between the two projected intervals on any line proves the polygons are separate.',
+  'Can a line of light slip between the two shapes? Project both convex polygons onto each edge normal. Report separation as soon as the intervals on any axis have a gap.',
   [R('Shape B offset X', -36, 60, 24, 'px', 2), P('Mode', 'Best axis|Overlap test', 0)],
   (g, rawOff, rawMode) => {
     const offX = Math.round(rawOff);
@@ -1813,7 +1813,7 @@ add(
       }
 
       g.txt(
-        separated ? '1 gap proves no collision' : '0/5 gaps — all overlap',
+        separated ? '1 gap proves no collision' : '0/5 gaps · all overlap',
         329,
         133,
         muted,
@@ -1856,8 +1856,8 @@ add(
     }
 
     return separated
-      ? `Gap ${abs(best.overlap).toFixed(0)}px on ${best.label} — no collision (${gapCount}/5 clear)`
-      : `All 5 axes overlap — collision! MTV ${best.overlap.toFixed(0)}px (${best.label})`;
+      ? `Gap ${abs(best.overlap).toFixed(0)}px on ${best.label} · no collision (${gapCount}/5 clear)`
+      : `All 5 axes overlap · collision! MTV ${best.overlap.toFixed(0)}px (${best.label})`;
   },
 );
 
@@ -1880,7 +1880,7 @@ add(
   'Signed Distance Field|SDF primitives|Smooth minimum smin',
   'Blend distance-field shapes smoothly using contour rings and smin',
   'How does polynomial smooth minimum smin blend SDF shapes',
-  'A signed distance field returns the shortest distance from any point to a shape’s surface—negative inside, zero on the boundary, and positive outside. Combining primitives with polynomial smooth minimum (smin) melts sharp boolean seams into an organic bridge controlled by k.',
+  'A signed distance field gives each point a distance to the nearest surface. Here the value is negative inside, zero on the boundary and positive outside. A smooth minimum blends two shapes together, with k controlling the width of the join.',
   'How do sharp booleans turn into organic metaballs? Switch the operation and increase smooth k to blend the seam.',
   [R('Smooth k', 0, 100, 45, '%', 5), P('Operation', 'Union|Smooth min|Subtract', 1)],
   (g, rawK, rawOp) => {

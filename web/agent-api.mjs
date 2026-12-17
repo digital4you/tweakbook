@@ -23,21 +23,20 @@ function decimals(n) {
 }
 
 const STACK_NOTES = {
-  css: 'Target stack: CSS — express this using standard CSS properties, custom properties, selectors, transitions/animations, or @media queries (including prefers-reduced-motion where relevant).',
+  css: 'Target stack: CSS · express this using standard CSS properties, custom properties, selectors, transitions/animations, or @media queries (including prefers-reduced-motion where relevant).',
   react:
-    'Target stack: React — implement with idiomatic React components, hooks, state/effects, and accessible JSX without unnecessary global side effects.',
+    'Target stack: React · implement with idiomatic React components, hooks, state/effects, and accessible JSX without unnecessary global side effects.',
   tailwind:
-    'Target stack: Tailwind CSS — express layout, spacing, typography, states, and transitions with standard Tailwind utility classes and theme tokens.',
-  sql: 'Target stack: SQL — implement using standard relational SQL clauses, constraints, indexes, or transactions appropriate for the target database dialect.',
-  http: 'Target stack: HTTP — apply using standard HTTP methods, status codes, headers, caching directives, and content negotiation.',
+    'Target stack: Tailwind CSS · express layout, spacing, typography, states, and transitions with standard Tailwind utility classes and theme tokens.',
+  sql: 'Target stack: SQL · implement using standard relational SQL clauses, constraints, indexes, or transactions appropriate for the target database dialect.',
+  http: 'Target stack: HTTP · apply using standard HTTP methods, status codes, headers, caching directives, and content negotiation.',
   godot:
-    'Target stack: Godot — implement using idiomatic Godot nodes, scenes, signals, and GDScript (or shaders/resources) in the appropriate lifecycle callbacks.',
+    'Target stack: Godot · implement using idiomatic Godot nodes, scenes, signals, and GDScript (or shaders/resources) in the appropriate lifecycle callbacks.',
   unity:
-    'Target stack: Unity — implement using idiomatic Unity components, C# MonoBehaviours, update/physics lifecycle hooks, or shaders/materials as appropriate.',
+    'Target stack: Unity · implement using idiomatic Unity components, C# MonoBehaviours, update/physics lifecycle hooks, or shaders/materials as appropriate.',
 };
 
-const CHUNK_SPLIT = /[.,!?;]+|\b(?:but also|so that|and|also|plus|then|while|without)\b/i;
-const stripDot = (s) => String(s ?? '').trim().replace(/\.+$/, '');
+const CHUNK_SPLIT = /[.,!?;]+|\b(?:but also|so that|and|also|plus|then|while)\b/i;
 
 async function initEngine() {
   const [
@@ -153,6 +152,8 @@ async function initEngine() {
   function resolveFieldValue(field, rawVal) {
     if (rawVal === undefined || rawVal === null || rawVal === '') return undefined;
     if (field.options) {
+      // Structured numeric values are indices. Strings prefer the displayed label.
+      if (Number.isInteger(rawVal)) return Math.max(0, Math.min(field.max, rawVal));
       const trimmed = String(rawVal).trim();
       const lower = trimmed.toLowerCase();
       const exact = field.options.findIndex((opt) => opt.toLowerCase() === lower);
@@ -167,6 +168,14 @@ async function initEngine() {
       return undefined;
     }
     let str = typeof rawVal === 'number' ? String(rawVal) : String(rawVal).trim();
+    if (field.unit === 'powers of two' && /[x×]/i.test(str)) {
+      const size = str.match(/^(\d+)\s*[x×]\s*(\d+)$/i);
+      if (!size || size[1] !== size[2]) return undefined;
+      const exponent = Math.log2(Number(size[1]));
+      return Number.isInteger(exponent) && exponent >= field.min && exponent <= field.max
+        ? exponent
+        : undefined;
+    }
     if (field.unit === 'f/') str = str.replace(/^f\//i, '');
     else if (field.unit === '1/s') str = str.replace(/^1\//, '');
     const num = Number.parseFloat(str);
@@ -197,7 +206,7 @@ async function initEngine() {
       return { query: raw, total: 0, match: null, combination: [], facets: [], results: [] };
     }
 
-    const res = getRanker()(source, q);
+    const res = getRanker()(source, raw);
     const items = res.items || [];
     return {
       query: raw,
@@ -222,7 +231,9 @@ async function initEngine() {
         if (resolved !== undefined) values[idx] = resolved;
       }
     }
-    const stackKey = String(stack ?? 'generic').trim().toLowerCase();
+    const stackKey = String(stack ?? 'generic')
+      .trim()
+      .toLowerCase();
     const stackNote = STACK_NOTES[stackKey];
     const prompt = examplePrompt(c, values) + (stackNote ? '\n\n' + stackNote : '');
     const fields = lab.fields.map((f, i) => ({
@@ -244,7 +255,16 @@ async function initEngine() {
     const contrasts = (c.discovery?.contrasts || [])
       .map(([otherId, difference, use_this, use_other]) => {
         const other = byId.get(otherId);
-        return other ? { id: other.id, title: other.title, difference, use_this, use_other, md_url: conceptMdUrl(other.id) } : null;
+        return other
+          ? {
+              id: other.id,
+              title: other.title,
+              difference,
+              use_this,
+              use_other,
+              md_url: conceptMdUrl(other.id),
+            }
+          : null;
       })
       .filter(Boolean);
     const compare = (c.discovery?.compare || [])
@@ -310,48 +330,70 @@ async function initEngine() {
     const input = String(rawPrompt ?? '').trim();
     if (!input) return { input: '', concepts: [], upgraded_prompt: '' };
 
+    const { positive, exclusions, excluded, remedies } = getRanker().intent(data.concepts, input);
     const seen = new Map();
     const add = (item) => {
       if (!item || seen.size >= 8 || seen.has(item.id)) return;
       const concept = byId.get(item.id);
-      if (concept) seen.set(item.id, concept);
+      if (!concept || excluded.has(concept)) return;
+      if (
+        concept.kind !== 'anti-pattern' &&
+        exclusions.some((phrase) => {
+          const term = normalize(phrase);
+          return (
+            term &&
+            labs
+              .get(item.id)
+              .fields.some((field) => (' ' + normalize(field.name) + ' ').includes(' ' + term + ' '))
+          );
+        })
+      )
+        return;
+      seen.set(item.id, concept);
     };
-    const hasAreaMatch = (hit, chunk) => {
-      const top = hit.results[0];
-      if (!top) return false;
-      if (hit.results.length === 1) return true;
-      if (hit.results[1]?.area === top.area) return true;
-      const normChunk = normalize(chunk);
-      if (normChunk.includes(top.area) || normChunk.includes(normalize(top.discipline))) return true;
-      return [...seen.values()].some((c) => c.area === top.area);
+    remedies.forEach(add);
+    const candidate = (hit, phrase) => {
+      const exact =
+        resolveConcept(phrase) ||
+        resolveConcept(phrase.replace(/^(?:please )?(?:use|add|show|apply|include) (?:an? |the )?/i, ''));
+      if (exact) return exact;
+      const text = ' ' + normalize(phrase) + ' ';
+      const named = hit.results.find((c) =>
+        [c.title, ...c.aliases].some((name) => {
+          const term = normalize(name);
+          return term.includes(' ') && text.includes(' ' + term + ' ');
+        }),
+      );
+      return named || hit.match;
     };
 
     const whole = search(input, { limit: 8 });
     if (whole.combination.length) {
       for (const item of whole.combination) add(item);
-    } else if (whole.match) {
-      add(whole.match);
+    } else {
+      add(candidate(whole, positive));
     }
 
-    const chunks = input
+    const chunks = positive
       .split(CHUNK_SPLIT)
       .map((part) => part.replace(/^[\s,:-]+|[\s,:-]+$/g, '').trim())
-      .filter((part) => part.split(/\s+/).filter(Boolean).length >= 3);
+      .filter((part) => part && part !== positive);
 
     for (const chunk of chunks) {
       if (seen.size >= 8) break;
+      if (whole.combination.length && !/\b(?:avoid|prevent|stop|protect|fix)\b/i.test(chunk)) continue;
+      const exact = resolveConcept(chunk);
+      if (exact) {
+        add(exact);
+        continue;
+      }
+      if (chunk.split(/\s+/).length < 3) continue;
       const hit = search(chunk, { limit: 3 });
       if (hit.combination.length) {
         for (const item of hit.combination) add(item);
-      } else if (hit.match) {
-        add(hit.match);
-      } else if (hit.results[0] && hasAreaMatch(hit, chunk)) {
-        add(hit.results[0]);
+      } else {
+        add(candidate(hit, chunk));
       }
-    }
-
-    if (!seen.size && whole.results[0] && hasAreaMatch(whole, input)) {
-      add(whole.results[0]);
     }
 
     const concepts = [...seen.values()].map((c) => {
@@ -366,24 +408,14 @@ async function initEngine() {
       };
     });
 
-    let upgraded_prompt;
-    if (!concepts.length) {
-      upgraded_prompt = `Goal: ${input}\n\nNo canonical Tweakbook concepts matched with high confidence.`;
-    } else {
-      const bullets = concepts.map((item) => {
-        const c = byId.get(item.id);
-        const def = stripDot(c.definition) + '.';
-        if (item.kind === 'anti-pattern') {
-          const remedy = item.solved_by.length
-            ? ` Usually fixed with: ${item.solved_by.map((r) => `${r.title} (\`${r.id}\`)`).join(', ')}.`
-            : ` Check: ${stripDot(c.check)}.`;
-          return `- **Avoid: ${item.title}** (\`${item.id}\`, anti-pattern): ${def}${remedy} (${item.url})`;
-        }
-        const defaults = item.parameters.map((p) => `${p.name} = ${p.formatted}`).join(', ');
-        return `- **${item.title}** (\`${item.id}\`, ${item.discipline}): ${def} Defaults: ${defaults}. (${item.url})`;
-      });
-      upgraded_prompt = `Goal: ${input}\n\nCanonical concepts and starting parameters:\n${bullets.join('\n')}`;
-    }
+    const upgraded_prompt = [
+      'Goal: ' + input,
+      exclusions.length && 'Keep these out of the result: ' + exclusions.join(', ') + '.',
+      concepts.length && 'Use these starting points only where they fit the goal and its constraints.',
+      ...[...seen.values()].map((c) => examplePrompt(c, initial(c.id))),
+    ]
+      .filter(Boolean)
+      .join('\n\n');
 
     return { input, concepts, upgraded_prompt };
   }

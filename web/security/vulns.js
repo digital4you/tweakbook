@@ -308,7 +308,7 @@ add(
       card(g, 224, 62, 168, 44, fade(mint, 0.45), '#0b1020', 5);
       g.txt('Nice post!', 308, 78, white, 8.6, 'center', 156);
       g.txt(
-        safe ? 'safe even if user adds <tags>' : 'no tags yet — still unsafe sink',
+        safe ? 'safe even if user adds <tags>' : 'no tags yet · still unsafe sink',
         308,
         96,
         safe ? mint : gold,
@@ -327,7 +327,7 @@ add(
       xss
         ? 'XSS! innerHTML parses <img> and executes onerror=steal()'
         : safe && evil
-          ? 'textContent encodes < and > to &lt; &gt; — shown as harmless text'
+          ? 'textContent encodes < and > to &lt; &gt; · shown as harmless text'
           : safe
             ? 'textContent never invokes the HTML parser'
             : 'innerHTML looks fine on plain text, then executes HTML tags',
@@ -354,7 +354,7 @@ add(
 
 // 3. CSRF Protection
 add(
-  'CSRF Protection|Cross-Site Request Forgery|CSRF token|SameSite',
+  'CSRF Protection|Cross-Site Request Forgery|CSRF token|SameSite protection',
   'Verify request origin and an unpredictable token before acting on cookies',
   'Explain how CSRF tokens and SameSite cookies stop forged requests',
   'Cross-site request forgery (CSRF) abuses the fact that browsers automatically attach session cookies on cross-site requests such as a hidden form submitted from evil.com. Adding SameSite=Lax cookies and requiring an unguessable per-session CSRF token blocks forged actions.',
@@ -632,7 +632,7 @@ add(
           ? 'Blocked! Guard stops RFC1918, link-local 169.254/16 & DNS rebinding'
           : guard
             ? 'Public host allowed after verifying resolved IP is non-private'
-            : 'Fetches public image — wait until someone passes 169.254.169.254',
+            : 'Fetches public image · wait until someone passes 169.254.169.254',
       fade(tone, 0.14),
       tone,
       7.2,
@@ -762,7 +762,7 @@ add(
           ? 'Blocked! order.ownerId (102) !== Alice (101) -> 403 Forbidden'
           : check
             ? 'Verified ownerId === 101 before returning Alice order #501'
-            : 'Returns #501, but skips owner check — any signed-in user can read #502',
+            : 'Returns #501, but skips owner check · any signed-in user can read #502',
       fade(tone, 0.14),
       tone,
       7.2,
@@ -962,9 +962,9 @@ add(
   'Clickjacking|UI redressing|frame-ancestors|X-Frame-Options',
   'Prevent hostile sites from hiding your page inside a transparent iframe',
   'Explain clickjacking and CSP frame-ancestors protection',
-  'Clickjacking tricks users into clicking a sensitive button on your site by layering it inside an invisible (opacity: 0) iframe directly above a harmless decoy button. Setting the CSP header frame-ancestors none (or X-Frame-Options: DENY) stops browsers from embedding the page.',
-  'Can an external site embed your authenticated pages inside an iframe? Send Content-Security-Policy: frame-ancestors none (and X-Frame-Options: DENY for legacy browsers) on sensitive routes.',
-  [P('Frame header', 'None (embeddable)|frame-ancestors none', 0), P('Iframe opacity', 'Hidden (0% — attack)|Revealed (55% — xray)', 0)],
+  "Clickjacking disguises a sensitive action underneath a seemingly unrelated control. A Content Security Policy with frame-ancestors 'none' prevents other pages from embedding the protected page.",
+  "Can an external site embed your authenticated pages inside an iframe? Send Content-Security-Policy: frame-ancestors 'none' on sensitive pages that should never be embedded.",
+  [P('Frame header', "None (embeddable)|frame-ancestors 'none'", 0), P('Iframe opacity', 'Hidden (0% · attack)|Revealed (55% · xray)', 0)],
   (g, rawHeader, rawXray) => {
     const blocked = Math.round(rawHeader) === 1;
     const xray = Math.round(rawXray) === 1;
@@ -1077,7 +1077,7 @@ add(
       fade(tone, 0.45),
     );
 
-    if (blocked) return 'CSP frame-ancestors none · blocks iframe embed';
+    if (blocked) return "CSP frame-ancestors 'none' · blocks iframe embed";
     return xray ? 'Clickjacking · x-ray reveals bank.com/delete iframe' : 'Clickjacking · 0% iframe hijacks prize button click';
   },
   {
@@ -1097,7 +1097,7 @@ add(
   'Compare secrets in constant time so response duration leaks no characters',
   'Explain timing attacks and why timingSafeEqual prevents them',
   'Standard string equality (===) returns as soon as it sees the first mismatched character, so longer matching prefixes take measurably longer. An attacker can recover a secret one character at a time unless you use a constant-time comparison such as crypto.timingSafeEqual.',
-  'Are you comparing HMAC signatures, API keys, or reset tokens with ===? Switch to crypto.timingSafeEqual on equal-length buffers so every comparison takes the same time regardless of match length.',
+  'Can comparison time reveal a matching prefix? Use a constant-time comparison primitive for equal-length buffers and check that surrounding logic does not leak prefix information.',
   [R('Matching prefix', 0, 6, 4, 'chars'), P('Comparison', 'Early exit (===)|Constant-time (timingSafe)', 0)],
   (g, rawMatch, rawConst) => {
     const match = clamp(Math.round(rawMatch), 0, 6);
@@ -1201,7 +1201,7 @@ add(
       384,
       17,
       constTime
-        ? 'Flat 14 µs for 0–6 matches — attacker learns zero prefix bits'
+        ? 'Flat 14 µs for 0–6 matches · attacker learns zero prefix bits'
         : 'Slope 2 -> 14 µs leaks each right byte (' + match + ' match = ' + curUs + ' µs)',
       fade(tone, 0.14),
       tone,
@@ -1275,12 +1275,12 @@ add(
       card(g, 202, 82, 192, 26, pink, fade(pink, 0.22), 5);
       g.txt('2. cat /etc/hosts  (RCE!)', 298, 95, white, 7.5, 'center', 180, 'monospace');
     } else if (!safe) {
-      g.txt('/bin/sh runs 1 command — shell parser is still active:', 26, 73, gold, 7.3, 'left', 368);
+      g.txt('/bin/sh runs 1 command · shell parser is still active:', 26, 73, gold, 7.3, 'left', 368);
       card(g, 26, 82, 180, 26, fade(gold, 0.7), fade(gold, 0.14), 5);
       g.txt('1. convert cat.png', 116, 95, white, 7.6, 'center', 166, 'monospace');
       g.txt('metachars ; | & $() will execute!', 218, 95, gold, 7.1, 'left', 174);
     } else {
-      g.txt('OS spawns binary directly — no /bin/sh, fixed argv[]:', 26, 73, mint, 7.3, 'left', 368);
+      g.txt('OS spawns binary directly · no /bin/sh, fixed argv[]:', 26, 73, mint, 7.3, 'left', 368);
       card(g, 26, 82, 108, 26, fade(mint, 0.75), fade(mint, 0.14), 5);
       g.txt('argv[0]: convert', 80, 95, white, 7.3, 'center', 96, 'monospace');
       card(g, 142, 82, 252, 26, fade(blue, 0.75), fade(blue, 0.16), 5);
@@ -1307,7 +1307,7 @@ add(
         : safe && evil
           ? 'File not found · ";" treated as a harmless literal filename character'
           : safe
-            ? 'No shell invoked — even malicious filenames stay inside argv[1]'
+            ? 'No shell invoked · even malicious filenames stay inside argv[1]'
             : 'Safe only while filenames contain no shell metacharacters',
       fade(tone, 0.14),
       tone,
@@ -1336,7 +1336,7 @@ add(
   'Restrict post-login redirects to safe relative paths on your own origin',
   'Prevent open redirect phishing using a relative path allowlist',
   'An open redirect sends users to an arbitrary URL supplied in a query parameter such as ?next=, letting attackers craft trusted bank.com login links that bounce victims to a phishing clone. Accept only allowlisted relative paths starting with a single slash (rejecting //host and full URLs).',
-  'Does your login or OAuth flow redirect to an unvalidated ?next= or returnTo URL? Allow only local paths matching ^/[^/] (or an explicit host allowlist) and fall back to /dashboard on invalid values.',
+  'Does a redirect accept an unvalidated destination? Resolve the destination against the trusted site URL, verify the parsed origin against an explicit allowlist and use a safe local fallback when validation fails.',
   [P('?next= param', '/dashboard|https://evil.com', 1), P('Validation', 'Unchecked redirect|Relative path allowlist', 0)],
   (g, rawNext, rawGuard) => {
     const evil = Math.round(rawNext) === 1;

@@ -103,7 +103,7 @@ function formatSearch(res) {
   lines.push('');
   for (const r of res.results) {
     const tag = r.kind === 'anti-pattern' ? ' [anti-pattern]' : '';
-    lines.push(`- ${r.title} (${r.id}) — ${r.discipline} / ${r.topic}${tag}`);
+    lines.push(`- ${r.title} (${r.id}) · ${r.discipline} / ${r.topic}${tag}`);
     lines.push(`  ${r.description}`);
     if (r.solved_by.length) lines.push(`  Fixed with: ${r.solved_by.join(', ')}`);
     lines.push(`  ${r.url}`);
@@ -128,7 +128,7 @@ function formatGet(c) {
   if (c.contrasts.length) {
     lines.push('', "Don't confuse with:");
     for (const k of c.contrasts) {
-      lines.push(`- ${k.title} (${k.id}) — ${k.difference}`);
+      lines.push(`- ${k.title} (${k.id}) · ${k.difference}`);
       lines.push(`  Use ${c.title}: ${k.use_this} | Use ${k.title}: ${k.use_other}`);
     }
   }
@@ -172,7 +172,7 @@ function formatList(items) {
     items
       .map((c) => {
         const tag = c.kind === 'anti-pattern' ? ' [anti-pattern]' : '';
-        return `${c.id}\t${c.area}\t${c.title}${tag} — ${c.description}`;
+        return `${c.id}\t${c.area}\t${c.title}${tag} · ${c.description}`;
       })
       .join('\n') + '\n'
   );

@@ -844,7 +844,7 @@ add(
   'Share one public IP across private devices and map inbound ports selectively',
   'Explain how NAT translates private LAN IPs and why inbound traffic needs port forwarding',
   'Network Address Translation rewrites private LAN addresses into a router’s single public IP using a translation table; unsolicited inbound packets are dropped unless an explicit port-forwarding rule routes them.',
-  'Are devices making outbound calls or accepting connections from outside? Rely on default stateful NAT for outbound safety, and forward only the exact port required—or use a tunnel instead.',
+  'Which connections need to originate outside the network? Keep inbound access restricted by firewall policy. Document any approved forwarding rules separately from address translation.',
   [P('Traffic', 'Outbound (laptop → web)|Inbound (:443 → laptop)', 0), P('Port forward :443', 'Off (default)|On (→ .10:443)', 0)],
   (g, rawDir, rawFwd) => {
     const inbound = Math.round(rawDir) === 1;
@@ -898,7 +898,7 @@ add(
 
     const r3Tone = fwd ? mint : pink;
     g.txt(':443', 168, 109, r3Tone, 7.2, 'left', 40, 'monospace');
-    g.txt(fwd ? '→ .10:443' : '— none —', 274, 109, r3Tone, 7.2, 'right', 70, 'monospace');
+    g.txt(fwd ? '→ .10:443' : 'none', 274, 109, r3Tone, 7.2, 'right', 70, 'monospace');
 
     pill(
       g,
@@ -1431,7 +1431,7 @@ add(
         127,
         384,
         17,
-        'VPC blocks :5432 from internet — switch route to SSH -L',
+        'VPC blocks :5432 from internet · switch route to SSH -L',
         fade(pink, 0.16),
         pink,
         7.5,

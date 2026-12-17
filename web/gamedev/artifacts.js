@@ -320,7 +320,7 @@ add(
   'See shadows pull away from grounded objects when depth bias is pushed too high',
   'Explain Peter Panning detached shadow artifact in 3D rendering',
   'Pushing shadow-map depth bias too high eliminates shadow acne, but shifts recorded shadow depths so far behind the caster that its shadow detaches from its base. The object appears to float above the floor like Peter Pan.',
-  'How much shadow bias before a grounded pillar looks like it is floating? Slide bias and light angle to balance contact against detachment.',
+  'How much shadow bias before a grounded pillar looks like it is floating? Lower excessive depth bias until the shadow meets the object. Check shallow light angles for self-shadowing artifacts.',
   [R('Shadow bias', 0, 20, 14, 'cm', 1), R('Light angle', 20, 75, 45, '°', 5)],
   (g, rawBias, rawAng) => {
     const bias = clamp(Math.round(rawBias), 0, 20);

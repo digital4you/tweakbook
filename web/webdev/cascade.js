@@ -111,7 +111,7 @@ add(
   'CSS Specificity|selector weight|specificity calculator|!important',
   'See which competing CSS selector wins on the same element',
   'How CSS specificity scores IDs, classes, elements, and !important',
-  'When two rules target the same element, CSS compares their (ID, class, element) weight tuples left to right — one ID always beats any number of classes. Only !important overrides normal specificity.',
+  'Specificity breaks ties between matching selectors after origin, importance and cascade layer precedence. For normal author rules in the same layer, compare IDs, then classes, attributes and pseudo-classes, then element names and pseudo-elements. The first higher count wins.',
   'Are styles fighting each other with long chains or !important? Keep selectors flat and single-class so the cascade stays predictable without escalating specificity.',
   [
     P('Selector A', 'p (0,0,1)|.btn (0,1,0)|#nav .btn (1,1,0)|.btn !important', 1),
@@ -183,7 +183,7 @@ add(
   'Cascade Layers|@layer|CSS layer order|reset utilities',
   'Control which stylesheet group wins without raising selector specificity',
   'How CSS @layer priority beats higher selector specificity',
-  'Cascade layers rank styles by declared layer order before comparing specificity. Later layers beat earlier ones even with simpler selectors, and unlayered rules beat every @layer.',
+  'Cascade layers order groups of rules before comparing selector specificity. For normal author rules, later layers win and unlayered rules take priority. For important declarations the order reverses, with the earliest layer ahead of later layers and unlayered styles.',
   'Are utility classes losing to component selectors? Declare @layer reset, base, components, utilities once upfront and avoid stray unlayered overrides.',
   [P('Layer order', 'components → utilities|utilities → components', 0), P('Unlayered rule', 'None|Present (0,0,1)', 0)],
   (g, flip, unlayered) => {
@@ -235,15 +235,15 @@ add(
       tag(g, 294, 61 + i * 11, ln, i === 3 ? white : muted, 'left', 104);
     });
     pill(g, 294, 108, 102, 16, winner.rule, winner.tone, ink, 7.8);
-    const why = unlayered ? 'beats every @layer' : flip ? 'later + higher' : 'beats (1,1,0)!';
+    const why = unlayered ? 'normal rules only' : flip ? 'later + higher' : 'beats (1,1,0)';
     g.txt(why, 345, 135, winner.tone, 7.8, 'center', 108);
 
     return unlayered
-      ? 'Unlayered button (0,0,1) beats all @layers'
+      ? 'Normal rules · unlayered button wins'
       : winner.name + ' wins · ' + winner.rule.split(' ')[0] + (flip ? '' : ' beats (1,1,0)');
   },
   {
-    tip: 'Flip layer order or add an unlayered rule to see which slab takes priority.',
+    tip: 'Compare normal author styles. Flip layer order or add an unlayered rule to see which takes priority.',
     point: (x, y, oa, ob) => {
       if (y <= 32) {
         if (x < 242) return [x < 126 ? 0 : 1, ob];

@@ -350,7 +350,7 @@ function browse(reset = true) {
   if (query) {
     prepareSearch();
     warmModel();
-    discovery = search(results, query, facet);
+    discovery = search(results, q.value, facet);
     ({ items: results, match } = discovery);
   }
   if (sort !== 'Curated') results.sort((a, b) => a.title.localeCompare(b.title) * (sort === 'A–Z' ? 1 : -1));
@@ -568,6 +568,9 @@ function modal(html, kind = '') {
 const tuned = new Map();
 for (const [id, values] of Object.entries(read('settings', {}))) {
   const fields = labs.get(id)?.fields;
+  // Keep saved adjustments from before these simulations gained a timing control.
+  if (['critical-rendering-path', 'cumulative-layout-shift'].includes(id) && Array.isArray(values) && values.length === 2)
+    values.push(fields[2].start);
   if (
     fields &&
     Array.isArray(values) &&
@@ -666,11 +669,12 @@ function show(c, restoring = false) {
           ? '<section class="sandbox" aria-label="Interactive example"><div class="try-tip"></div><div class="sample"></div></section>'
           : manual
             ? '<section class="agent-panel" aria-label="Interactive simulation"></section>'
-            : `<div class="stage"><canvas role="img" aria-label="${esc(c.title)} example" aria-describedby="reading" width="1260" height="570"></canvas>
+            : `<div class="stage"><div class="timeline-view"><canvas role="img" aria-label="${esc(c.title)} example" aria-describedby="reading" width="1260" height="570"></canvas></div>
         <div class="transport"><button class="playback" aria-label="Play example">${icon('Play', 16)}</button><small>Reduced motion</small><input type="range" min="0" max="1000" value="0" aria-label="Animation position"><span class="time"></span></div>
         <div class="variation" hidden><span></span><button>Use frame</button></div>
       </div>`
       }
+      ${!manual ? '<button class="timeline-zoom link" aria-expanded="false">' + icon('ZoomIn', 16) + 'Zoom in</button>' : ''}
       ${seconds ? '<button class="listen secondary"></button>' : ''}
       <div class="reading" id="reading" ${manual ? 'aria-live="polite"' : ''}></div>
       <div class="between">${c.id === 'decision-inbox' ? '<span></span>' : '<h3>' + (live ? 'Example settings' : manual ? 'Scenario' : 'Parameters') + '</h3>'}<button class="link reset">${icon('RotateCcw', 14)}${c.id === 'decision-inbox' ? 'Reset inbox' : 'Reset'}</button></div>
@@ -760,6 +764,15 @@ function show(c, restoring = false) {
     play = $('.playback'),
     reading = $('#reading');
   const controls = [...dialog.querySelectorAll('.params input,.params select')];
+  const zoom = $('.timeline-zoom');
+  zoom.onclick = () => {
+    const view = canvas.parentElement;
+    const expanded = view.classList.toggle('expanded');
+    zoom.setAttribute('aria-expanded', String(expanded));
+    zoom.innerHTML = expanded ? icon('ZoomOut', 16) + 'Fit view' : icon('ZoomIn', 16) + 'Zoom in';
+    view.tabIndex = expanded ? 0 : -1;
+    view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2;
+  };
   const variation = $('.variation'),
     caption = $('.variation span'),
     applyFrame = $('.variation button'),
@@ -938,8 +951,8 @@ function compose(items, mode, goal = '', links = false) {
       mode === 'Learn'
         ? c.title + '\n' + c.definition + '\nUse these example settings.\n' + parameters(c)
         : mode === 'Review'
-          ? c.title + '\n' + c.check + '\n' + parameters(c)
-          : instruction(c) + '\n' + c.check,
+          ? c.title + '\n' + c.check + '\nExample to review\n' + parameters(c)
+          : instruction(c),
     ),
     references,
   ]

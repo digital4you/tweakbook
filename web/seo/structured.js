@@ -424,7 +424,7 @@ add(
     } else {
       g.txt(raw, 50, 44, gold, 10, 'left', 342, 'monospace');
     }
-    g.txt('Pace 4 Trail Shoe — Waterproof Grip', 24, 65, blue, 14, 'left', 370);
+    g.txt('Pace 4 Trail Shoe · Waterproof Grip', 24, 65, blue, 14, 'left', 370);
     g.txt('Lightweight lugged outsole built for wet alpine singletrack and rock.', 24, 83, muted, 10, 'left', 370);
     card(g, 14, 108, 392, 40, fade(muted, 0.35), '#121a2b', 8);
     const nodes = clean ? ['Home', 'Running', 'Trail', 'Pace 4'].slice(0, a) : ['/', '/c/14', '/s/7', '?id=99'].slice(0, a);
@@ -562,7 +562,7 @@ add(
   'Keep thin tags and filter URLs from crowding your index',
   'Measure how many low-value URLs are bloating Google index',
   'Index bloat happens when low-value pages such as empty tag archives, internal search results or duplicate filter URLs fill your search index, diluting crawl focus and overall site quality.',
-  'What share of indexed URLs carry no unique value? Prune or noindex redundant tag, search and filter pages so the index reflects your core catalog.',
+  'What share of indexed URLs carry no unique value? Consolidate duplicates or use noindex for pages that should stay out of search results. Keep them crawlable so the crawler can see noindex. A robots.txt block alone cannot remove an indexed URL.',
   [R('Core pages', 10, 50, 20, '', 5), R('Low-value URLs', 0, 120, 80, '', 10)],
   (g, core, low) => {
     const total = core + low;

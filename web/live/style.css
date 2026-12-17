@@ -612,6 +612,106 @@
   touch-action: none;
   cursor: crosshair;
 }
+.diagram-window {
+  overflow: hidden;
+  border-radius: 9px;
+}
+.diagram-window canvas {
+  max-width: none;
+  aspect-ratio: auto;
+}
+.diagram-tools:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.diagram-tools:not(.overview) {
+  order: -1;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.diagram-tools:not(.overview) .diagram-next {
+  order: 2;
+}
+.diagram-tools:not(.overview) .diagram-zoom {
+  flex: 1;
+}
+.diagram-tools.overview > :not(.diagram-zoom),
+.diagram-key:empty {
+  display: none;
+}
+.sample .diagram-tools button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 9px;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.diagram-prev svg {
+  transform: rotate(180deg);
+}
+.diagram-map {
+  order: -1;
+  flex: 0 0 100%;
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+  background: #101627;
+}
+.sample .diagram-map canvas {
+  aspect-ratio: auto;
+  min-height: 44px;
+}
+.diagram-map span {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 5px;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 1px #17152b, 0 0 0 200px #06071644;
+}
+.sample .diagram-map input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.diagram-map:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.diagram-key {
+  display: grid;
+  gap: 5px;
+}
+.diagram-key > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.diagram-key span::before {
+  content: '';
+  display: inline-block;
+  margin-right: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--tone);
+}
+.diagram-key b {
+  color: var(--copy);
+  font-weight: 550;
+  text-align: right;
+}
 .practice-space:empty {
   display: none;
 }
@@ -824,6 +924,7 @@
   .sample :is(button, summary) {
     padding-inline: 10px;
     font-size: 13px;
+    min-height: 44px;
   }
   .sample input {
     font-size: 16px;

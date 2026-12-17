@@ -240,6 +240,9 @@ const cues = [
   ['confirmshaming', /\b(confirmshaming|guilt trip)\b/, /\b(popup|modal|button|decline|opt out|dark pattern|copy)\b/],
   ['roach-motel', /\b(roach motel|hard to cancel)\b/, /\b(cancel|subscription|signup|dark pattern|unsubscribe|account)\b/],
 ];
+export function cueIds(query) {
+  return cues.filter(([, a, b]) => a.test(query) && b.test(query)).map(([id]) => id);
+}
 export function combine(source, query, names, rank) {
   if (query.split(' ').length < 4) return [];
   const ids = new Map(source.map((c) => [c.id, c])),
@@ -247,7 +250,7 @@ export function combine(source, query, names, rank) {
   const take = (id) => {
     if (ids.has(id)) found.add(ids.get(id));
   };
-  for (const [id, a, b] of cues) if (a.test(query) && b.test(query)) take(id);
+  for (const id of cueIds(query)) take(id);
   const clauses = query
     .split(/\b(?:and|plus|then|along with|together with|as well as|next to|followed by|with a)\b/)
     .map((s) => s.trim())

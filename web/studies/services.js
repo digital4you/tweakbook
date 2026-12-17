@@ -241,7 +241,7 @@ for (const [title, def, apply, key, unit, rule, output] of [
   [
     'Replication lag',
     'A copy falls behind when writes arrive faster than it can replay them.',
-    'Begin with 30 unapplied writes and add five each second as the replica catches up.',
+    'Measure how far each replica trails the primary. Route reads that must reflect a recent write to the primary until the replica catches up.',
     'Replay rate',
     'writes/s',
     (i, k) => Math.max(0, 30 + i * (5 - k)),
@@ -277,7 +277,7 @@ for (const [title, def, apply, key, unit, rule, output] of [
   [
     'Cold start',
     'A new worker needs initialization time before it can process requests.',
-    'Start processing five jobs per second once the worker finishes initialization.',
+    'Measure first-request latency separately from warm requests. Preload critical dependencies or keep a worker ready when startup would exceed the latency budget.',
     'Startup',
     's',
     (i, k) => Math.max(0, i - k) * 5,

@@ -460,7 +460,7 @@ crawl(
 
     card(g, 346, 40, 60, 70, out.tone, fade(out.tone, 0.12), 8);
     g.txt('Index', 376, 54, muted, 10, 'center', 50);
-    g.txt(blocked && noindex ? '?' : noindex ? '—' : '✓', 376, 77, out.tone, 19);
+    g.txt(blocked && noindex ? '?' : noindex ? '–' : '✓', 376, 77, out.tone, 19);
     g.txt(out.badge, 376, 98, out.tone, 9, 'center', 52);
 
     card(g, 14, 123, 392, 24, out.tone, fade(out.tone, 0.12), 6);

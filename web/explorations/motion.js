@@ -109,7 +109,7 @@ css(
   },
 );
 css(
-  'Keyframe variables|CSS custom properties',
+  'Keyframe variables|CSS custom properties in keyframes',
   'Reuse one CSS animation with a different jump height per item',
   'Change a keyframe distance without writing another animation',
   'CSS custom properties supply per-element values inside keyframes. One animation rule can move several elements by different amounts while keeping their timing aligned.',
