@@ -4,8 +4,10 @@ export function trace(label, choice, pathA, pathB, check) {
   const paths = [pathA, pathB].map((s) => s.split('|'));
   const n = paths[0].length;
   if (n !== paths[1].length || n < 2) throw Error(label);
+  // Begin where the choice becomes observable. Back still exposes the shared setup.
+  const divergence = paths[0].findIndex((step, i) => step !== paths[1][i]) + 1;
   const model = experiment(
-    [P(name, options.join('|')), R('Inspect step', 1, n, 2)],
+    [P(name, options.join('|')), R('Inspect step', 1, n, Math.max(2, divergence))],
     check,
     'Act on the example to advance. Change ' + name.toLowerCase() + ' to try the other scenario.',
     null,

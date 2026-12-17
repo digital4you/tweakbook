@@ -40,7 +40,7 @@ function draft(g, n, blocked, conflict = false) {
   if (n === 3 && !blocked) hand(g, 320, 119);
   if (done) tag(g, 145, 134, conflict ? 'Version changed' : 'Draft persisted', conflict ? pink : mint, 180);
 }
-function menu(g, n, moved) {
+function menu(g, moved, n) {
   pane(g, 22, 11, 376, 135, 'Field notes');
   photo(g, 39, 47, 134, 82);
   lines(g, 190, 54, 178, 6);

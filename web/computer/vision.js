@@ -632,15 +632,25 @@ function frames(mode) {
       g.r(302, 68, 58, 55, lilac, 7);
       if (mode === 'diff' || mode === 'screen') {
         const delta = Math.min(48, d);
-        g.r(a, 69, 48, 52, '#283647', 4);
-        g.r(a, 69, delta, 52, pink);
-        g.r(b + 48 - delta, 69, delta, 52, mint);
+        if (mode === 'screen') {
+          g.r(24, 42, 372, 19, '#425072', 5);
+          for (let i = 0; i < 3; i++) g.d(36 + i * 10, 51, 3, white);
+          g.r(a, 69, 48, 52, '#283647');
+          g.r(a, 69, delta, 52, pink);
+          g.r(b + 48 - delta, 69, delta, 52, mint);
+        } else {
+          // Absolute frame subtraction leaves unchanged pixels black.
+          g.r(24, 42, 372, 103, '#05070d', 10);
+          g.r(a, 69, delta, 52, white);
+          g.r(b + 48 - delta, 69, delta, 52, white);
+        }
+        for (let i = 0; i <= n; i++) g.d(a + 24 + (i * d) / n, 134, 3, i === 0 || i === n ? gold : blue);
         banner(g, 'Changed area', delta * 104 + ' px²');
         footer(
           g,
           mode === 'screen'
             ? 'Pink removed · mint added · ' + n + ' frames apart'
-            : n + ' frames apart · ' + v + ' px/frame',
+            : 'White pixels changed · ' + n + ' frames apart · ' + v + ' px/frame',
         );
       } else {
         for (let i = 0; i < n; i++) g.d(a + 24 + (i * d) / n, 96, 22, blue + '44');
@@ -716,6 +726,9 @@ add(
             2,
           );
         }
+      g.r(204, 44, 10, 100, '#384762', 4);
+      g.r(204, 144 - (100 * n) / 64, 10, (100 * n) / 64, n <= t ? mint : pink, 3);
+      g.r(193, 143 - (100 * t) / 64, 32, 2, gold);
       footer(g, n <= t ? 'Similar within tolerance' : 'Outside tolerance', n <= t ? mint : gold);
       return (
         'Hamming distance ' +

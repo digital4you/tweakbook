@@ -34,34 +34,141 @@ import {
 const gi = subject('render', 'Indirect lighting');
 const power = pct('Source power', 80),
   bounce = pct('Reflectance', 65);
-function room(g, x) {
-  g.r(26, 20, 368, 126, '#171f32', 5, muted);
-  g.r(28, 22, 14, 122, pink);
-  g.r(42, 132, 350, 12, '#9296af');
-  glow(g, x, 37, 44);
+// A small cutaway room. The direct pool follows the lamp. The fixed red
+// wall is a diffuse secondary source whose intensity follows incident light.
+function bounceRoom(g, x, reflectance) {
+  const { ctx, r, p, d, grad } = g;
+  const distance = x - 56;
+  const wallLight = 1 / (1 + (distance / 142) ** 2);
+  const spill = (wallLight * reflectance) / 100;
+  const surface = (shape, fill, light) => {
+    ctx.save();
+    p(shape, fill, 0);
+    ctx.clip();
+    light();
+    ctx.restore();
+  };
+  ctx.save();
+  r(12, 5, 396, 146, ink, 9);
+  ctx.clip();
+  r(12, 5, 396, 146, grad(0, 5, 0, 123, '#182035', '#4c5466'));
+  g.glow(x, 45, 115, '#ffd89b82');
+  g.glow(74, 99, 187, fade('#ff446e', spill));
+  p(
+    [
+      [348, 21],
+      [408, 5],
+      [408, 151],
+      [348, 110],
+    ],
+    grad(348, 0, 408, 0, '#576074', '#303649'),
+    0,
+  );
+  surface(
+    [
+      [12, 151],
+      [72, 110],
+      [348, 110],
+      [408, 151],
+    ],
+    grad(0, 110, 0, 151, '#868899', '#44485f'),
+    () => {
+      ctx.save();
+      ctx.translate(x, 127);
+      ctx.scale(1, 0.28);
+      g.glow(0, 0, 136, '#ffe2a3ed');
+      ctx.restore();
+      g.glow(68, 122, 198, fade('#ff416d', spill));
+    },
+  );
+  surface(
+    [
+      [12, 5],
+      [72, 21],
+      [72, 110],
+      [12, 151],
+    ],
+    grad(12, 0, 75, 0, '#72203f', '#c24561'),
+    () => {
+      g.glow(62, 67, 80, fade('#ff96ac', wallLight));
+    },
+  );
+  p(
+    [
+      [12, 5],
+      [408, 5],
+      [348, 21],
+      [72, 21],
+    ],
+    '#303649',
+    0,
+  );
+  // Project each shadow away from the light, then shade its caster.
+  const sx = 158,
+    sy = 96,
+    radius = 31;
+  d(279 + (278 - x) * 0.12, 123, 43, '#15192c9c', 7);
+  r(250, 83, 51, 39, grad(250, 0, 301, 0, '#798093', '#51566d'));
+  p(
+    [
+      [301, 83],
+      [319, 74],
+      [319, 114],
+      [301, 122],
+    ],
+    '#44485e',
+    0,
+  );
+  p(
+    [
+      [250, 83],
+      [269, 74],
+      [319, 74],
+      [301, 83],
+    ],
+    mixShade(x),
+    0,
+  );
+  r(250, 83, 51, 39, grad(250, 0, 301, 0, fade(pink, spill * 0.64), '#ff889900'));
+  const shadow = (sx - x) * 0.27;
+  d(sx + shadow, 127, 32 + abs(shadow), '#1512268a', 6);
+  d(sx, 127, 23, '#18132780', 4);
+  const dx = (x - sx) / Math.hypot(x - sx, 55);
+  const light = ctx.createRadialGradient(sx + dx * 24, sy - 16, 1, sx, sy, radius + 6);
+  light.addColorStop(0, '#fff6df');
+  light.addColorStop(0.48, '#b9b3b0');
+  light.addColorStop(1, '#272b42');
+  d(sx, sy, radius, light);
+  ctx.clip();
+  g.glow(sx - 26, sy + 14, 53, fade('#ff386a', Math.min(1, 1.5 * spill)));
+  ctx.restore();
+  r(x - 1, 6, 2, 22, muted);
+  g.glow(x, 39, 35, '#ffcb6385');
+  d(x, 39, 10, '#fff2c0');
+  r(x - 6, 25, 12, 9, '#393e51', 3, muted);
+  return reflectance
+    ? 'Pink bounce · ' + Math.round(spill * 100) + '% of peak'
+    : 'Direct light only · no wall bounce';
+}
+function mixShade(x) {
+  const light = 1 / (1 + ((x - 278) / 119) ** 2);
+  return shade(160 + 90 * light, 165 + 65 * light, 180 + 18 * light);
 }
 gi(
   'Real-time GI',
   'make nearby walls pick up color as I move a lamp',
-  'Real-time global illumination updates bounced light as objects and lamps move so nearby surfaces pick up their colors.',
-  R('Lamp position', 60, 340, 115),
+  'Real-time global illumination updates indirect light as a scene changes. Move the lamp toward the pink wall and the wall reflects more pink light onto the floor and sphere.',
+  R('Lamp position', 60, 340, 115, 'px'),
   bounce,
-  'Does the red spill follow the lamp? Update indirect lighting when the lamp moves.',
-  (g, x, b) => {
-    room(g, x);
-    g.glow(x, 126, 94, gold);
-    const f = (b / 100) * (1 - x / 400);
-    g.glow(44, 108, 170, fade(pink, f));
-    g.p(
-      [
-        [x, 37],
-        [44, 80],
-        [180, 130],
-      ],
-      fade(pink, f),
-      4,
-    );
-    return 'Pink wall spill · ' + Math.round(f * 100) + '%';
+  'Does the pink tint fade when the lamp moves away? Recompute the diffuse bounce from a pink wall onto a neutral floor and sphere as the lamp moves. Keep direct lighting visible when wall reflectance is zero.',
+  bounceRoom,
+  {
+    tip: 'Drag the bulb left and right. Switch off the bounce to isolate the warm light from the lamp.',
+    point: (x) => [x],
+    actions: [
+      ['Direct only', [null, 0]],
+      ['Add wall bounce', [null, 85]],
+    ],
   },
 );
 gi(

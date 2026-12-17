@@ -113,6 +113,7 @@ export function section(area, topic) {
         : undefined,
       interact: (u) => mount(u, model),
     });
+    return labs.get(id).study;
   };
 }
 export function banner(g, label, value, tone = mint) {

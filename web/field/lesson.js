@@ -33,7 +33,7 @@ export const { sin, cos, exp, floor, abs, sqrt, pow } = Math;
 // brief so example measurements cannot become promises about a target engine.
 export function subject(area, topic) {
   const add = section(area, topic);
-  return (title, phrase, definition, x, y, brief, draw) => {
+  return (title, phrase, definition, x, y, brief, draw, options = {}) => {
     const [check, apply] = brief.split('? ');
     const tip =
       'Drag horizontally to change ' +
@@ -44,13 +44,21 @@ export function subject(area, topic) {
     const model = experiment(
       [x, y],
       check + '?',
-      tip,
+      options.tip || tip,
       (g, a, b) => {
+        // Keep light, reflections and geometry out of the caption strip.
+        g.ctx.save();
+        g.ctx.beginPath();
+        g.ctx.rect(0, 0, 420, 155);
+        g.ctx.clip();
         const readout = draw(g, a, b);
+        g.ctx.restore();
         footer(g, readout);
         return x.name + ' · ' + fmt(x, a) + ' / ' + y.name + ' · ' + fmt(y, b) + ' / ' + readout;
       },
-      (u, v) => [mix(x.min, x.max, clamp((u - 28) / 364)), mix(y.min, y.max, clamp((148 - v) / 124))],
+      options.point ||
+        ((u, v) => [mix(x.min, x.max, clamp((u - 28) / 364)), mix(y.min, y.max, clamp((148 - v) / 124))]),
+      options.actions,
     );
     add(title, phrase[0].toUpperCase() + phrase.slice(1), definition, apply, model);
   };

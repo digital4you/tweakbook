@@ -235,7 +235,11 @@ add(
 );
 function pause(label, delay, check) {
   return demo(
-    [ms('Quiet gap', 400, 1200, 50), ms('Base wait', 300, 800, 50), P('Phrase', 'All done.|And then…')],
+    [
+      ms('Quiet gap', 400, 1200, 50),
+      ms('Base wait', 400, 800, 50),
+      P('Phrase', 'All done.|And then…', label === 'Fixed timer' ? 0 : 1),
+    ],
     check,
     'Drag the boundary to extend the quiet tail after speech.',
     (g, n, b, p) => {
@@ -245,7 +249,13 @@ function pause(label, delay, check) {
       wave(g, 82, 5, 2);
       g.r(174, 42, 218, 80, ink, 4);
       g.r(174, 42, n * 0.18, 80, (match ? mint : gold) + '25', 4);
+      if (limit > b) {
+        g.r(174 + b * 0.18, 42, (limit - b) * 0.18, 80, blue + '34');
+        g.r(174 + b * 0.18, 42, 1, 80, blue);
+      }
+      g.txt(label, 84, 140, white, 13);
       g.r(174 + limit * 0.18, 39, 2, 86, pink);
+      g.d(174 + n * 0.18, 113, 5, match ? mint : gold);
       g.txt('wait ' + limit + ' ms', clamp(174 + limit * 0.18, 180, 350), 140, pink);
       const result = match ? 'End turn' : 'Keep listening';
       footer(g, result, match ? mint : gold);

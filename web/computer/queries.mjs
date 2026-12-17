@@ -1,5 +1,6 @@
 // Alternate descriptions from the perspective of someone experiencing a problem.
 export const queries = {
+  'animated-gradient-meshes': 'Blend several glowing blobs of color into one soft background',
   'gui-grounding': 'Look at the screen and click a button. Where do I click to carry out my instruction?',
   'screen-parsing': 'Understand a screenshot and split it into controls and labels',
   'optical-character-recognition': 'Copy words from a picture or scanned document',

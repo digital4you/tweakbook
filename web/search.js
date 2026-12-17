@@ -1,13 +1,18 @@
 import { clarify, combine } from './intents.js';
+import soundCategories from './explorations/ucs.json';
 export const normalize = (s) =>
   s
     .toLowerCase()
+    .replace(/\ba\*/g, 'a star ')
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .replace(/[’']/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
+const categoryNames = new Set(
+  soundCategories.flatMap(([code, group, type]) => [normalize(code), normalize(group + ' ' + type)]),
+);
 const filler = new Set(
   (
     'a an the to is am are was were be being do does did dont doesnt didnt ' +
@@ -234,6 +239,7 @@ export function createSearch({ concepts, disciplines, resources, sheets }, model
       let priority = 0;
       if (title === query) priority = 6;
       else if (aliases.includes(query)) priority = 5;
+      else if (item.id === 'sound-effect-naming' && categoryNames.has(query)) priority = 3;
       else if (tool && item.resources) {
         if (!item.resources.includes(tool.id)) continue;
         priority = 4;

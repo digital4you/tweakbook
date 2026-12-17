@@ -1,5 +1,8 @@
 // Alternate names found in rendering, animation and game production references.
 export const vocabulary = {
+  'animated-gradient-meshes': ['Mesh gradient', 'Gradient mesh'],
+  'voronoi-pattern': ['Voronoi diagram', 'Voronoi cells'],
+  'procedural-audio': ['Sound synthesis for games'],
   tracking: ['Letter spacing', 'Character spacing'],
   leading: ['Line spacing', 'Line height'],
   kerning: ['Pair spacing', 'Pair kerning'],

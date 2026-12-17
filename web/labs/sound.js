@@ -6,7 +6,24 @@ const wave = (f, x, ph = 0) => Math.sin(tau * (x * f + ph)),
   fade = (x) => Math.exp(-Math.max(0, x)),
   pulse = (x, f, k = 9) => (x < 0 ? 0 : wave(f, x) * fade(k * x));
 const noise = (x) => Math.sin(45554 * Math.sin(777 * x));
+const detail = new Set([
+  'sine-oscillator',
+  'pulse-width',
+  'triangle-wave',
+  'sawtooth-wave',
+  'soft-clipping',
+  'bit-depth-reduction',
+  'harmonic-series',
+  'ring-modulation',
+  'frequency-modulation',
+  'equalization',
+  'subtractive-synthesis',
+  'phase-cancellation',
+  'headroom',
+  'stereo-image',
+]);
 export function register(id, fields, note, synth, duration = 1.6, spectrum) {
+  const closeUp = detail.has(id);
   function make(...args) {
     const sample = synth(...args);
     return (x, ch = 0) => clamp(sample(x, ch), -1, 1);
@@ -15,10 +32,26 @@ export function register(id, fields, note, synth, duration = 1.6, spectrum) {
     const { p, txt, r } = drawing;
     const sample = make(...args);
     const stereo = id === 'stereo-image' || spectrum?.stereo;
-    if (spectrum) spectrum.draw(drawing, sample, duration);
+    if (spectrum) spectrum.draw(drawing, sample, duration, ...args);
+    else if (closeUp) {
+      // The full clip hides individual cycles. Keep it below the close-up
+      // so the playback cursor follows the correct time axis.
+      txt('First 15 ms', 26, 14, muted, 12, 'left');
+      seq(stereo ? 2 : 1, (ch) => {
+        const center = stereo ? 35 + ch * 32 : 51;
+        r(26, center, 370, 1, muted + '75');
+        drawing.plot(
+          (u) => [26 + 370 * u, center - (stereo ? 15 : 31) * sample(u * 0.015, ch)],
+          ch ? gold : mint,
+          1.8,
+          700,
+        );
+      });
+    }
+    const split = spectrum || closeUp;
     seq(stereo ? 2 : 1, (ch) => {
-      const y = spectrum ? (stereo ? 100 + ch * 41 : 117) : stereo ? 52 + ch * 72 : 88,
-        h = spectrum ? (stereo ? 21 : 41) : stereo ? 34 : 70,
+      const y = split ? (stereo ? 103 + ch * 38 : 122) : 88,
+        h = split ? (stereo ? 17 : 36) : 70,
         f = ch ? gold : mint;
       p(
         [
@@ -37,13 +70,13 @@ export function register(id, fields, note, synth, duration = 1.6, spectrum) {
           hi = Math.max(v, hi);
           lo = Math.min(v, lo);
         });
-        r(26 + i, y - h * hi, 1, h * (hi - lo), f);
+        r(26 + i, y - h * hi, 1, h * (hi - lo), closeUp ? f + 'aa' : f);
       });
     });
     seq(5, (i) => txt(+((i * duration) / 4).toFixed(2) + 's', 30 + 90 * i, 174, muted, 12));
     return note;
   });
-  Object.assign(labs.get(id), { make, seconds: duration });
+  Object.assign(labs.get(id), { make, seconds: duration, closeUp });
 }
 register(
   'adsr-envelope',

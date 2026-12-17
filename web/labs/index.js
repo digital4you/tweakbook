@@ -22,4 +22,5 @@ import './world.js';
 import '../studies/index.js';
 import '../computer/index.js';
 import '../field/index.js';
+import '../explorations/index.js';
 export { labs, initial, fmt, render } from './core.js';

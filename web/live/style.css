@@ -49,6 +49,15 @@
 .sample .row {
   justify-content: center;
 }
+.sample .sound-categories {
+  max-height: 178px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.sound-categories button {
+  text-align: left;
+  flex-shrink: 0;
+}
 .sample :is(.spread, .line-item) {
   justify-content: space-between;
 }

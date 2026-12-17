@@ -87,7 +87,7 @@ function comparison(c, values, fields) {
   };
 }
 
-function waveform(canvas, draw) {
+function waveform(canvas, draw, closeUp) {
   const base = document.createElement('canvas');
   base.width = canvas.width;
   base.height = canvas.height;
@@ -98,13 +98,14 @@ function waveform(canvas, draw) {
     ctx.drawImage(base, 0, 0);
     ctx.save();
     ctx.scale(scale, scale);
-    const x = 26 + t * 370;
+    const x = 26 + t * 370,
+      top = closeUp ? 85 : 10;
     ctx.fillStyle = '#1018297d';
-    ctx.fillRect(x, 10, 396 - x, 148);
+    ctx.fillRect(x, top, 396 - x, 158 - top);
     ctx.fillStyle = '#fff4cf';
-    ctx.fillRect(x - 1, 13, 1.6, 142);
+    ctx.fillRect(x - 1, top + 3, 1.6, 152 - top);
     ctx.beginPath();
-    ctx.arc(x, 13, 3, 0, Math.PI * 2);
+    ctx.arc(x, top + 3, 3, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
     return message;
@@ -116,9 +117,9 @@ export function player(canvas, c, color, values) {
     const still = c.area === 'agent' ? 1 : c.id === 'progressive-disclosure' ? 0 : 0.6;
     return { manual: true, still, draw: () => render(canvas, c, color, values, still) };
   }
-  const { duration, seconds, fields } = labs.get(c.id);
+  const { duration, seconds, fields, closeUp } = labs.get(c.id);
   const demo = duration || seconds ? null : comparison(c, values, fields);
-  const trace = seconds && waveform(canvas, (base) => render(base, c, color, values));
+  const trace = seconds && waveform(canvas, (base) => render(base, c, color, values), closeUp);
   const active = values.slice();
   let message, caption, previous, transition;
   function draw(t, now) {

@@ -1,6 +1,7 @@
 import { fmt, initial, labs } from './labs/index.js';
 import { examplePrompt } from './instructions.js';
 import { origin, conceptPath, areaPath } from './pages.js';
+import soundCategories from './explorations/ucs.json';
 
 const alphabetical = (a, b) => a.title.localeCompare(b.title, 'en');
 const list = (lines) => lines.map((line) => '- ' + line).join('\n');
@@ -65,6 +66,9 @@ function conceptPage(c, areaName, siblings, resources, byId) {
       list(lab.fields.map(control)),
       '## Check the result',
       c.check,
+      c.id === 'sound-effect-naming' &&
+        '## UCS 8.2.1 category codes\n\n' +
+        list(soundCategories.map(([code, group, type]) => `\`${code}\` · ${group} / ${type}`)),
       related.length && '## Related concepts',
       list(related.map(conceptLink)),
       c.resources.length && '## References',

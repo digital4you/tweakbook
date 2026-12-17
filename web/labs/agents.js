@@ -131,10 +131,13 @@ lab(
     R('Capacity', 30, 90, 64, 'k tokens'),
   ],
   ({ r, txt }, a, b, n) => {
-    const w = (a / (a + b + 8)) * 338;
+    const span = (338 * (a + b + 8)) / Math.max(n, a + b + 8);
+    const w = (a / (a + b + 8)) * span;
+    r(38, 31, 342, 122, '#263045', 6);
     r(38, 31, w, 122, blue, 6);
-    r(42 + w, 31, 338 - w, (119 * b) / (b + 8), mint, 6);
-    r(42 + w, 34 + (119 * b) / (b + 8), 338 - w, (119 * 8) / (b + 8), lilac, 6);
+    r(42 + w, 31, span - w, (119 * b) / (b + 8), mint, 6);
+    r(42 + w, 34 + (119 * b) / (b + 8), span - w, (119 * 8) / (b + 8), lilac, 6);
+    if (n < a + b + 8) r(38 + (342 * n) / (a + b + 8), 25, 3, 133, pink);
     txt('Files ' + a + 'k', 40, 17, blue, 13, 'left');
     txt('Tools ' + b + 'k', 210, 17, mint, 13);
     txt('History 8k', 379, 17, lilac, 13, 'right');

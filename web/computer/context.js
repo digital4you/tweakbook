@@ -126,6 +126,9 @@ add(
           ),
         ),
       );
+      g.r(205, 41, 11, 100, '#394766', 4);
+      g.r(205, 141 - score, 11, score, score >= t ? mint : pink, 4);
+      g.r(194, 140 - t, 33, 2, gold);
       footer(g, (score >= t ? 'Recognized' : 'Different') + ' · require ' + t + '%');
       return 12 - n + ' matching cells · ' + (score >= t ? 'recognized' : 'different') + '.';
     },

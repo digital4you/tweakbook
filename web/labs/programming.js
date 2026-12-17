@@ -363,35 +363,34 @@ const designs = [
   ],
 ];
 for (const [id, name, choice, route, status, task] of designs) {
-  lab(
-    id,
-    [P(name, choice, 1), P('Walkthrough', 'Single path|Compare both paths', 1)],
-    ({ txt, r, d, arrow }, a, n) => {
-      const parts = route.split('|')[a].split(/ (→|←|\/|\+) /),
+  lab(id, [P(name, choice, 1), P('Walkthrough', 'Single path|Compare both paths', 1)], ({ txt, r }, a, n) => {
+    const path = (index, y) => {
+      const parts = route.split('|')[index].split(/ (→|←|\/|\+) /),
         nodes = parts.filter((_, i) => i % 2 === 0);
-      txt(task, 210, 25, white, 16);
       const step = 390 / nodes.length;
       nodes.forEach((s, i) => {
         const x = 15 + step * (i + 0.5),
-          col = i === 0 ? blue : a ? mint : gold;
-        r(x - Math.min(66, step / 2 - 19), 55, Math.min(132, step - 38), 51, ink, 7, col);
-        txt(s, x, 80, col, 15, 'center', Math.min(step - 45, 120), 'monospace');
-        if (i) txt(parts[i * 2 - 1], x - step / 2, 80, white, 20);
+          col = i === 0 ? blue : index ? mint : gold;
+        r(x - Math.min(66, step / 2 - 19), y - 17, Math.min(132, step - 38), 34, ink, 7, col);
+        txt(s, x, y, col, 15, 'center', Math.min(step - 45, 120), 'monospace');
+        if (i) txt(parts[i * 2 - 1], x - step / 2, y, white, 20);
       });
-      const outcome = status.split('|')[a];
-      txt(outcome, 210, 130, a ? mint : gold, 16);
-      if (n) txt(route.split('|')[1 - a] + '   ·   ' + status.split('|')[1 - a], 210, 164, muted, 14);
-      return (
-        task +
-        '. ' +
-        choice.split('|')[a] +
-        ' → ' +
-        outcome.toLowerCase() +
-        '. ' +
-        (n ? 'The last line shows the alternative.' : 'Change the route to compare the outcome.')
-      );
-    },
-  );
+      txt(status.split('|')[index], 210, y + 34, index ? mint : gold, 14);
+    };
+    txt(task, 210, n ? 17 : 32, white, 16);
+    path(a, n ? 53 : 91);
+    if (n) path(1 - a, 130);
+    const outcome = status.split('|')[a];
+    return (
+      task +
+      '. ' +
+      choice.split('|')[a] +
+      ' → ' +
+      outcome.toLowerCase() +
+      '. ' +
+      (n ? 'The lower path shows the alternative.' : 'Change the route to compare the outcome.')
+    );
+  });
   labs.get(id).paths = { task, routes: route.split('|'), outcomes: status.split('|') };
   labs.get(id).prompt = (a, n) =>
     'Walk through this task in a small code example. ' +

@@ -226,6 +226,23 @@ lab(
       let x = 36 + a * i * 0.19,
         Y = 36 + i * 39,
         k = ease((time - a * i) / b);
+      if (id === 'staggered-motion') {
+        const left = 32 + i * 91;
+        const y = 37 + (1 - k) * 33;
+        g.txt(a * i + ' ms', left + 40, 18, palette[i], 13);
+        g.r(left, 37, 80, 98, null, 9, muted + '50');
+        g.ctx.globalAlpha = 0.18 + 0.82 * k;
+        g.r(left, y, 80, 98, ink, 9, palette[i]);
+        g.r(left + 7, y + 7, 66, 48, g.grad(left, y, left + 50, y + 48, palette[i], palette[i] + '40'), 5);
+        g.d(left + 40, y + 31, 13, ink);
+        g.txt(i + 1, left + 40, y + 31, palette[i]);
+        g.r(left + 10, y + 66, 58, 5, white, 3);
+        g.r(left + 10, y + 78, 37, 5, muted, 3);
+        g.ctx.globalAlpha = 1;
+        g.r(left, 177, 80, 3, muted + '60');
+        g.r(left, 177, 80 * k, 3, palette[i]);
+        return;
+      }
       g.r(x, Y - 10, b * 0.19, 20, palette[i] + '52', 4, palette[i]);
       g.txt(
         id === 'programmatic-animation' ? ['Cue', 'Line', 'Data', 'Sum'][i] : String(i + 1),
@@ -238,13 +255,14 @@ lab(
       );
       g.d(362 + 30 * k, Y, 3 + k * 10, palette[i]);
     });
-    g.p(
-      [
-        [36 + time * 0.19, 13],
-        [36 + time * 0.19, 174],
-      ],
-      white,
-    );
+    if (id !== 'staggered-motion')
+      g.p(
+        [
+          [36 + time * 0.19, 13],
+          [36 + time * 0.19, 174],
+        ],
+        white,
+      );
     return (
       'The last clip ends at ' +
       (a * 3 + b) +

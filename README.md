@@ -4,7 +4,7 @@
 
 [Open Tweakbook](https://tweakbook.dev/), an interactive encyclopedia for people who build things.
 
-Explore 1,558 concepts across 25 disciplines, from typography and game feel to computer vision, agent interfaces, programming, sound and cinematography. Every entry has a visual example, adjustable parameters, an explanation and a prompt that updates with your choices.
+Explore 1,788 concepts across 25 disciplines, from typography and game feel to computer vision, agent interfaces, programming, sound and cinematography. Every entry has a visual example, adjustable parameters, an explanation and a prompt that updates with your choices.
 
 ![Tweakbook gallery with interactive concepts from game design, user experience, programming, photography, agent interfaces and animation](tweakbook.png)
 
@@ -29,6 +29,8 @@ Every discipline and concept has a link you can share, such as [Visual Design](h
 The public build generates a [sitemap](https://tweakbook.dev/sitemap.xml), crawler instructions, page metadata and structured data. It excludes local reference sheets.
 
 ## Find a concept without knowing its name
+
+As you approach the end of the gallery or list, the next 24 results appear automatically. The **Show more** button also works from the keyboard. Changing the search or filters starts a fresh list.
 
 Describe what you see or want to change. Try **the page jumps when images load** to find **Layout shift**, or **my search fires on every keystroke** to find **Debouncing**. Focus the empty search box to try examples from the current topic. Use the arrow keys and Enter to choose one.
 
@@ -61,15 +63,17 @@ Visible animations play automatically. Search keeps matching previews running. A
 
 **Reduced motion** in the sidebar stops gallery previews, timeline playback, animated effects and interface transitions. Drag a timeline to inspect individual frames. The switch follows your device setting until you make a choice. Your preference persists across reloads.
 
-898 examples respond directly to your input. Try all 79 in **UX & Interaction**, from choosing a command in **Command palette** to dragging items in **Direct manipulation**. In **Rule of thirds**, drag the subject across the photo to change the framing. In **Debouncing**, type quickly and see when a search runs. Adjust the settings below an example to see how the prompt changes. Text entered into a sample form or scratchpad stays in that example.
+1,076 examples respond directly to your input. Try all 89 in **UX & Interaction**, from choosing a command in **Command palette** to dragging items in **Direct manipulation**. In **Rule of thirds**, drag the subject across the photo to change the framing. In **Debouncing**, type quickly and see when a search runs. Adjust the settings below an example to see how the prompt changes. Text entered into a sample form or scratchpad stays in that example.
 
 All 66 **Agentic UI** examples wait for your input. Inspect a branch in **Agent tree**, approve one request in **Decision inbox**, or type a command in **Floating Command Palette**.
 
-The 349 computer-use lessons cover perception, desktop control, speech, agent decisions, memory, performance, macOS, local inference, interaction, safety and evaluation. Drag the boxes in [Intersection over Union](https://tweakbook.dev/concepts/intersection-over-union/) to measure their overlap. Swap the button in [Stale Element Detection](https://tweakbook.dev/concepts/stale-element-detection/) to see when a reference expires. These are local simulations with illustrative data. They never capture your screen, use a microphone, operate another app or run a live benchmark.
+The computer-use lessons cover perception, desktop control, speech, agent decisions, memory, performance, macOS, local inference, interaction, safety and evaluation. Drag the boxes in [Intersection over Union](https://tweakbook.dev/concepts/intersection-over-union/) to measure their overlap. Swap the button in [Stale Element Detection](https://tweakbook.dev/concepts/stale-element-detection/) to see when a reference expires. These are local simulations with illustrative data. They never capture your screen, use a microphone, operate another app or run a live benchmark.
 
-The other 660 examples have timelines. Some preview a range of values. Pause on a frame you like and choose **Use frame** to apply that value to your prompt. Moving a parameter directly stops the comparison. **Reset** restores the starting parameters.
+The other 712 examples have timelines. Some preview a range of values. Pause on a frame you like and choose **Use frame** to apply that value to your prompt. Moving a parameter directly stops the comparison. **Reset** restores the starting parameters.
 
-The 80 **Sound & Music** examples start muted. Open **Bonk**, select **Unmute** and change its pitch while the audio loops. Compare the pitch drop with the noisy attack of **Bang**. In **Impact layers**, adjust the transient, body and tail separately. **Mute** silences playback. Your choice carries between examples until you reload the page. Closing a lesson or hiding the tab stops playback. Gallery cards stay silent. Reduced motion lets you hear a loop with a stationary waveform. Start with your device volume low.
+The 130 playable **Sound & Music** examples start muted. Open **Bonk**, select **Unmute** and change its pitch while the audio loops. Compare the pitch drop with the noisy attack of **Bang**. In **Impact layers**, adjust the transient, body and tail separately. **Mute** silences playback. Your choice carries between examples until you reload the page. Closing a lesson or hiding the tab stops playback. Gallery cards stay silent. Reduced motion lets you hear a loop with a stationary waveform. Start with your device volume low.
+
+[Sound effect naming](https://tweakbook.dev/concepts/sound-effect-naming/) lets you look up 753 categories by sound, action or code and assemble a sample filename. The [Markdown page](https://tweakbook.dev/concepts/sound-effect-naming/index.md) lists every code. The public-domain [Universal Category System](https://universalcategorysystem.com/) snapshot in `web/explorations/ucs.json` preserves the CatID, category, subcategory and English synonyms from the [UCS 8.2.1 CSV](https://raw.githubusercontent.com/jmrsound/ucs-tools/7c164749a44edfa5fa655a40aa21a9fcec0478ce/src/ucs_tools/data/ucs_v8.2.1.csv). Category codes are case sensitive in generated filenames.
 
 Press `/` to search, Enter to open the first result and Escape to close a panel. Open **All topics** to search the topics in the current discipline. The arrow keys move through matching topics. The neighboring menu sorts the results.
 
@@ -95,6 +99,7 @@ For a related set of examples, use `series` from `web/studies/series.js` to regi
 
 - `web/catalog.mjs` defines disciplines, search aliases, source links, sheet names, validation and default ordering. Add further reading by concept ID or topic in `web/reading.mjs`.
 - `web/agent-example.js` renders the agent simulations and their available actions.
+- `web/explorations/` contains interactive lessons from the reading list. Use `collection()` for a draggable example, `fx()` for an audible one, and `reading.mjs` to connect them to references.
 - `web/field/` contains game art, sound-adjacent interaction and rendering lessons. They illustrate mechanisms with simplified scenes. Vendor-specific upscaling examples show model inputs and visual tradeoffs without running vendor engines.
 - `web/discovery.mjs` builds discovery notes and nearby comparisons. `web/semantic/build.mjs` creates search vectors during each build. Run `bun web/semantic/pack.mjs` only to regenerate the checked-in vocabulary from the pinned, checksum-verified model files.
 - `web/computer/` registers interactive simulations by topic. Each lesson supplies its title, plain-language description, definition, prompt, experiment and optional links to existing lessons. Add alternate search phrases in `queries.mjs`. The same descriptions and phrases appear in `llms.txt`.

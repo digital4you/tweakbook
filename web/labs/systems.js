@@ -81,6 +81,7 @@ for (const id of ['exponential-backoff', 'jitter'])
     ],
     ({ d, p, rand, txt }, a, n, j) => {
       const end = a * (2 ** n - 1);
+      const scale = 250 * (2 ** n - 1);
       for (let k = 0; k < 5; k++) {
         let y = 27 + k * 31,
           x = 0;
@@ -95,11 +96,11 @@ for (const id of ['exponential-backoff', 'jitter'])
         d(24, y, 4, white);
         seq(n, (i) => {
           x += a * 2 ** i * (1 - (rand() * j) / 100);
-          d(24 + (x / end) * 369, y, 5, palette[k]);
+          d(24 + (x / scale) * 369, y, 5, palette[k]);
         });
       }
       txt('0', 24, 176);
-      txt(end + ' ms', 369, 176);
+      txt(scale + ' ms', 364, 176);
       return 'Five clients double their retry interval. The latest possible retry is at ' + end + ' ms.';
     },
   );
@@ -131,21 +132,50 @@ for (const id of ['bulkhead-isolation', 'load-shedding', 'token-bucket', 'dead-l
       ),
       R(id === 'dead-letter-queue' ? 'Attempts before success' : 'Incoming jobs', 1, 16, 9),
     ],
-    ({ r, txt }, a, b) => {
-      for (let i = 0; i < 16; i++) {
-        const f = i < a ? mint : pink;
-        r(37 + (i % 8) * 44, 40 + Math.floor(i / 8) * 54, 35, 40, i < b ? f : ink, 5, f);
-      }
-      txt('Limit  ' + a, 210, 155);
-      return id === 'dead-letter-queue'
-        ? a < b
+    ({ r, txt, d, arrow, box }, a, b) => {
+      const used = Math.min(a, b),
+        extra = b - used;
+      if (id === 'dead-letter-queue') {
+        txt('Attempts · limit ' + a, 210, 25);
+        seq(a, (i) => {
+          const x = 210 + (i - (a - 1) / 2) * 34;
+          const f = i >= used ? muted : i + 1 === b ? mint : pink;
+          r(x - 14, 45, 28, 32, ink, 6, f);
+          txt(i >= used ? '·' : i + 1 === b ? '✓' : '×', x, 61, f, 18);
+        });
+        arrow(210, 84, extra ? 300 : 120, 115, extra ? pink : mint);
+        box(120, 140, 'Delivered', extra ? muted : mint, 140);
+        box(300, 140, 'Dead letter', extra ? pink : muted, 140);
+        return extra
           ? 'Attempts exhausted. Isolate the failed job.'
-          : 'Job succeeds before isolation.'
-        : Math.min(a, b) +
-            ' accepted, ' +
-            Math.max(0, b - a) +
-            ' deferred or rejected.' +
-            (id === 'bulkhead-isolation' ? ' Interactive workers remain separate.' : '');
+          : 'Job succeeds within the attempt limit.';
+      }
+      if (id === 'token-bucket') {
+        r(39, 24, 106, 142, ink, 12, blue);
+        seq(a, (i) => r(51, 147 - 12 * i, 82, 9, i < used ? gold + '63' : gold, 4));
+        arrow(150, 93, 193, 93, gold);
+        seq(b, (i) => d(218 + (i % 4) * 47, 62 + Math.floor(i / 4) * 28, 10, i < a ? mint : pink));
+        txt(a - used + ' left', 92, 39, gold);
+        txt('One token per job', 289, 31);
+        return used + ' tokens spent. ' + extra + ' jobs must wait for a refill or be rejected.';
+      }
+      const split = id === 'bulkhead-isolation';
+      const row = (y, count, busy, color) => {
+        seq(count, (i) =>
+          r(210 + (i - (count - 1) / 2) * 22 - 9, y, 18, 26, i < busy ? color : ink, 4, color),
+        );
+      };
+      txt(split ? 'Background workers' : 'Queue capacity · ' + a, 210, 26);
+      row(43, a, used, blue);
+      if (split) {
+        r(25, 92, 370, 2, muted);
+        txt('Reserved for interactive work', 210, 115, mint);
+        row(135, 4, 2, mint);
+        return used + ' background workers busy. ' + extra + ' jobs wait without taking interactive slots.';
+      }
+      txt('Rejected · ' + extra, 210, 113, pink);
+      row(131, extra, extra, pink);
+      return used + ' jobs admitted, ' + extra + ' rejected before the queue can overflow.';
     },
   );
 const ms = (n, v) => R(n, 10, 500, v, 'ms', 10);
@@ -180,6 +210,19 @@ for (const id of [
     ({ r, txt, p, d }, a, b) => {
       const x = (v) => 113 + v * 0.54,
         write = id === 'optimistic-concurrency';
+      const ok = b >= a;
+      if (id === 'liveness') {
+        txt('Progress toward completion', 210, 39);
+        r(34, 73, 352, 22, ink, 6, muted);
+        r(34, 73, 352 * Math.min(1, b / a), 22, ok ? mint : gold, 6);
+        txt(ok ? 'Completed in ' + a + ' ms' : a - b + ' ms remaining', 210, 126, ok ? mint : gold, 18);
+        return (
+          'Completion occurs after ' +
+          a +
+          ' ms. ' +
+          (ok ? 'The observer sees progress.' : 'The observer is still waiting.')
+        );
+      }
       [write ? 'Editor A' : 'Primary', write ? 'Editor B' : 'Replica'].forEach((s, i) => {
         const y = 60 + i * 69;
         txt(s, 98, y, white, 13, 'right');
@@ -192,7 +235,6 @@ for (const id of [
         );
         d(x(write ? (i ? b : a) : i ? a : 0), y, 6, mint);
       });
-      const ok = b >= a;
       r(x(b) - 1, 30, 2, 129, gold);
       r(110, 85, a * 0.54, 14, blue + '66');
       txt(b + ' ms', x(b), 17, gold);
@@ -200,6 +242,17 @@ for (const id of [
         return (
           'Both editors started at v1. ' + (ok ? 'A' : 'B') + ' commits v2 first. Reject the stale update.'
         );
+      if (id === 'read-your-writes') {
+        d(x(b), ok ? 129 : 60, 11, blue);
+        txt('Read v2 from ' + (ok ? 'replica' : 'primary'), 210, 171, blue);
+      } else if (id === 'linearizability') {
+        d(x(b), 129, 11, ok ? mint : pink);
+        txt(ok ? '✓' : '×', x(b), 129, ink, 16);
+        txt(ok ? 'Read v2 · valid' : 'Read v1 · stale after commit', 210, 171, ok ? mint : pink);
+      } else {
+        txt(ok ? 'v2' : 'v1', 67, 153, ok ? mint : gold);
+        txt('v2', 67, 36, mint);
+      }
       return id === 'read-your-writes'
         ? ok
           ? 'Replica has caught up.'
@@ -208,14 +261,9 @@ for (const id of [
           ? ok
             ? 'A current read agrees with the completed write.'
             : 'Returning the old replica value here would violate real-time ordering.'
-          : id === 'liveness'
-            ? 'Completion occurs after ' +
-              a +
-              ' ms. ' +
-              (ok ? 'The observer sees progress.' : 'The observer is still waiting.')
-            : ok
-              ? 'The replica now agrees.'
-              : 'A replica read can still return the old value.';
+          : ok
+            ? 'The replica now agrees.'
+            : 'A replica read can still return the old value.';
     },
   );
 lab('sharding', [R('Records', 4, 64, 31), R('Shards', 2, 6, 4)], ({ d, r }, n, k) => {

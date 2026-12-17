@@ -145,8 +145,19 @@ for (const id of ['perceived-latency', 'skeleton-loading', 'reduced-motion'])
       P('Loading feedback', 'Blank|Static skeleton|Moving skeleton', id === 'reduced-motion' ? 1 : 2),
     ],
     (g, a, b, t) => {
-      windowUI(g, 'Library');
+      windowUI(
+        g,
+        id === 'perceived-latency'
+          ? 'Waiting for results'
+          : id === 'reduced-motion'
+            ? 'Motion preference'
+            : 'Library',
+      );
       const loaded = t * 2300 > a;
+      if (id === 'perceived-latency') {
+        g.r(64, 160, 290, 5, ink, 2);
+        g.r(64, 160, 290 * clamp((t * 2300) / a), 5, loaded ? mint : gold, 2);
+      }
       if (b || loaded)
         seq(3, (i) => {
           let y = 59 + i * 36;
@@ -225,15 +236,46 @@ for (const id of [
       P('Dialog state', 'Open|Closed'),
     ],
     (g, a, b, c) => {
-      windowUI(g, c ? 'Project list' : 'Rename project');
-      const labels = c ? ['New', 'Search', 'Sort', 'Rename'] : ['Name', 'Help', 'Cancel', 'Save'];
+      const names = id === 'accessible-names',
+        modal = id === 'modal-dialog' || id === 'focus-management';
+      const labels = modal
+        ? ['Title', 'Clear', 'Cancel', 'Save']
+        : names
+          ? ['Save report', 'Copy link', 'Add to collection', 'Remove report']
+          : ['Rename', 'Duplicate', 'Archive', 'Done'];
+      windowUI(
+        g,
+        c ? 'April report' : modal ? 'Edit report title' : names ? 'Button names' : 'Report actions',
+      );
+      if (c) {
+        g.box(210, 106, modal ? 'Edit title' : 'Show actions', blue, 142);
+        return 'Focus returns to the trigger when the controls close.';
+      }
+      if (id === 'modal-dialog') g.r(55, 53, 309, 112, ink, 10, lilac);
+      if (id === 'focus-management') {
+        g.arrow(55, 80, 74, 80, gold);
+        g.p(
+          [
+            [345, 134],
+            [360, 134],
+            [360, 55],
+            [55, 55],
+            [55, 80],
+          ],
+          gold,
+          1.5,
+          [4, 3],
+        );
+      }
       labels.forEach((s, i) => {
         const x = 76 + (i % 2) * 144,
           y = 61 + Math.floor(i / 2) * 52,
           f = i === a - 1 && b < 2;
         g.r(x, y, 121, 40, f && b ? lilac : '#27314a', 7, f && !b ? mint : null, 3);
-        g.txt(s, x + 60, y + 20, f && b ? ink : white);
+        const text = names ? ['★', '⧉', '＋', '×'][i] : id === 'keyboard-navigation' ? i + 1 + ' · ' + s : s;
+        g.txt(text, x + 60, y + 20, f && b ? ink : white, names ? 21 : 14);
       });
+      if (names) g.txt(labels[a - 1], 210, 164, mint, 13);
       return (
         (b === 2 ? 'Focus has no visible indicator. ' : '') +
         'Focus is on ' +

@@ -201,7 +201,7 @@ add(
   'Show an editable hypothesis until the final utterance resolves the last word.',
   reply(
     'Sample captions',
-    P('Audio received', 'First phrase|Next syllable|Final'),
+    P('Audio received', 'First phrase|Next syllable|Final', 1),
     P('Destination', 'Home|Work'),
     [
       ['Take me…', 'Take me…'],
@@ -339,7 +339,7 @@ function guide(mode) {
       const x = 88 + i * 122,
         k = v / 100;
       g.r(14, 16, 392, 158, '#17213b', 12, '#38547b');
-      g.txt('Notes / Draft', 35, 43, muted, 14, 'left');
+      if (mode !== 4) g.txt('Notes / Draft', 35, 43, muted, 14, 'left');
       seq(3, (j) => g.box(88 + j * 122, 102, targets[j], blue, 100, 39));
       if (mode === 3) {
         const ctx = g.ctx;
@@ -353,6 +353,8 @@ function guide(mode) {
         g.ctx.globalAlpha = 0.4 + 0.6 * k;
         g.box(210, 148, 'Hint · ' + targets[i], lilac, 156, 29);
       } else if (mode === 4) {
+        g.ctx.globalAlpha = 0.25 + 0.75 * k;
+        g.r(x - 54, 79, 108, 47, null, 8, gold, 1 + 3 * k);
         g.arrow(x, 61, x, 78, gold);
         g.box(x, 47, 'Step ' + (i + 1), gold, 89, 29);
       } else if (mode === 7) {

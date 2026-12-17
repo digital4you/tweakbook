@@ -349,18 +349,25 @@ lab(
   (g, a, b, t, id) => {
     let hits = 0,
       tests = 0;
+    const unit = id === 'hardware-ray-tracing';
     seq(b, (i) => {
       let w = 343 / b,
         x = 44 + w * i,
         y = 18 + 88 * g.rand(),
         hit = a > y && a < y + 61;
       if (hit) tests += 5;
-      g.r(x, y, w - 5, 61, null, 3, hit ? gold : muted, 1.5);
+      if (!unit) g.r(x, y, w - 5, 61, null, 3, hit ? gold : muted, 1.5);
+      else g.r(x, 172, w - 5, 10, hit ? gold : '#36415a', 3);
       seq(5, (j) => {
         let Y = y + 7 + 47 * g.rand(),
           eligible = hit && abs(Y - a) < 5;
         if (eligible) hits++;
-        g.d(x + 6 + g.rand() * (w - 17), Y, 5, eligible ? pink : blue);
+        const X = x + 6 + g.rand() * (w - 17);
+        if (unit) {
+          if (eligible) g.glow(X, Y, 26, pink + 'ce');
+          g.d(X, Y, 5, eligible ? pink : hit ? blue : muted + '5c');
+          if (eligible) g.d(X, a, 3, white);
+        } else g.d(X, Y, 5, eligible ? pink : blue);
       });
     });
     g.arrow(15, a, 402, a, mint);
@@ -374,7 +381,7 @@ lab(
       ' objects need intersection tests. ' +
       hits +
       ' hits. ' +
-      (id === 'hardware-ray-tracing' ? 'These tests can run on dedicated units.' : '')
+      (unit ? 'Gold slots show clusters sent to dedicated intersection hardware.' : '')
     );
   },
 );
@@ -458,16 +465,40 @@ for (const [id, note] of Object.entries({
         2,
       );
       g.ctx.globalAlpha = 1;
-      if (id === 'ray-traced-reflections' || id === 'planar-reflections')
+      if (id === 'ray-traced-reflections') {
+        // The line to the virtual image intersects the mirror at the bounce.
+        const hit = 210 + a + ((x - 210 - a) * 79) / (79 + h);
+        g.p(
+          [
+            [210 + a, 22],
+            [hit, 101],
+            [x, 101 - h],
+          ],
+          outside ? gold : white + '90',
+          1.4,
+        );
+        g.p(
+          [
+            [hit, 101],
+            [x, 101 + h],
+          ],
+          white + '70',
+          1,
+          [4, 3],
+        );
+        g.d(hit, 101, 3, white);
+      } else if (id === 'planar-reflections') {
         g.p(
           [
             [x, 101 - h],
-            [x, 101],
-            [210 + a, 50],
+            [x, 101 + h],
           ],
-          white + '50',
+          white + 'bd',
           1,
+          [4, 3],
         );
+        for (const y of [101 - h, 101 + h]) g.d(x, y, 3, white);
+      }
     });
     g.d(210 + a, 22, 5, white);
     return note;

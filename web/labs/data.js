@@ -30,45 +30,59 @@ lab(
     return 'Every panel uses the same scale. Compare the slopes at the right edge.';
   },
 );
-lab(
-  'zero-baseline logarithmic-scale position-encoding',
-  [
-    R('First value', 20, 100, 80),
-    R('Second value', 10, 100, 67),
-    P('Scale', 'Zero baseline|Crop near minimum|Logarithmic'),
-  ],
-  ({ r, txt, p, d }, a, b, c, t, id) => {
-    let low = c === 1 ? Math.min(a, b) - 5 : c === 2 ? 1 : 0,
-      scale = (x) => (c === 2 ? Math.log10(x) / 2 : (x - low) / (100 - low));
-    p(
-      [
-        [60, 145],
-        [370, 145],
-      ],
-      muted,
-    );
-    txt(low, 40, 145);
-    txt(100, 40, 25);
-    [a, b].forEach((v, i) => {
-      const y = 145 - 120 * scale(v),
-        x = 150 + i * 125;
-      if (id === 'position-encoding' || c === 2) d(x, y, 7, palette[i]);
-      else r(x - 30, y, 60, 145 - y, palette[i], 2);
-      txt(v, x, y - 15);
-      txt(i ? 'B' : 'A', x, 167, muted);
-    });
-    return (
-      'A is ' +
-      (a / b).toFixed(2) +
-      '× B. ' +
-      [
-        'Bar length from zero preserves ratios.',
-        'A cropped scale magnifies differences.',
-        'Equal vertical gaps represent equal ratios.',
-      ][c]
-    );
-  },
-);
+for (const view of ['zero-baseline', 'logarithmic-scale', 'position-encoding'])
+  lab(
+    view,
+    [
+      R('First value', 20, 100, 80),
+      R('Second value', 10, 100, 67),
+      P('Scale', 'Zero baseline|Crop near minimum|Logarithmic', view === 'logarithmic-scale' ? 2 : 0),
+    ],
+    ({ r, txt, p, d }, a, b, c, t, id) => {
+      let low = c === 1 ? Math.min(a, b) - 5 : c === 2 ? 1 : 0,
+        scale = (x) => (c === 2 ? Math.log10(x) / 2 : (x - low) / (100 - low));
+      p(
+        [
+          [60, 145],
+          [370, 145],
+        ],
+        muted,
+      );
+      txt(low, 40, 145);
+      txt(100, 40, 25);
+      if (c === 2) {
+        txt(10, 40, 85);
+        for (const y of [25, 85])
+          p(
+            [
+              [60, y],
+              [370, y],
+            ],
+            muted + '80',
+            1,
+            [4, 3],
+          );
+      }
+      [a, b].forEach((v, i) => {
+        const y = 145 - 120 * scale(v),
+          x = 150 + i * 125;
+        if (id === 'position-encoding' || c === 2) d(x, y, 7, palette[i]);
+        else r(x - 30, y, 60, 145 - y, palette[i], 2);
+        txt(v, x, y - 15);
+        txt(i ? 'B' : 'A', x, 167, muted);
+      });
+      return (
+        'A is ' +
+        (a / b).toFixed(2) +
+        '× B. ' +
+        [
+          'Bar length from zero preserves ratios.',
+          'A cropped scale magnifies differences.',
+          'Equal vertical gaps represent equal ratios.',
+        ][c]
+      );
+    },
+  );
 lab(
   'direct-labeling annotation slope-chart',
   [R('Series A end', 10, 100, 80), R('Series B end', 10, 100, 32)],
@@ -193,8 +207,18 @@ lab(
 lab(
   'selection-bias survivorship-bias',
   [R('Successful cases retained', 1, 100, 92, '%'), R('Failed cases retained', 1, 100, 27, '%')],
-  ({ bars }, a, b, t, id) => {
-    bars(['Successes', 'Failures'], [a, b], 100);
+  ({ bars, d, txt }, a, b, t, id) => {
+    if (id === 'survivorship-bias') {
+      [a, b].forEach((count, i) => {
+        const x = 115 + 190 * i,
+          color = i ? pink : mint;
+        txt((i ? 'Failures' : 'Successes') + ' kept · ' + count, x, 21, color);
+        seq(100, (j) =>
+          d(x - 63 + 14 * (j % 10), 43 + 12 * Math.floor(j / 10), 4.6, j < count ? color : '#374156'),
+        );
+      });
+      txt('Dim dots dropped out of the records', 210, 174, muted, 13);
+    } else bars(['Successes', 'Failures'], [a, b], 100, '%');
     return (
       'Starting from 100 of each, the ' +
       (id === 'survivorship-bias' ? 'surviving' : 'selected') +
@@ -207,10 +231,31 @@ lab(
 lab(
   'confounding simpsons-paradox',
   [R('Easy cases in A', 0, 100, 24, '%'), R('Easy cases in B', 0, 100, 83, '%')],
-  ({ bars }, a, b) => {
+  ({ txt, r }, a, b, t, id) => {
     const A = 40 + 0.5 * a,
       B = 30 + 0.5 * b;
-    bars(['Easy A', 'Easy B', 'Hard A', 'Hard B', 'All A', 'All B'], [90, 80, 40, 30, A, B], 100, '%');
+    if (id === 'confounding') {
+      txt('Easy cases', 114, 29, mint);
+      txt('Hard cases', 226, 29, gold);
+      txt('Success', 350, 29, white);
+      [a, b].forEach((share, i) => {
+        const y = 72 + 54 * i;
+        txt(i ? 'B' : 'A', 36, y, white, 18);
+        r(62, y - 13, 230, 26, gold, 4);
+        if (share) r(62, y - 13, share * 2.3, 26, mint, 4);
+        txt((i ? B : A) + '%', 350, y, white, 18);
+      });
+      txt('The case mix influences both success rates', 210, 167, muted);
+    } else {
+      [90, 80, 40, 30, A, B].forEach((v, i) => {
+        const x = 49 + 132 * Math.floor(i / 2) + (i % 2) * 44,
+          y = 142 - v * 1.23;
+        r(x - 19, y, 38, 142 - y, i % 2 ? gold : blue, 3);
+        txt(i % 2 ? 'B' : 'A', x, 130, '#141b29', 12);
+        txt(v + '%', x, y - 12, white, 12);
+      });
+      ['Easy', 'Hard', 'Overall'].forEach((s, i) => txt(s, 71 + i * 132, 164, white));
+    }
     return (
       'A leads by 10 points in each group. ' +
       (A < B
@@ -234,7 +279,31 @@ lab(
   ({ r, d, txt, p }, a, b, t, id) => {
     const rows = [10, 19, 23, 28, a, 61, 66, 70, b],
       x = (n) => 35 + 2.2 * n;
-    r(x(23), 60, x(66) - x(23), 60, blue + '33', 4);
+    if (id === 'median') {
+      const mean = rows.reduce((s, v) => s + v) / rows.length;
+      txt('Mean ' + mean.toFixed(1), x(mean), 30, mint);
+      p(
+        [
+          [x(mean), 45],
+          [x(mean), 134],
+        ],
+        mint,
+        2,
+        [4, 4],
+      );
+      p(
+        [
+          [x(10), 92],
+          [x(b), 92],
+        ],
+        muted,
+        1,
+      );
+    } else {
+      r(x(23), 60, x(66) - x(23), 60, blue + '33', 4, blue);
+      txt('Q1 = 23', x(23), 35, blue);
+      txt('Q3 = 66', x(66) + 20, 35, blue);
+    }
     p(
       [
         [x(a), 45],
@@ -246,9 +315,7 @@ lab(
       d(x(v), 92, 4, i === 4 ? gold : blue);
       txt(v, x(v), i % 2 ? 71 : 112, white, 12);
     });
-    txt('Q1 = 23', x(23), 35, blue);
-    txt('Q3 = 66', x(66) + 20, 35, blue);
-    txt('Median ' + a, 210, 158, gold, 18);
+    txt(id === 'median' ? 'Median ' + a : 'Middle 50% · 43 units wide', 210, 158, gold, 18);
     return id === 'median'
       ? 'The middle value stays at ' +
           a +
@@ -263,26 +330,23 @@ lab(
   [R('Group B share', 10, 90, 30, '%'), R('Shuffle seed', 1, 99, 12)],
   ({ r, txt, rand }, a, b, t, id) => {
     seq(9 * b, rand);
-    const sorted = seq(100, rand).sort((x, y) => x - y),
-      order = sorted.map((_, i) => i);
+    const order = seq(100, (i) => i);
     for (let j = 99; j; j--) {
       let k = Math.floor(rand() * (j + 1));
       [order[j], order[k]] = [order[k], order[j]];
     }
     const leak = id === 'data-leakage',
       exp = id === 'random-assignment';
-    order.forEach((v, i) =>
-      r(
-        34 + (i % 20) * 18,
-        33 + Math.floor(i / 20) * 23,
-        14,
-        18,
-        v < a ? (leak && v % 4 === 0 ? pink : gold) : blue,
-        4,
-      ),
-    );
+    order.forEach((v, i) => {
+      const j = exp ? i : v < a ? v : v - a;
+      const x = exp ? 34 + (i % 20) * 18 : (v < a ? 236 : 28) + (j % 10) * 16;
+      const y = exp ? 33 + Math.floor(i / 20) * 23 : 24 + Math.floor(j / 10) * 14;
+      r(x, y, exp ? 14 : 12, exp ? 18 : 10, v < a ? (leak && v % 4 === 0 ? pink : gold) : blue, exp ? 4 : 2);
+      if (!exp) txt(i, x + 6, y + 5, '#192542', 8, 'center', 11);
+    });
+    if (!exp) r(209, 18, 2, 133, muted);
     txt(exp ? 'Control' : 'Training', 90, 165, blue);
-    txt(exp ? 'Treatment' : 'Holdout', 210, 165, gold);
+    txt(exp ? 'Treatment' : 'Holdout', exp ? 210 : leak ? 251 : 315, 165, gold);
     if (leak) txt('Also in train', 334, 165, pink);
     return leak
       ? Math.ceil(a / 4) +

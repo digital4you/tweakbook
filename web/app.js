@@ -146,10 +146,11 @@ const write = (name, v) => {
 const existing = (name) => new Set([].concat(read(name, [])).filter((id) => index.has(id)));
 const saved = existing('saved'),
   selected = existing('selected');
+const pageSize = 24;
 let current = document.body.dataset.area || 'all',
   topic = '',
   sort = 'Curated',
-  count = 24,
+  count = pageSize,
   results = [],
   goal = '',
   goalFromSearch = false,
@@ -295,7 +296,7 @@ function searchContext(query) {
 }
 function browse(reset = true) {
   if (reset) {
-    count = 24;
+    count = pageSize;
     window.scrollTo(0, 0);
   }
   navigation();
@@ -440,15 +441,45 @@ motionPreference.onchange = syncMotion;
 window.addEventListener('storage', (event) => {
   if (event.key === 'library.reduced' || event.key === null) syncMotion();
 });
-function paint() {
+const more = $('.more');
+function nextPage() {
+  if (count >= results.length) return;
+  const offset = count;
+  count += pageSize;
+  paint(offset);
+}
+// The button remains keyboard accessible. Fetch the next group before
+// scrolling exhausts the current one, without moving focus or the viewport.
+const endOfResults = new IntersectionObserver(
+  (entries) => {
+    if (
+      entries.at(-1).isIntersecting &&
+      !more.hidden &&
+      more.getBoundingClientRect().top <= innerHeight + 360
+    )
+      nextPage();
+  },
+  { rootMargin: '0px 0px 360px' },
+);
+endOfResults.observe(more);
+function paint(offset = 0) {
   const sameLayout = cards.className === layout;
   cards.className = layout;
   for (const el of document.querySelectorAll('.views button'))
     el.setAttribute('aria-pressed', String(el.dataset.do === layout));
-  $('.more').hidden = count >= results.length;
+  more.hidden = count >= results.length;
   // Keep a running preview attached when a keystroke only changes its rank.
   const presented = discovery.combination || discovery.previews || [];
-  const items = results.slice(0, count).filter((c) => !presented.includes(c));
+  const items = results.slice(offset, count).filter((c) => !presented.includes(c));
+  if (offset) {
+    const start = cards.childElementCount;
+    cards.insertAdjacentHTML('beforeend', items.map((item, i) => card(item, start + i)).join(''));
+    for (let i = start; i < cards.childElementCount; i++) {
+      const canvas = cards.children[i].querySelector('canvas');
+      if (canvas) previews.observe(canvas);
+    }
+    return;
+  }
   const wanted = new Set(
     sameLayout && !['sheets', 'resources'].includes(current) ? items.map((c) => c.id) : [],
   );
@@ -1027,8 +1058,7 @@ function act(action) {
       paint();
       break;
     case 'more':
-      count += 24;
-      paint();
+      nextPage();
       break;
     case 'save':
       if (saved.has(key)) saved.delete(key);

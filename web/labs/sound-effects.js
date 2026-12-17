@@ -5,7 +5,7 @@ import { register } from './sound.js';
 // Hann windows reduce spectral leakage. The top strip shows 60 Hz to 6 kHz.
 const sampleRate = 16000;
 let bands;
-function spectrum(g, sample, duration) {
+export function spectrum(g, sample, duration) {
   bands ??= seq(22, (j) => {
     const freq = 60 * 100 ** (j / 21);
     return seq(160, (i) => {
@@ -139,7 +139,7 @@ sound(
   'Follow the initial crack with one tunable, softer contact.',
   [amount('Split noise', 80), hz(520)],
   (a, f) => (t) => (a / 100) * burst(t, 81) + 0.52 * tone(t - 0.008, f, 78) + 0.32 * burst(t - 0.021, 132),
-  ['Crack'],
+  ['Sharp snap'],
 );
 sound(
   'Click',
@@ -190,7 +190,7 @@ sound(
     0.28 * tone(t, f * 2.71, 1650 / d) +
     0.21 * tone(t, f * 4.39, 2070 / d) +
     0.14 * tone(t, f * 6.18, 3100 / d),
-  ['Clink', 'Metal hit'],
+  ['Metal hit'],
 );
 sound(
   'Crunch',
@@ -221,7 +221,7 @@ sound(
       sin(x * 0.5) ** 2 * ((noise(Math.floor(t * 5500) / 5500) * a) / 100 + 0.32 * sin(430 * t - 150 * x * t))
     );
   },
-  ['Swoosh', 'Swish', 'Flyby'],
+  ['Swoosh', 'Flyby'],
 );
 sound(
   'Zap',

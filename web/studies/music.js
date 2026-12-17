@@ -1,9 +1,33 @@
-import { labs, slug, range as R, tau } from '../labs/core.js';
+import { labs, slug, range as R, tau, mint, gold, muted, blue } from '../labs/core.js';
 import { register } from '../labs/sound.js';
 const { sin, floor, PI } = Math;
-function sound(topic, title, definition, apply, fields, synth, check) {
+function sound(topic, title, definition, apply, fields, synth, check, steps) {
   const id = slug(title);
-  register(id, fields, apply, synth, 2);
+  let guide;
+  if (steps)
+    guide = {
+      draw(g, sample, duration, root, rate) {
+        const width = 370 / (duration * rate);
+        for (let i = 0; i < duration * rate; i++) {
+          const n = steps[i % steps.length];
+          const height = 12 * Math.log2(root / 110) + n;
+          g.r(26 + i * width, 68 - height * 1.8, width - 2, 7, n === 0 ? gold : blue, 3);
+        }
+        g.txt('Hz', 12, 15, muted, 10);
+        g.txt(root, 24, 71 - 12 * Math.log2(root / 110) * 1.8, gold, 11, 'right', 21);
+      },
+    };
+  if (id === 'vibrato' || id === 'glissando')
+    guide = {
+      draw(g, sample, duration, f, k) {
+        const pitch = (u) => (id === 'vibrato' ? f + 5 * Math.cos(u * tau * duration * k) : f + u * (k - f));
+        const y = (u) => (id === 'vibrato' ? 45 - (23 * (pitch(u) - f)) / 5 : 73 - (pitch(u) - 110) * 0.077);
+        g.plot((u) => [26 + 370 * u, y(u)], mint, 2, 400);
+        g.txt(f + ' Hz', 26, 10, muted, 11, 'left');
+        g.txt(id === 'vibrato' ? '±5 Hz' : k + ' Hz', 396, 10, muted, 11, 'right');
+      },
+    };
+  register(id, fields, apply, synth, 2, guide);
   labs.get(id).study = { area: 'audio', topic, title, definition, apply, check };
 }
 const note = R('Base pitch', 110, 550, 220, 'Hz', 5);
@@ -40,7 +64,7 @@ for (const [title, def, act, control, sample] of [
     (t, f, k) => {
       let x = 0;
       for (let i = 1; i <= k; i++) x += sin(tau * i * f * t) / i;
-      return 0.53 * x;
+      return -0.53 * x;
     },
   ],
   [
@@ -199,4 +223,5 @@ for (const [title, definition, apply, steps] of [
       return (j % steps.length ? 0.65 : 0.92) * sin((tau * hz * u) / k) * sin(PI * u) ** 0.55;
     },
     'Which intervals change the character of the figure when you transpose the root?',
+    steps,
   );
