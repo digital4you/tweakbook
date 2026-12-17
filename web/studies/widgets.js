@@ -34,7 +34,7 @@ for (const [name, def, act, fields, draw] of [
   ],
   [
     'Mixed checkbox',
-    'A parent checkbox summarizes a partial selection.',
+    'A mixed checkbox shows that some of its child options are selected. It lets users recognize a partial selection before changing the entire group.',
     'Distinguish none, some and all, including a horizontal mark for a mixed set.',
     [R('Checked', 0, 3, 2), P('Parent focus', 'Off|On', 1)],
     (g, a, b) => {
@@ -50,7 +50,7 @@ for (const [name, def, act, fields, draw] of [
   ],
   [
     'Switch control',
-    'A switch changes a binary setting immediately.',
+    'A switch turns a setting on or off immediately. Its position shows the current state without requiring a separate save action.',
     'Label the setting consistently and let both text and thumb position indicate state.',
     [P('Setting', 'Off|On', 1), P('Interaction', 'Rest|Focus|Disabled', 1)],
     (g, a, b) => {
@@ -99,7 +99,7 @@ for (const [name, def, act, fields, draw] of [
   ],
   [
     'Menu button',
-    'A trigger reveals a short list of commands.',
+    'A menu button opens a list of commands. Choosing one performs an action and returns the user to the surrounding task.',
     'Anchor the command list below the trigger and mark the current command.',
     [open, P('Command', 'Rename|Move|Archive', 1)],
     (g, a, b) => {
@@ -109,7 +109,7 @@ for (const [name, def, act, fields, draw] of [
   ],
   [
     'Tooltip',
-    'A brief description can supplement a focused control.',
+    'A tooltip is a short explanation that appears when a control receives focus or the pointer rests over it. It can clarify an unfamiliar icon.',
     'Keep the description outside the trigger and position a pointer toward it.',
     [P('Side', 'Top|Right|Bottom|Left'), P('Label', 'Copy|Pin|Save', 1)],
     (g, a, b) => {
@@ -148,7 +148,7 @@ for (const [name, def, act, fields, draw] of [
   ],
   [
     'Multi-thumb slider',
-    'Two handles define the endpoints of one interval.',
+    'A multi-thumb slider lets users move separate handles on one track to set the lower and upper bounds of a range.',
     'Show both values and preserve handle order.',
     [R('Minimum', 0, 48, 25), R('Maximum', 52, 100, 73)],
     (g, a, b) => {
@@ -205,7 +205,7 @@ for (const [name, def, act, fields, draw] of [
   ],
   [
     'Carousel',
-    'A rotating collection occupies a single viewport.',
+    'A carousel shows a few items at a time and lets the user move forward or backward through the collection in the same space.',
     'Expose position and keep manual navigation visible.',
     [R('Slide', 1, 5, 2), P('Preview', 'Full|Peek', 1)],
     (g, a, b) => {
@@ -293,7 +293,7 @@ for (const [name, def, act, fields, draw] of [
   ],
   [
     'Meter control',
-    'A meter reports a scalar value within a known range.',
+    'A meter shows where a current measurement falls within a range, such as storage used compared with available space.',
     'Mark the warning threshold and show a number alongside the scale.',
     [R('Usage', 0, 100, 68, '%'), R('Warning', 10, 90, 75, '%')],
     (g, a, b) => {
@@ -306,7 +306,7 @@ for (const [name, def, act, fields, draw] of [
   ],
   [
     'Pagination',
-    'A result set is divided into addressable pages.',
+    'Pagination divides a collection into numbered pages so users can jump between smaller groups of results and return to a known position.',
     'Show a current page and the inclusive range of visible results.',
     [R('Page', 1, 5, 2), R('Page size', 5, 30, 10, 'items', 5)],
     (g, a, b) => {

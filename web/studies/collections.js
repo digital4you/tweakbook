@@ -22,14 +22,14 @@ const list = series(
 for (const [name, def, action, field, fn] of [
   [
     'Array map',
-    'A transformation runs once per element and preserves order.',
+    'Map applies a function to each item and returns the results in the original order. For example, it can double every price in a list.',
     'Multiply every value by the factor and return a fresh list.',
     'Factor',
     (a, k) => a.map((x) => x * k),
   ],
   [
     'Array filter',
-    'A predicate selects a subset without reordering survivors.',
+    'Filter keeps the items that pass a condition and preserves their order. A price filter can remove every listing above a budget.',
     'Keep values strictly above the cutoff. Include an equality case.',
     'Cutoff',
     (a, k) => a.filter((x) => x > k),
@@ -43,21 +43,21 @@ for (const [name, def, action, field, fn] of [
   ],
   [
     'Prefix sum',
-    'Each output stores the total through that position.',
+    'A prefix sum stores the running total at every position. Subtracting two running totals gives the sum of the interval between them.',
     'Compute running totals starting with the opening balance.',
     'Opening balance',
     (a, k) => a.map((x) => (k += x)),
   ],
   [
     'Array rotation',
-    'A cyclic shift wraps displaced items around the other end.',
+    'Array rotation shifts items by a fixed number of positions and wraps the displaced items around to the other end.',
     'Move the leading group to the tail without changing its internal order.',
     'Left shift',
     (a, k) => a.slice(k).concat(a.slice(0, k)),
   ],
   [
     'Array slicing',
-    'A slice copies a contiguous interval.',
+    'Slicing selects a consecutive section of a list using start and end positions. It can extract one page of items from a longer result.',
     'Return everything from the zero-based start index to the end.',
     'Start index',
     (a, k) => a.slice(k),
@@ -71,14 +71,14 @@ for (const [name, def, action, field, fn] of [
   ],
   [
     'Zip operation',
-    'Zip pairs corresponding positions from two sequences.',
+    'Zip forms pairs from matching positions in two lists. It can pair a list of names with a list of scores.',
     'Pair values with consecutive identifiers beginning at the chosen ID.',
     'First ID',
     (a, k) => a.map((x, i) => [i + k, x].join('·')),
   ],
   [
     'Linear search',
-    'A scan checks one element at a time until the first match.',
+    'Linear search checks items in order until it finds a match or reaches the end. It works even if the list is unsorted.',
     'Inspect values from the left and stop at the first value at least as large as the target.',
     'Target',
     (a, k) => {
@@ -88,14 +88,14 @@ for (const [name, def, action, field, fn] of [
   ],
   [
     'Adjacent differences',
-    'Consecutive changes reveal jumps hidden in absolute readings.',
+    'Adjacent differences subtract each previous value from the next. They turn a sequence of readings into the change at each step.',
     'Subtract each previous reading, using the supplied reference for the first change.',
     'Reference',
     (a, k) => a.map((x, i) => x - (i ? a[i - 1] : k)),
   ],
   [
     'Stride sampling',
-    'A fixed step skips intervening elements.',
+    'Stride sampling selects every nth item from an ordered collection, creating a smaller sample with regular gaps.',
     'Read every nth value beginning at index zero. Document any skipped tail.',
     'Stride',
     (a, k) => a.filter((_, i) => !(i % k)),
@@ -135,13 +135,13 @@ const memory = series(
 for (const [name, def, action, operation] of [
   [
     'Stack',
-    'The most recently pushed element leaves first.',
+    'A stack stores items in last-in, first-out order. Pushing adds an item to the top and popping removes the latest one, as in an undo history.',
     'Push each arrival and pop once. Mark the new top.',
     (a) => a.pop(),
   ],
   [
     'Queue',
-    'The oldest waiting element leaves first.',
+    'A queue processes items in arrival order. New jobs join at the back while the worker takes the oldest job from the front.',
     'Enqueue arrivals and serve the head, preserving arrival order.',
     (a) => a.shift(),
   ],
@@ -153,7 +153,7 @@ for (const [name, def, action, operation] of [
   ],
   [
     'Min heap',
-    'Each parent is no larger than either child.',
+    'A min-heap is a tree where each parent is no larger than its children. The smallest item stays at the top, ready to be removed first.',
     'Insert values one by one, moving smaller children upward. Show the heap in array order.',
     (a) => {
       for (let i = 1; i < a.length; i++) {
@@ -170,7 +170,7 @@ for (const [name, def, action, operation] of [
   ],
   [
     'Ordered set',
-    'A set keeps one representative of each distinct value.',
+    'An ordered set stores each distinct value once and keeps a predictable order, making it possible to remove duplicates while preserving order.',
     'Deduplicate in first-seen order and report the unique count.',
     (a) => {
       a.splice(0, a.length, ...new Set(a));
@@ -179,7 +179,7 @@ for (const [name, def, action, operation] of [
   ],
   [
     'Ring buffer',
-    'A fixed array wraps its write cursor back to the start.',
+    'A ring buffer stores a sequence in a fixed amount of space. Its write position wraps to the beginning, allowing new samples to replace old ones.',
     'Use three circular slots. Overwrite the oldest value once full.',
     (a) => {
       const n = a.length;
@@ -209,7 +209,7 @@ const sort = series(
 for (const [title, def, action, pass] of [
   [
     'Insertion sort',
-    'Each pass inserts one item into an ordered prefix.',
+    'Insertion sort builds a sorted list one item at a time, sliding each new value into its place among the values already ordered.',
     'Shift larger predecessors right until the key fits.',
     (a, k) => {
       for (let i = k + 1; i > 0 && a[i - 1] > a[i]; i--) [a[i - 1], a[i]] = [a[i], a[i - 1]];
@@ -217,7 +217,7 @@ for (const [title, def, action, pass] of [
   ],
   [
     'Bubble sort',
-    'Neighbor swaps carry a large item to the far end.',
+    'Bubble sort compares neighboring values and swaps pairs that are out of order. Each pass moves the largest remaining value to the end.',
     'Sweep left to right, swapping out-of-order pairs.',
     (a, k) => {
       for (let j = 0; j < a.length - k - 1; j++) if (a[j] > a[j + 1]) [a[j], a[j + 1]] = [a[j + 1], a[j]];
@@ -225,7 +225,7 @@ for (const [title, def, action, pass] of [
   ],
   [
     'Selection sort',
-    'A scan finds the smallest remaining item for each slot.',
+    'Selection sort repeatedly finds the smallest unsorted value and moves it into the next open position in the sorted part of the list.',
     'Swap the suffix minimum into the next fixed position.',
     (a, k) => {
       const j = a.indexOf(Math.min(...a.slice(k)), k);
@@ -234,7 +234,7 @@ for (const [title, def, action, pass] of [
   ],
   [
     'Merge sort',
-    'Sorted runs combine into increasingly large ordered blocks.',
+    'Merge sort splits a list into smaller lists, sorts them and merges the results by taking the smallest available value from either side.',
     'Merge adjacent runs and double run width after each pass.',
     (a, k) => {
       const w = 2 ** k;
@@ -247,7 +247,7 @@ for (const [title, def, action, pass] of [
   ],
   [
     'Odd-even sort',
-    'Alternating disjoint neighbor pairs permit parallel swaps.',
+    'Odd-even sort alternates between pairs starting at odd and even positions. Independent pairs can swap at the same time until the list is sorted.',
     'Compare even pairs on one phase and odd pairs on the next.',
     (a, k) => {
       for (let i = k % 2; i < a.length - 1; i += 2) if (a[i] > a[i + 1]) [a[i], a[i + 1]] = [a[i + 1], a[i]];

@@ -17,6 +17,7 @@ import {
   round,
 } from './lesson.js';
 import { branch, journey, compare } from './models.js';
+import { hand, box, tag } from './scenes/kit.js';
 const add = section('desktop', 'Mouse, Keyboard & Desktop Control'),
   option = branch(add),
   path = journey(add);
@@ -79,7 +80,7 @@ function screen(label, to, check, double = false) {
 add(
   'Coordinate Normalization',
   'Use the same click location at different resolutions',
-  'Normalization expresses a location as a fraction of each dimension.',
+  'Coordinate normalization expresses a point as a fraction of the screen width and height so the same relative position can be found at another resolution.',
   'Normalize continuous canvas coordinates to the unit square before scaling.',
   screen(
     'Unit square',
@@ -90,7 +91,7 @@ add(
 add(
   'Retina / HiDPI Scaling',
   'Fix clicks landing twice as far away on a high resolution screen',
-  'A backing scale factor maps logical points to device pixels.',
+  'High-density displays use several physical pixels for each logical point. The scale factor converts between screenshot positions and interface coordinates.',
   'Convert editor points to pixels using the active display scale.',
   screen(
     'Points to pixels',
@@ -123,31 +124,95 @@ add(
   ),
   'interactive-canvas',
 );
-function move(mode) {
-  const curve = mode === 1,
-    smooth = mode === 2;
+function pointerRoute() {
+  const height = (t, lift) => 128 - 4 * t * (1 - t) * lift;
+  const clearance = (lift) => round(82 - height(120 / 160 / 2, lift));
+  const model = demo(
+    [
+      pct('Time into move', 45),
+      R('Arc height', 0, 100, 70, 'px'),
+      R('Move duration', 200, 1600, 800, 'ms', 50),
+    ],
+    'Does the tip avoid the hover menu for the whole trip and reach Share at the chosen time?',
+    'Drag the pointer along its route. Lift it over the menu until the red section disappears.',
+    (g, p, lift, ms) => {
+      const gap = clearance(lift);
+      banner(
+        g,
+        Math.round((ms * p) / 100) + ' of ' + ms + ' ms',
+        gap > 0 ? gap + ' px clear' : 'Menu triggered',
+        gap > 0 ? mint : pink,
+      );
+      box(g, 50, 128, 75, 'File', blue, 32);
+      box(g, 370, 128, 77, 'Share', mint, 32);
+      g.r(170, 82, 80, 68, '#533047', 7, pink);
+      tag(g, 210, 103, 'Hover', white);
+      tag(g, 210, 122, 'menu', pink);
+      const point = (t) => [50 + 320 * t, height(t, lift)];
+      g.plot(point, blue, 2);
+      g.plot((t) => point((t * p) / 100), mint, 3);
+      for (let i = 1; i < 160; i++) {
+        const [x, y] = point(i / 160);
+        if (x >= 170 && x <= 250 && y >= 82) g.d(x, y, 2.5, pink);
+      }
+      for (let t = 100; t < ms; t += 100) g.d(...point(t / ms), 3, white);
+      hand(g, ...point(p / 100), white, 0.87);
+      footer(g, 'Dots show 100 ms intervals', muted);
+      return gap > 0
+        ? 'The cursor clears the menu by ' + gap + ' px at its closest vertical edge.'
+        : 'This route crosses the menu. Increase arc height above 49 px to avoid it.';
+    },
+    (x, y) => [(x - 50) / 3.2, 128 - y],
+    [
+      ['Straight line', [50, 0]],
+      ['Clear menu', [50, 68]],
+      ['Arrive', [100]],
+    ],
+  );
+  model.outcome = (p, lift, ms) =>
+    'After ' +
+    Math.round((p * ms) / 100) +
+    ' ms the pointer is ' +
+    p +
+    '% across. ' +
+    (clearance(lift) > 0 ? 'The route clears the menu.' : 'The pointer enters the hover menu.');
+  return model;
+}
+function move(curve) {
   return demo(
-    [pct('Elapsed', 45), R(curve ? 'Control height' : 'Lift', 0, 100, 70)],
+    [pct('Elapsed', 45), R(curve ? 'Control height' : 'Lift', 0, 100, 70, 'px')],
     'Do the start and end coordinates remain fixed as the path changes?',
     'Drag horizontally to scrub the move and vertically to bend its path.',
     (g, a, b) => {
       const path = (t) => {
-        const u = smooth ? t ** 3 * (10 - 15 * t + 6 * t * t) : t;
-        return [40 + 340 * u, 137 - 4 * u * (1 - u) * b];
+        const u = curve ? t : t ** 3 * (10 - 15 * t + 6 * t * t);
+        return [40 + 340 * u, 137 - (curve ? 2 : 4) * u * (1 - u) * b];
       };
-      banner(g, ['Planned path', 'Quadratic curve', 'Minimum jerk timing'][mode], a + '% elapsed');
+      banner(g, curve ? 'Quadratic curve' : 'Minimum jerk timing', a + '% elapsed');
       if (curve) {
         g.p(
           [
             [40, 137],
-            [210, 137 - 2 * b],
+            [210, 137 - b],
             [380, 137],
           ],
           muted,
           1,
           [4, 3],
         );
-        g.d(210, 137 - 2 * b, 4, gold);
+        g.d(210, 137 - b, 5, gold);
+        const t = a / 100;
+        g.p(
+          [
+            [40 + 170 * t, 137 - b * t],
+            [210 + 170 * t, 137 - b * (1 - t)],
+          ],
+          gold,
+          2,
+        );
+      } else {
+        g.plot((t) => [40 + 340 * t, 139 - 38 * 16 * t * t * (1 - t) * (1 - t)], gold, 1.8);
+        tag(g, 68, 94, 'Speed', gold);
       }
       g.plot(path, blue, 2);
       seq(11, (i) => g.d(...path(i / 10), 3, lilac));
@@ -167,29 +232,29 @@ function move(mode) {
 }
 add(
   'Cursor Trajectory Planning',
-  'Plan a smooth pointer route between two controls',
-  'Trajectory planning specifies intermediate positions and their timing.',
-  'Lift the path above its baseline while preserving both endpoints.',
-  move(0),
+  'Move the mouse from File to Share without opening a menu in between',
+  'Cursor trajectory planning chooses the route and timing of a mouse movement. A curved path can reach Share without crossing a menu that opens on hover.',
+  'Route the pointer from File to Share, 320 px to the right. Bend the path above a centered 80 px wide menu that extends 46 px above the baseline. Mark positions every 100 ms and flag any crossing.',
+  pointerRoute(),
 );
 add(
   'Bézier Curves',
   'Bend a line by moving its control point',
-  'A quadratic Bézier curve blends two endpoints through a control point.',
-  'Set the middle control twice the desired peak displacement above the baseline.',
-  move(1),
+  'A Bézier curve uses control points to bend the path between two endpoints. Move the handle to steer the cursor around an obstacle.',
+  'Place a control point above two fixed endpoints. Show how the line between interpolated points traces the curve and how the peak rises half as far as the handle.',
+  move(true),
 );
 add(
   'Minimum Jerk Trajectories',
   'Ease a pointer into motion with zero end speed and acceleration',
-  'A minimum-jerk straight move uses a quintic position profile to minimize integrated squared jerk.',
+  'A minimum-jerk trajectory makes the pointer start gently, move fastest in the middle and stop smoothly by minimizing abrupt changes in acceleration.',
   'Use the quintic timing on the horizontal axis and compare it with a lifted path.',
-  move(2),
+  move(false),
 );
 add(
   'Pointer Acceleration',
   'Make quick mouse movements travel further',
-  'Pointer acceleration varies the cursor gain with physical speed.',
+  'Pointer acceleration moves the cursor farther for a fast mouse stroke than for a slow stroke of the same distance. This allows both fine aiming and long moves.',
   'Apply a linear speed-dependent gain to a ten unit stroke.',
   compare(
     'Ten unit stroke',
@@ -316,7 +381,7 @@ path(
 option(
   'CGEvent',
   'Inspect the type and payload of a Mac input message',
-  'A CGEvent represents one low-level input event with type-specific fields.',
+  'A CGEvent describes one macOS keyboard or mouse event, including details such as the pressed key or the position of the pointer.',
   'Construct a sample event record with a matching transition.',
   'Device|Mouse|Key',
   'Phase|Down|Up',
@@ -336,7 +401,7 @@ path(
 option(
   'Accessibility Actions',
   'Operate a named control without guessing its pixel location',
-  'Accessibility actions address supported operations on semantic elements.',
+  'Accessibility actions let software ask a control to perform a supported operation, such as pressing Save, without aiming at screen coordinates.',
   'Inspect the supported action before making a request.',
   'Role|Button|Slider',
   'Action|Press|Increment',

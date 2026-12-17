@@ -1,18 +1,4 @@
-import {
-  section,
-  experiment as demo,
-  R,
-  P,
-  muted,
-  mint,
-  blue,
-  lilac,
-  gold,
-  pink,
-  ink,
-  banner,
-  footer,
-} from './lesson.js';
+import { section, experiment as demo, R, P } from './lesson.js';
 import { branch, journey, compare } from './models.js';
 const add = section('evaluation', 'Safety & Permissions'),
   option = branch(add),
@@ -26,35 +12,11 @@ function policy(label, source, operation, decisions, check) {
     [P(src, sources.join('|')), P(op, ops.join('|'))],
     check,
     'Change the request or its scope to see which rule applies. This example has no external access.',
-    (g, a, b) => {
-      const value = outcomes[a * 2 + b];
-      const [action, reason] = value.split('/');
-      const col = action === 'Allow' ? mint : action === 'Block' ? pink : gold;
-      banner(g, label, action, col);
-      g.box(113, 65, sources[a], blue, 174, 36);
-      g.box(307, 65, ops[b], lilac, 174, 36);
-      g.arrow(113, 83, 184, 116, muted);
-      g.arrow(307, 83, 236, 116, muted);
-      g.p(
-        [
-          [210, 96],
-          [238, 106],
-          [232, 133],
-          [210, 147],
-          [188, 133],
-          [182, 106],
-        ],
-        col,
-        0,
-      );
-      g.txt(action === 'Allow' ? '✓' : action === 'Block' ? '×' : '?', 210, 120, ink, 24);
-      footer(g, reason, col);
-      return action + ' · ' + reason + ' (' + sources[a] + ', ' + ops[b] + ').';
-    },
-    (x, y, a, b) => (x < 210 ? [1 - a] : [null, 1 - b]),
+    null,
+    null,
     [
-      ['Change request', (a) => [1 - a]],
-      ['Change scope', (a, b) => [a, 1 - b]],
+      [(a) => sources[1 - a], (a) => [1 - a]],
+      [(a, b) => ops[1 - b], (a, b) => [a, 1 - b]],
     ],
   );
   model.outcome = (a, b) => outcomes[a * 2 + b].replace('/', ' · ');

@@ -6,17 +6,19 @@ const wave = (f, x, ph = 0) => Math.sin(tau * (x * f + ph)),
   fade = (x) => Math.exp(-Math.max(0, x)),
   pulse = (x, f, k = 9) => (x < 0 ? 0 : wave(f, x) * fade(k * x));
 const noise = (x) => Math.sin(45554 * Math.sin(777 * x));
-export function register(id, fields, note, synth, duration = 1.6) {
+export function register(id, fields, note, synth, duration = 1.6, spectrum) {
   function make(...args) {
     const sample = synth(...args);
     return (x, ch = 0) => clamp(sample(x, ch), -1, 1);
   }
-  lab(id, fields, ({ p, txt, r, plot }, ...args) => {
+  lab(id, fields, (drawing, ...args) => {
+    const { p, txt, r } = drawing;
     const sample = make(...args);
-    const stereo = id === 'stereo-image';
+    const stereo = id === 'stereo-image' || spectrum?.stereo;
+    if (spectrum) spectrum.draw(drawing, sample, duration);
     seq(stereo ? 2 : 1, (ch) => {
-      const y = stereo ? 52 + ch * 72 : 88,
-        h = stereo ? 34 : 70,
+      const y = spectrum ? (stereo ? 100 + ch * 41 : 117) : stereo ? 52 + ch * 72 : 88,
+        h = spectrum ? (stereo ? 21 : 41) : stereo ? 34 : 70,
         f = ch ? gold : mint;
       p(
         [

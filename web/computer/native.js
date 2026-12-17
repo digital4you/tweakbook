@@ -54,19 +54,55 @@ function windowDemo(label, kind, check) {
         !i ? 'Menu hidden' : j ? 'Pause available' : 'Start available',
       ][kind];
       banner(g, label, result);
+      if (kind === 4 || kind === 3) {
+        if (kind === 4) {
+          for (const k of [0, 1]) {
+            g.ctx.save();
+            const x = 32 + 196 * k;
+            if (j && k) {
+              g.r(x + 28, 58, 104, 80, ink);
+              g.ctx.clip();
+            }
+            if (i && k) g.ctx.filter = 'invert(1)';
+            g.r(x, 42, 160, 110, g.grad(x, 42, x, 152, '#2e508c', '#ffb265'));
+            g.d(x + 88, 79, 17, '#fff5da');
+            g.p(
+              [
+                [x, 135],
+                [x + 37, 72],
+                [x + 99, 130],
+                [x + 123, 99],
+                [x + 160, 129],
+                [x + 160, 152],
+                [x, 152],
+              ],
+              '#192545',
+              0,
+            );
+            g.ctx.restore();
+            if (!k && j) g.r(x + 28, 58, 104, 80, null, 0, mint, 2);
+          }
+          g.arrow(198, 96, 222, 96, white);
+        } else {
+          g.txt(i ? 'addRect(…)' : 'addEllipse(…)', 106, 78, blue, 16);
+          g.txt(j ? 'strokePath()' : 'fillPath()', 106, 114, mint, 16);
+          g.arrow(188, 96, 229, 96, white);
+          if (i) g.r(252, 49, 94, 94, j ? null : mint, 0, mint, 4);
+          else {
+            g.d(299, 96, 48, mint);
+            if (j) g.d(299, 96, 44, ink);
+          }
+        }
+        footer(g, result);
+        return label + ' · ' + result + '.';
+      }
       g.r(30, 36, 360, 116, '#20304b', 7);
       g.r(30, 36, 360, 17, '#405375', 6);
       g.d(373, 44, 4, kind === 9 && j ? mint : muted);
       g.r(62, 60, kind === 1 && i ? 300 : 250, 84, '#101a2f', 6, color);
       g.txt('Draft', 106, 77, white);
       if (kind !== 0 || i) g.box(115, 117, 'Save', kind === 0 && j ? mint : color, 74, 27);
-      if (kind === 3) {
-        if (i) g.r(199, 80, 41, 41, j ? null : mint, 1, mint, 2);
-        else {
-          g.d(219, 101, 23, mint);
-          if (j) g.d(219, 101, 20, ink);
-        }
-      } else if (kind === 2 || kind === 4) {
+      if (kind === 2) {
         if (!i && kind === 2) g.r(251, 72, 116, 55, blue + '88', 5, blue);
         g.r(
           j ? 103 : i ? 60 : 32,
@@ -100,7 +136,7 @@ function windowDemo(label, kind, check) {
 add(
   'SwiftUI',
   'Make a view appear when a piece of app state changes',
-  'SwiftUI describes a view hierarchy as a function of state.',
+  'SwiftUI builds Apple interfaces from descriptions of the current app state. Change that state and the affected controls update automatically.',
   'Conditionally display the Save button and bind its tint to state.',
   windowDemo('State → view', 0, 'Does visibility follow state without a manual redraw command?'),
 );
@@ -131,7 +167,7 @@ add(
 add(
   'SCStream',
   'Set a screen stream rate and estimate queued memory',
-  'An SCStream delivers samples using a content filter and stream configuration.',
+  'An SCStream delivers a sequence of samples from selected screen content. The app chooses which windows to include and how often to receive frames.',
   'Estimate full queue memory for 4 MB frames and average frame spacing.',
   compare(
     'Capture queue',
@@ -150,7 +186,7 @@ add(
 option(
   'SCScreenshotManager',
   'Grab one Mac screenshot without running a continuous stream',
-  'SCScreenshotManager provides single capture operations using configured content.',
+  'SCScreenshotManager captures a still image of selected macOS screen content, such as a window or a cropped region.',
   'Request a single still from selected content only with capture permission.',
   'Selection|Window|Display',
   'Permission|Granted|Denied',
@@ -167,14 +203,14 @@ add(
 add(
   'Core Image',
   'Build a filter chain for a cropped picture',
-  'Core Image composes image filters for evaluation at render time.',
+  'Core Image chains image filters such as color inversion and cropping, then renders the requested result when the app needs it.',
   'Preview a color transformation and select the output extent before rendering.',
   windowDemo('Filter extent', 4, 'Does the output respect the selected bounds?'),
 );
 option(
   'Core ML',
   'Select where an on-device prediction may run on a Mac',
-  'Core ML executes compatible models using permitted compute units.',
+  'Core ML runs machine learning models on Apple devices and can distribute supported calculations across the CPU, GPU and Neural Engine.',
   'Restrict or allow accelerator use while retaining a supported CPU path.',
   'Policy|CPU only|All',
   'Operation|Supported|CPU required',
@@ -208,14 +244,14 @@ function dispatch(label) {
 add(
   'Metal',
   'Divide a graphics compute job into thread groups',
-  'Metal supports encoding compute and graphics work for Apple GPUs.',
+  'Metal is Apple’s programming interface for the graphics processor. Apps use it to draw scenes and run parallel calculations.',
   'Round up a one-dimensional compute grid to full groups and bound the final group.',
   dispatch('Compute pass'),
 );
 option(
   'Metal Performance Shaders (MPS)',
   'Choose a hardware optimized image or matrix operation',
-  'MPS provides optimized kernels for common GPU operations.',
+  'Metal Performance Shaders provides ready-made GPU operations for image processing and machine learning so developers can reuse optimized calculations.',
   'Match a sample data type and operation to an appropriate kernel family.',
   'Data|Image|Matrix',
   'Need|Transform|Reduce',
@@ -225,7 +261,7 @@ option(
 option(
   'Apple Neural Engine (ANE)',
   'Know when a Mac neural accelerator might help',
-  'The ANE is dedicated hardware for supported machine learning workloads.',
+  'The Apple Neural Engine is a specialized processor for supported machine learning operations. It can run parts of a model without occupying the main processor.',
   'Report eligibility separately from observed scheduling.',
   'Hardware|Available|Absent',
   'Graph|Supported|Unsupported',
@@ -282,7 +318,7 @@ add(
 path(
   'IOSurface',
   'Share image memory between two processes without a pixel copy',
-  'IOSurface provides shareable backing storage for image data.',
+  'IOSurface is a shared image buffer on Apple platforms. Multiple processes can access the same pixels without copying an entire frame between them.',
   'Model producer and consumer ownership with synchronization before reading.',
   'Producer|Finished|Writing',
   'Acquire surface|Write frame|Signal ready|Read shared frame',
@@ -292,7 +328,7 @@ path(
 add(
   'CVPixelBuffer',
   'Account for row padding when storing pixels',
-  'A CVPixelBuffer holds image pixels with format and per-plane layout information.',
+  'A CVPixelBuffer stores one image frame and describes its pixel layout so video, image and machine learning tools can read the same frame.',
   'Align a single BGRA row to a sample byte boundary before indexing.',
   compare(
     'BGRA stride',
@@ -334,7 +370,7 @@ option(
 path(
   'NSWorkspace',
   'Find which Mac app became active',
-  'NSWorkspace exposes running applications and workspace notifications.',
+  'NSWorkspace lets a macOS app see which applications are running and receive changes such as another app becoming active.',
   'Track the frontmost application through a sample activation change.',
   'Switch to|Mail|Notes',
   'Editor active|Mail activates|Read Mail identity',
@@ -344,7 +380,7 @@ path(
 add(
   'NSPanel',
   'Place a small tool window beside the main editor',
-  'NSPanel is an AppKit window subclass often used for auxiliary interfaces.',
+  'An NSPanel is a macOS window for supporting controls such as an inspector or tool palette that can sit beside the main document.',
   'Place an inspector or utility panel near the working document.',
   windowDemo('Auxiliary window', 6, 'Does the document remain visible behind the panel?'),
 );
@@ -372,7 +408,7 @@ add(
 path(
   'XPC Services',
   'Move a narrow job into a separate Mac helper process',
-  'XPC provides interprocess messaging between a client and a service.',
+  'XPC services let an Apple app send a job to a separate process and receive a result, keeping the helper’s work separate from the main application.',
   'Track an isolated request through reply or connection failure.',
   'Service|Available|Interrupted',
   'Connect|Send job|Receive reply|Update UI',

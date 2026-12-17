@@ -25,6 +25,45 @@ function inspect(name, variants, detail, check) {
     'Select a node to inspect its representation. Compare both settings.',
     (g, i, b) => {
       banner(g, 'Document / Editor', fields[1].options[b]);
+      const value = detail(i, b);
+      const status = name + ' · ' + fields[1].options[b] + ' · ' + nodes[i] + ' → ' + value + '.';
+      if (variants === 'Element|Parent') {
+        const tags = [
+          '<div class="toolbar">',
+          '  <button>Save</button>',
+          '  <input type="checkbox">',
+          '  <input type="text">',
+        ];
+        tags.forEach((s, k) => {
+          if (k === i) g.r(15, 38 + k * 30, 241, 26, blue + '33', 4);
+          g.txt(s, 28, 51 + k * 30, k === i ? mint : white, 14, 'left', 222, 'monospace');
+        });
+        g.box(332, 98, value, gold, 128);
+        g.arrow(247, 51 + i * 30, 266, 98, gold);
+        return status;
+      }
+      if (!['Property', 'Direction'].includes(name)) {
+        g.r(18, 38, 171, 117, '#232e48', 8, i === 0 ? gold : muted);
+        g.txt('Toolbar', 103, 51, muted, 12);
+        const focus = name === 'Keyboard focus' ? (b ? 1 : 3) : i;
+        g.box(103, 80, 'Save', focus === 1 ? gold : blue, 130, 25);
+        g.r(39, 101, 16, 16, focus === 2 ? gold + '33' : null, 3, focus === 2 ? gold : muted);
+        if (name === 'Pin state' && b) g.txt('✓', 47, 109, mint);
+        g.txt('Pin', 68, 110, white, 14, 'left');
+        g.r(37, 128, 132, 22, '#12172b', 3, focus === 3 ? gold : muted);
+        g.txt('Title', 47, 139, white, 13, 'left');
+        if (focus === 3) g.r(84, 132, 2, 14, mint);
+        g.arrow(192, 50 + 30 * i, 226, 96, lilac);
+        if (name === 'Compare' && b) {
+          g.box(311, 66, ['Tab', 'Enter', 'Space', 'A…Z'][i], white, 81, 36);
+          g.txt(value, 311, 115, mint, 17);
+        } else {
+          g.txt(nodes[i], 311, 57, white, 19);
+          g.txt(name, 311, 85, muted);
+          g.box(311, 122, value, mint, 173);
+        }
+        return status;
+      }
       g.p(
         [
           [52, 61],
@@ -45,11 +84,10 @@ function inspect(name, variants, detail, check) {
           );
         g.box(j ? 131 : 86, y, s, i === j ? gold : j ? blue : lilac, 106, 25);
       });
-      const value = detail(i, b);
       g.txt(nodes[i], 300, 64, white, 19);
       g.txt(name, 300, 89, muted);
       g.box(300, 123, value, mint, 196);
-      return name + ' · ' + fields[1].options[b] + ' · ' + nodes[i] + ' → ' + value + '.';
+      return status;
     },
     (x, y) => [clamp(Math.round((y - 50) / 30), 0, 3)],
     [
@@ -85,7 +123,7 @@ add(
 add(
   'AXUIElement',
   'Inspect a macOS control by its accessibility reference',
-  'An AXUIElement reference identifies an accessible object whose attributes can be queried.',
+  'An AXUIElement is a macOS reference to an accessible control. An app with access can ask for the control’s role, name or supported actions.',
   'Read the selected object’s role and available title, handling absent attributes.',
   inspect(
     'Attribute',
@@ -97,7 +135,7 @@ add(
 add(
   'AXObserver',
   'React when a macOS control changes without polling',
-  'An AXObserver receives registered notifications from an accessible application.',
+  'An AXObserver listens for selected macOS accessibility changes so an app can update when a control changes instead of repeatedly checking it.',
   'Subscribe to a supported event on the intended element and refresh affected state.',
   cases(
     'Notification delivery',
@@ -110,7 +148,7 @@ add(
 add(
   'Windows UI Automation (UIA)',
   'Find which operation a Windows control supports',
-  'UI Automation represents elements with properties and control patterns.',
+  'Windows UI Automation lets software inspect and operate accessible controls. A control’s supported patterns tell the caller whether it can be pressed, toggled or edited.',
   'Choose a pattern by supported behavior and verify the operation is available.',
   inspect(
     'Query',
@@ -122,7 +160,7 @@ add(
 add(
   'Linux AT-SPI',
   'Inspect a Linux desktop control through assistive technology',
-  'AT-SPI exposes accessible objects, interfaces and events on Linux.',
+  'AT-SPI is a Linux desktop accessibility interface. It gives assistive tools a way to inspect control names, request actions and receive change events.',
   'Identify the object role and query a matching supported interface.',
   inspect(
     'Inspection',
@@ -134,7 +172,7 @@ add(
 add(
   'Document Object Model (DOM)',
   'Explore the tree of elements that make up a web page',
-  'The DOM represents a document as nodes that code can inspect and change.',
+  'The Document Object Model is the browser’s tree of page elements. A script can find a node, inspect its parent or change the content it displays.',
   'Locate a child inside its parent and compare element tags with rendered labels.',
   inspect(
     'Query',
@@ -146,7 +184,7 @@ add(
 add(
   'Shadow DOM',
   'Understand why a page query cannot find a component’s inner button',
-  'A shadow root scopes an internal DOM tree under its host.',
+  'The shadow DOM keeps a component’s internal elements in a separate tree. A page-wide search can miss a button inside that tree.',
   'Compare a document query with a query scoped to an available open shadow root.',
   cases(
     'Find a nested button',
@@ -159,7 +197,7 @@ add(
 add(
   'Chrome DevTools Protocol (CDP)',
   'Inspect a browser page through a debugging client',
-  'CDP organizes browser inspection commands and events into domains.',
+  'The Chrome DevTools Protocol lets a debugging client inspect and control a browser. It groups commands by task, such as reading page elements or tracing network activity.',
   'On a local test fixture, compare a DOM tree with its accessible representation.',
   cases(
     'Local page inspector',
@@ -172,7 +210,7 @@ add(
 add(
   'Accessibility Object Model',
   'Understand how web controls expose roles and relationships',
-  'The accessibility object model describes programmatic access to accessibility semantics on the web.',
+  'The Accessibility Object Model describes how scripts can work with the names, roles and relationships that a web page exposes to assistive technology.',
   'Compare an element’s label and role with the intended accessible representation.',
   inspect(
     'Semantics',

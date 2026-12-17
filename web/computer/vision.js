@@ -60,7 +60,100 @@ function inspect(mode, label, options, interpret, check) {
     (g, i, b) => {
       const result = interpret(i, b);
       banner(g, fields[1].options[b], 'Region ' + (i + 1));
-      panel(g, i, 100, mode, result);
+      const x = centers[i];
+      if (label === 'Coordinates') {
+        g.r(14, 51, 392, 80, '#ecddc7', 6);
+        tiles.forEach((s, k) => {
+          g.txt(symbols[k], centers[k], 72, '#674926', 17);
+          g.txt(s, centers[k], 103, ink, 20, 'center', 65);
+        });
+        g.r(x - 33, 87, 66, 31, null, 1, '#972340', 2);
+        g.r(x + (b ? 33 : -33) - 2, 75, 4, 59, pink);
+      } else if (label === 'Clue' || label === 'Context') {
+        if (label === 'Context') {
+          g.r(20, 40, 380, 103, '#242e46', 8, muted);
+          g.txt(b ? 'Documents / Files' : 'File     Edit     Insert     Format', 37, 55, white, 13, 'left');
+        }
+        centers.forEach((u, k) => {
+          g.d(u, 98, k === i ? 34 : 23, k === i ? lilac + '44' : ink);
+          if (k === 1) {
+            g.d(u - 4, 94, 12, blue);
+            g.d(u - 4, 94, 9, ink);
+            g.p(
+              [
+                [u + 5, 103],
+                [u + 14, 112],
+              ],
+              blue,
+              4,
+            );
+          } else if (k === 2) {
+            g.r(u - 12, 82, 24, 32, white, 2);
+            for (const y of [90, 97, 104]) g.r(u - 8, y, 16, 2, ink);
+          } else if (k === 3) g.arrow(u - 11, 110, u + 12, 86, gold);
+          else {
+            g.arrow(u, 83, u, 106, mint);
+            g.r(u - 11, 110, 22, 3, mint);
+          }
+        });
+        if (label === 'Clue') g.box(x, 48, b ? tiles[i] : '?', gold, 85, 23);
+      } else if (label === 'Grouping') {
+        for (const [k, u] of centers.entries()) {
+          g.r(u - 43, 54, 86, 78, i === k ? blue + '66' : ink, 5);
+          g.txt(tiles[k], u, 96, white);
+          if (b && k) g.arrow(u - 72, 64, u - 26, 64, gold);
+          if (b) g.txt(k + 1, u, 119, mint);
+        }
+        if (!b) for (const u of [15, 211]) g.r(u, 46, 192, 95, null, 7, gold, 2);
+      } else if (label === 'Interaction' || label === 'Evidence') {
+        tiles.forEach((s, k) => {
+          const u = centers[k],
+            on = label === 'Interaction' ? (b ? k === 1 : k !== 2) : k === i;
+          if (k === 1) {
+            g.r(u - 45, 78, 90, 36, ink, 5, on ? mint : muted);
+            g.txt('Search', u - 5, 97, white);
+            if (on) g.r(u + 25, 87, 2, 19, mint);
+          } else if (k === 2) g.txt(s, u, 97, white, 19);
+          else g.box(u, 97, s, on ? mint : muted, 77);
+          if (on) g.txt(label === 'Evidence' && b ? roles[k] : '✓', u, 56, mint);
+        });
+        g.arrow(x + 14, 140, x, 116, gold);
+      } else if (label === 'Question' || label === 'Sample output') {
+        tiles.forEach((s, k) => {
+          const u = centers[k];
+          g.box(u, 65, s, i === k ? gold : muted, 79, 33);
+          if (label === 'Sample output')
+            g.txt(
+              k + 1 + ' · ' + (b ? ['Press', 'Edit', 'Read', 'Press'][k] : roles[k]),
+              u,
+              119,
+              k === i ? mint : muted,
+              13,
+            );
+        });
+        if (label === 'Question') {
+          g.p(
+            [
+              [x, 85],
+              [x, 97],
+              [210, 107],
+            ],
+            blue,
+          );
+          g.box(210, 124, result, mint, 234, 31);
+        } else g.arrow(x, 83, x, 106, gold);
+      } else {
+        panel(g, i, 100, mode);
+        if (label === 'Instruction') g.arrow(209, 145, x, 99, gold);
+        if (label === 'Reference' || label === 'Anchor') {
+          const origin = centers[label === 'Reference' ? 2 : b + 1];
+          g.d(origin, 52, 4, gold);
+          if (x !== origin) g.arrow(origin, 52, x, 52, gold);
+        }
+        if (label === 'Report')
+          centers.forEach((u, k) => g.txt(b ? roles[k] : u - 39 + '…' + (u + 39), u, 51, white, 12));
+      }
+      if (label !== 'Question') footer(g, result);
       return tiles[i] + ' · ' + result + '.';
     },
     (x) => [choose(x)],
@@ -74,7 +167,7 @@ const coords = (i) => '(' + centers[i] + ', 97)';
 add(
   'GUI Grounding',
   'Find where to click from a written instruction',
-  'Grounding maps a request to a specific visible control.',
+  'GUI grounding turns an instruction such as “save this file” into the location of the matching control on a screen.',
   'Locate the requested action, return its center in screenshot pixels and confirm the control is actionable.',
   inspect(
     'box',
@@ -89,7 +182,7 @@ add(
 add(
   'Visual Grounding',
   'Find the part of a picture described in words',
-  'A referring expression identifies a region in the image.',
+  'Visual grounding connects a phrase such as “left of Draft” to the region of an image it describes.',
   'Resolve relative position before marking a region and give its bounding coordinates.',
   inspect(
     'box',
@@ -116,7 +209,7 @@ add(
 add(
   'UI Element Detection',
   'Draw boxes around individual widgets',
-  'Element detection proposes bounds for visible interface components.',
+  'UI element detection finds the edges of controls in a screenshot so an app can report where each button, label or field sits.',
   'Identify each control and report its rectangle separately from its label.',
   inspect(
     'box',
@@ -142,7 +235,7 @@ add(
 add(
   'Semantic Segmentation',
   'Color every pixel by what it belongs to',
-  'Segmentation labels pixels by category rather than enclosing the entire object in a rectangle.',
+  'Semantic segmentation assigns a category to each pixel, revealing the exact shapes of regions such as headings and clickable controls.',
   'Use one mask color per class and leave the background unassigned.',
   demo(
     [P('Class', 'Controls|Text block'), R('Mask opacity', 20, 100, 75, '%', 5)],
@@ -167,7 +260,7 @@ add(
 add(
   'Optical Character Recognition (OCR)',
   'Read the words inside a screenshot',
-  'OCR converts pixels in a text crop to a character sequence.',
+  'Optical character recognition turns the visible letters in an image into text you can search, copy or edit.',
   'Compare the recognition score to a review threshold and preserve uncertain readings for correction.',
   demo(
     [P('Word', tiles.join('|')), pct('Minimum confidence', 85)],
@@ -199,7 +292,7 @@ add(
 add(
   'Scene Text Detection',
   'Locate words before trying to read them',
-  'Text detection returns regions that might contain writing.',
+  'Scene text detection finds the regions of an image that contain writing. Those regions can then be cropped and read.',
   'Outline each line tightly and keep location separate from transcription.',
   inspect(
     'text',
@@ -212,7 +305,7 @@ add(
 add(
   'Icon Recognition',
   'Identify a toolbar symbol without its label',
-  'Recognition assigns a visual class to a small graphic.',
+  'Icon recognition identifies a symbol by its shape. A circle with a short diagonal handle suggests a magnifying glass and often means Search.',
   'Compare the icon silhouette with labeled examples and retain ambiguity.',
   inspect(
     'icons',
@@ -242,7 +335,7 @@ add(
 add(
   'OmniParser',
   'Turn a screen into a list of numbered actions',
-  'OmniParser combines text detection and descriptions of screen elements to ground GUI actions.',
+  'OmniParser identifies visible interface elements in a screenshot and assigns descriptions to them so an agent can select a target by its meaning.',
   'Combine detected text and icon descriptions into distinct numbered regions and flag interactive ones.',
   inspect(
     'marks',
@@ -255,7 +348,7 @@ add(
 add(
   'Set-of-Mark Prompting (SoM)',
   'Number objects so an AI can refer to one precisely',
-  'Visible identifiers let a model name a target by mark.',
+  'Set-of-mark prompting puts numbered labels over possible targets in an image so a model can identify one by number.',
   'Give each object a unique mark and request the ID for the intended target.',
   inspect(
     'marks',
@@ -269,7 +362,7 @@ add(
 add(
   'Vision Language Models (VLMs)',
   'Ask a question about what is visible in an image',
-  'A vision language model connects visual features with text instructions.',
+  'A vision language model reads an image alongside a written request so it can answer questions about the objects and text it sees.',
   'Answer using evidence inside the selected image region and state when it is insufficient.',
   inspect(
     '',
@@ -283,7 +376,7 @@ add(
 add(
   'Spatial Reasoning',
   'Work out which button is beside another one',
-  'Spatial relations constrain a target by direction and distance.',
+  'Spatial reasoning locates an object using its relationship to a landmark, such as the button immediately to the right of a search field.',
   'Use a visible landmark and describe the target relative to it.',
   inspect(
     '',
@@ -361,21 +454,21 @@ function overlap(mode) {
 add(
   'Intersection over Union (IoU)',
   'Measure how much two boxes overlap',
-  'IoU divides shared area by the area covered by either box.',
+  'Intersection over union measures how closely two boxes overlap. Divide their shared area by the total area they cover to get a score from zero to one.',
   'Report intersection, union and their ratio in a shared coordinate space.',
   overlap('iou'),
 );
 add(
   'Non-Maximum Suppression (NMS)',
   'Remove duplicate detections around the same object',
-  'Greedy NMS keeps a high scoring detection and removes lower scoring neighbors above an overlap threshold.',
+  'Non-maximum suppression removes duplicate object detections. It keeps the strongest box and discards weaker boxes that overlap it too much.',
   'Compare same-class detections by confidence and suppress duplicates above the chosen IoU.',
   overlap('nms'),
 );
 add(
   'Bounding Box Detection',
   'Draw the smallest rectangle around an object',
-  'Four edges describe the location and extent of an object.',
+  'A bounding box is a rectangle around an object. Its position, width and height tell another system where to crop or look for the object.',
   'Record the top left corner, width and height in image pixels.',
   demo(
     [R('Center X', 90, 330, 160, 'px'), R('Diameter', 30, 106, 72, 'px', 2)],
@@ -394,7 +487,7 @@ add(
 add(
   'Object Detection (YOLO)',
   'Find several objects and label them in one pass',
-  'YOLO detectors predict object boxes and class scores together in a single pass.',
+  'Object detection finds items in an image and labels each one. A YOLO detector predicts both the surrounding boxes and the confidence in each label in one pass.',
   'Filter a sample set of class predictions by confidence and inspect rejected boxes.',
   demo(
     [pct('Minimum confidence'), P('Filter', 'All|Fruit|Cups')],
@@ -487,14 +580,14 @@ function sampling(mode) {
 add(
   'Native Resolution Grounding',
   'Keep tiny controls visible at the original resolution',
-  'Resizing can discard details needed to locate a small target.',
+  'Native-resolution grounding locates controls using the original screenshot pixels so tiny icons remain distinct and coordinates stay accurate.',
   'Compare native pixels with a downsampled input and map the point back to its original coordinates.',
   sampling('native'),
 );
 add(
   'Multi-Scale Detection',
   'Find small icons and large panels together',
-  'A detector can inspect features at several spatial scales.',
+  'Multi-scale detection examines an image at several sizes so it can find small details and large objects in the same scene.',
   'Compare coarse and fine feature grids and reconcile detections in one coordinate space.',
   sampling('pyramid'),
 );
@@ -588,7 +681,7 @@ add(
 add(
   'Optical Flow',
   'See which way the pixels are moving',
-  'Optical flow estimates local image displacement between observations.',
+  'Optical flow estimates how image points move between frames. Arrows show the direction and speed of apparent movement.',
   'Draw displacement vectors on moving regions and keep stationary regions near zero.',
   frames('flow'),
   'motion-vectors',
@@ -596,7 +689,7 @@ add(
 add(
   'Temporal Object Tracking',
   'Keep the same label on a moving object across frames',
-  'Tracking associates observations with persistent object identities.',
+  'Object tracking connects the same object across successive frames so it keeps its identity as it moves.',
   'Retain an object ID across motion and check that nearby stationary objects keep their labels.',
   frames('track'),
 );

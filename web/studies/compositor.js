@@ -5,7 +5,7 @@ const blend = series(
   'What happens where the upper layer crosses the brightest and darkest bands?',
 );
 for (const [mode, definition, action] of [
-  ['Multiply', 'Channel products darken overlapping paint.', 'Use white as neutral and tint the shadows.'],
+  ['Multiply', 'Multiply blending multiplies the brightness of matching color channels, darkening overlaps like layers of ink. White leaves the base unchanged.', 'Use white as neutral and tint the shadows.'],
   [
     'Screen',
     'Multiplying inverted channels and inverting again brightens the overlap.',
@@ -13,22 +13,22 @@ for (const [mode, definition, action] of [
   ],
   [
     'Overlay',
-    'A dark base multiplies while a light base screens.',
+    'Overlay blending darkens dark parts of the base and brightens light parts according to the top layer, increasing contrast.',
     'Strengthen local contrast while retaining the base pattern.',
   ],
   [
     'Darken',
-    'Each output channel takes the smaller input.',
+    'Darken blending keeps the lower value in each color channel from two layers, letting darker details show through.',
     'Keep only channel values that darken the backdrop.',
   ],
   [
     'Lighten',
-    'Each output channel takes the larger input.',
+    'Lighten blending keeps the brighter value of each color channel from two layers. The result can combine colors from both.',
     'Compare channels independently to reveal lighter strokes.',
   ],
   [
     'Color dodge',
-    'A bright source raises base values sharply toward white.',
+    'Color dodge uses bright areas of the upper layer to brighten the layer below, pushing highlights toward white.',
     'Build a highlight slowly and inspect clipped colors.',
   ],
   [
@@ -38,7 +38,7 @@ for (const [mode, definition, action] of [
   ],
   [
     'Hard light',
-    'The upper layer selects between multiply and screen.',
+    'Hard light uses the brightness of the top layer to decide whether to darken or lighten the base, producing a strong contrast effect.',
     'Vary the source across middle gray to reveal the changeover.',
   ],
   [
@@ -48,12 +48,12 @@ for (const [mode, definition, action] of [
   ],
   [
     'Difference',
-    'Absolute channel differences reveal where layers disagree.',
+    'Difference blending displays the absolute difference between matching color channels. Identical pixels become black, making misalignment easy to spot.',
     'Align layers and look for black where pixels match.',
   ],
   [
     'Exclusion',
-    'A sum minus twice the product produces a softer inversion.',
+    'Exclusion blending reverses colors under a white layer and leaves them unchanged under black, with gentler midtone contrast than difference blending.',
     'Compare a midtone overlap against pure white inversion.',
   ],
   [
@@ -88,37 +88,37 @@ for (const [op, title, rule, goal] of [
   [
     'source-over',
     'Source over',
-    'New paint covers existing pixels according to opacity.',
+    'Source-over draws the new layer on top. Opaque pixels hide the old image, while translucent pixels let some of it show through.',
     'Lay the warm disc over the blue plate.',
   ],
   [
     'destination-over',
     'Destination over',
-    'The new layer sits behind existing pixels.',
+    'Destination-over places the new layer behind the existing image, filling transparent areas without covering opaque foreground pixels.',
     'Preserve foreground coverage when filling the background.',
   ],
   [
     'source-in',
     'Source in',
-    'The destination alpha masks the incoming layer.',
+    'Source-in keeps the new drawing only where the existing layer has opacity. It can fill the shape of text with a photograph.',
     'Clip the disc to the existing plate.',
   ],
   [
     'destination-in',
     'Destination in',
-    'Incoming alpha masks what is already drawn.',
+    'Destination-in uses the new shape as a mask for the existing image. Only the covered part of the existing image remains visible.',
     'Keep only the plate inside the disc.',
   ],
   [
     'source-out',
     'Source out',
-    'Incoming pixels survive outside existing coverage.',
+    'Source-out keeps the new image where the existing layer is transparent, cutting out the part that overlaps opaque content.',
     'Exclude the plate from the disc.',
   ],
   [
     'destination-out',
     'Destination out',
-    'Source coverage erases the destination.',
+    'Destination-out uses a new shape as an eraser. Opaque parts of the shape remove existing pixels and translucent parts erase them partially.',
     'Cut a circular hole from the plate.',
   ],
   [
@@ -130,13 +130,13 @@ for (const [op, title, rule, goal] of [
   [
     'destination-atop',
     'Destination atop',
-    'The destination is restricted to the new source footprint.',
+    'Destination-atop keeps the existing image in front within the new layer’s footprint and shows the new image through its transparent areas.',
     'Preserve plate color inside the new disc and show the uncovered disc.',
   ],
   [
     'xor',
     'Exclusive compositing',
-    'Opaque overlap cancels while single coverage remains.',
+    'Exclusive compositing keeps the parts covered by only one of two opaque shapes and removes their shared area.',
     'Punch out the intersection and retain both outer regions.',
   ],
   [
@@ -148,13 +148,13 @@ for (const [op, title, rule, goal] of [
   [
     'copy',
     'Copy compositing',
-    'A new drawing operation replaces the previous surface.',
+    'Copy compositing replaces the existing drawing with the new source, clearing earlier pixels even where the source is transparent.',
     'Replace the buffer with the source and clear unaffected pixels.',
   ],
   [
     'clear',
     'Scissor rectangle',
-    'A rectangular boundary limits which pixels can be changed.',
+    'A scissor rectangle limits drawing to a rectangular region. Pixels outside it stay unchanged even when a shape extends past the boundary.',
     'Limit drawing to a moving rectangular window.',
   ],
 ]) {

@@ -52,7 +52,7 @@ function clock(label, names, a, b, mark, check) {
 add(
   'Time to First Token (TTFT)',
   'Measure the wait before the first word starts appearing',
-  'TTFT runs from submission until the first generated token becomes available.',
+  'Time to first token measures the wait from submitting a request to receiving the first fragment of an answer.',
   'Include queueing and first-token processing, excluding the rest of the stream.',
   clock(
     'First token',
@@ -67,7 +67,7 @@ add(
 add(
   'Time to First Action',
   'Measure how soon the agent starts doing something',
-  'First action latency ends at the first dispatched operation.',
+  'Time to first action measures the delay between a request and the first operation the agent starts. It shows how long the user waits for work to begin.',
   'Count observation and planning before dispatch, leaving completion time separate.',
   clock(
     'First dispatch',
@@ -143,7 +143,7 @@ add(
 add(
   'Speculative Decoding',
   'Test how many draft tokens a larger model can reuse',
-  'A target model verifies a proposed sequence and accepts a prefix.',
+  'Speculative decoding lets a fast model draft several tokens. A larger model checks them together and keeps the valid beginning to speed up generation.',
   'Count draft tokens retained up to the first disagreement.',
   compare(
     'Draft verification',
@@ -203,7 +203,7 @@ add(
 add(
   'Model Prewarming',
   'Load a model before the first request arrives',
-  'Prewarming moves initialization ahead of the request.',
+  'Model prewarming loads a model and runs initial setup before a request arrives so the first real response can start sooner.',
   'Compare startup and first inference with weights already resident.',
   compare(
     'First response',
@@ -344,7 +344,7 @@ function dirty(kind) {
 add(
   'Dirty Rectangle Tracking',
   'Redraw only the part of the screen that changed',
-  'A dirty rectangle bounds an invalidated area for repainting.',
+  'Dirty rectangle tracking records where an image has changed so a renderer can repaint just that part of the screen.',
   'Calculate the area of one changed rectangle on a 100 by 100 logical surface.',
   dirty(0),
 );
@@ -358,7 +358,7 @@ add(
 add(
   'Delta Encoding',
   'Store the differences between two versions',
-  'A delta represents changes relative to a known base.',
+  'Delta encoding stores or sends only the differences from an earlier version so a receiver can reconstruct the new state with less data.',
   'Estimate the raw changed payload at uniform density without metadata.',
   dirty(2),
   'state-delta',
@@ -384,7 +384,7 @@ function memory(label, field, calc, check) {
 add(
   'Zero-Copy Buffers',
   'Pass data along without duplicating it at each step',
-  'Zero-copy handoffs share access to existing storage.',
+  'A zero-copy buffer lets another processing step read existing data directly, avoiding the time and memory needed to duplicate it.',
   'Count payload bytes copied at each handoff excluding the initial allocation.',
   memory(
     'Copy traffic',
@@ -453,7 +453,7 @@ function cache(label, exact) {
 add(
   'Prefix Caching',
   'Reuse the identical beginning of several requests',
-  'Prefix caching shares prior computation up to a matching token boundary.',
+  'Prefix caching reuses a model’s work on the identical beginning of several requests so it only needs to process the new part.',
   'Compute fresh tokens after a shared initial segment.',
   cache('Shared beginning', false),
 );
@@ -522,7 +522,7 @@ function accel(label, device) {
 add(
   'GPU Acceleration',
   'See when sending parallel work to a graphics chip saves time',
-  'GPU parallelism can offset transfer and dispatch overhead on suitable workloads.',
+  'GPU acceleration divides a large calculation into many parallel operations. For suitable tasks the time saved exceeds the cost of transferring the data.',
   'Compare a sample fourfold compute speedup with setup included.',
   accel('Parallel dispatch', 'GPU'),
   'gpu-particles',
@@ -537,7 +537,7 @@ add(
 add(
   'Model Quantization',
   'Use fewer bits to store neural network weights',
-  'Quantization maps values onto a smaller set of representable levels.',
+  'Model quantization stores weights or activations with fewer bits. It reduces memory use and can introduce small numerical errors.',
   'Estimate ideal weight storage against a 32-bit baseline before packing overhead.',
   memory(
     'Weights',

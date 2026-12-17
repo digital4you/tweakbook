@@ -41,7 +41,7 @@ for (const [title, def, act, fields, render] of [
   ],
   [
     'Cycle time',
-    'Once work starts, the clock runs until the item finishes.',
+    'Cycle time measures how long one item takes from the start of active work to completion, including time spent waiting between steps.',
     'Include waiting inside the active workflow and exclude the initial queue.',
     [R('Build', 1, 8, 4, 'days'), R('Review', 1, 7, 2, 'days')],
     (g, a, b) => {
@@ -55,7 +55,7 @@ for (const [title, def, act, fields, render] of [
   ],
   [
     'Work item age',
-    'Unfinished work has an age measured from its start.',
+    'Work item age is the time since work began on an unfinished item. An unusually old item can reveal a blockage.',
     'Display the age of a still-open task against its expected completion window.',
     [days, R('Target', 2, 12, 6, 'days')],
     (g, a, b) => {
@@ -82,7 +82,7 @@ for (const [title, def, act, fields, render] of [
   ],
   [
     'Work in progress limit',
-    'A limit on started work can expose overload.',
+    'A work-in-progress limit caps the number of unfinished tasks. When the limit is reached, the team must free capacity before starting more work.',
     'Mark every active item beyond the agreed limit.',
     [tasks, R('Limit', 1, 10, 5)],
     (g, a, b) => {
@@ -130,7 +130,7 @@ for (const [title, def, act, fields, render] of [
   ],
   [
     'Sprint burndown',
-    'Remaining work trends toward zero across a fixed sprint.',
+    'A sprint burndown chart tracks remaining work against time so a team can see whether it is likely to finish the planned work.',
     'Compare the remaining task count to a linear plan for a 40-item sprint.',
     [R('Daily completions', 1, 8, 3), R('Day', 1, 10, 7)],
     (g, a, b) => {
@@ -151,7 +151,7 @@ for (const [title, def, act, fields, render] of [
   ],
   [
     'Release burnup',
-    'Completed work and total scope are tracked as separate lines.',
+    'A release burnup chart plots completed work and total scope separately, revealing progress even when the amount of planned work changes.',
     'Show a scope increase on day five independently from the delivery pace.',
     [R('Daily completions', 1, 4, 3), R('Scope added', 2, 20, 10)],
     (g, a, b) => {
@@ -342,7 +342,7 @@ for (const [title, def, act, f1, f2, formula, unit, note] of [
   ],
   [
     'Experiment lift',
-    'Relative change compares a variant to a nonzero baseline.',
+    'Experiment lift measures the relative improvement or decline from a baseline. Going from 10% to 12% conversion is a lift of 20%.',
     'Report the baseline and distinguish relative lift from a percentage point difference.',
     rate('Control'),
     rate('Variant'),

@@ -151,7 +151,7 @@ const shot = series(
 for (const [title, def, apply, y, s, x, peers = 0, shoulder = false] of [
   [
     'Extreme wide shot',
-    'A tiny figure establishes the scale of an environment.',
+    'An extreme wide shot gives most of the frame to the setting. A tiny figure in a large landscape makes distance and scale easy to judge.',
     'Make the landscape dominant while keeping the traveler visible.',
     136,
     0.25,
@@ -167,7 +167,7 @@ for (const [title, def, apply, y, s, x, peers = 0, shoulder = false] of [
   ],
   [
     'Full shot',
-    'Framing from head to toe makes the whole posture legible.',
+    'A full shot frames a subject from head to toe so the viewer can read posture, clothing and movement together.',
     'Keep the feet and crown just inside the frame.',
     36,
     1.32,
@@ -175,7 +175,7 @@ for (const [title, def, apply, y, s, x, peers = 0, shoulder = false] of [
   ],
   [
     'Cowboy shot',
-    'A mid-thigh crop includes the hands and belt line.',
+    'A cowboy shot frames a person from around mid-thigh up, keeping their hands and face visible in the same composition.',
     'Frame the hands in relation to the waist and retain headroom.',
     44,
     1.99,
@@ -183,7 +183,7 @@ for (const [title, def, apply, y, s, x, peers = 0, shoulder = false] of [
   ],
   [
     'Medium shot',
-    'A waist-up composition balances gesture and expression.',
+    'A medium shot usually frames a person from the waist up, showing facial expression and hand gestures together.',
     'Place the bottom edge near the waist.',
     52,
     2.45,
@@ -191,7 +191,7 @@ for (const [title, def, apply, y, s, x, peers = 0, shoulder = false] of [
   ],
   [
     'Medium close-up',
-    'A chest-up crop brings facial expression forward.',
+    'A medium close-up frames a person from the chest up so the face dominates while posture and a little setting remain visible.',
     'Keep the shoulders visible beneath the face.',
     62,
     3.6,
@@ -233,7 +233,7 @@ for (const [title, def, apply, y, s, x, peers = 0, shoulder = false] of [
   ],
   [
     'Over-the-shoulder shot',
-    'A foreground shoulder ties a reverse view to the listener.',
+    'An over-the-shoulder shot frames one person past another person’s shoulder, establishing who is listening and where each person stands.',
     'Place a partial listener at the edge and preserve a clear view of the speaker.',
     61,
     3.28,
@@ -273,13 +273,13 @@ const movement = series('photo', 'Camera movement', 'Which layer moves fastest n
 for (const [title, def, apply, motion] of [
   [
     'Camera pan',
-    'A horizontal pivot sweeps the view across a scene.',
+    'A pan turns the camera left or right from a fixed position. It follows a subject or reveals a new part of the scene.',
     'Simulate a short pan with one shared horizontal offset.',
     (u) => ({ x: 250 - 145 * u, dx: 70 - 145 * u }),
   ],
   [
     'Camera tilt',
-    'A vertical pivot directs attention up or down.',
+    'A tilt pivots the camera up or down from one position, revealing height or directing attention from one level to another.',
     'Follow a vertical subject with a uniform shift across depth layers.',
     (u) => ({ y: 111 - 125 * u, dy: 59 - 125 * u }),
   ],
@@ -303,7 +303,7 @@ for (const [title, def, apply, motion] of [
   ],
   [
     'Dolly out',
-    'Withdrawing from a scene reveals more of its surroundings.',
+    'A dolly out moves the camera away from the subject, making it smaller in the frame and revealing more of its surroundings.',
     'Pull back until the whole figure fits inside the landscape.',
     (u) => ({ size: 3.8 / (1 + 4 * u), zoom: 1.35 - 0.35 * u, y: 70 - 18 * u }),
   ],
@@ -332,7 +332,7 @@ for (const [title, def, apply, motion] of [
   ],
   [
     'Whip pan',
-    'A rapid pivot uses a short sweep to redirect attention.',
+    'A whip pan turns the camera so quickly that the image blurs between subjects, creating a sudden shift of attention or hiding an edit.',
     'Hold the endpoints and concentrate the pan in the middle.',
     (u) => {
       const d = 155 * Math.tanh(8 * (0.5 - u));

@@ -1,43 +1,15 @@
-import {
-  section,
-  experiment as demo,
-  R,
-  P,
-  ms,
-  muted,
-  mint,
-  lilac,
-  gold,
-  pink,
-  banner,
-  footer,
-  round,
-} from './lesson.js';
+import { section, experiment as demo, R, P, ms, round } from './lesson.js';
 import { branch, journey, compare } from './models.js';
 const add = section('evaluation', 'Action Verification & Reliability'),
   option = branch(add),
   path = journey(add);
 
 function verify(name, judge, check) {
-  return demo(
+  const model = demo(
     [R('Shift', -130, 130, 25, 'px', 5), P('Current state', 'Ready|Covered|Disabled|Replaced')],
     check,
-    'Drag the current button away from the dotted outline. Change its state and check the result.',
-    (g, x, s) => {
-      const overlap = Math.max(0, 100 - Math.abs(x));
-      const out = judge(x, s, overlap);
-      const style = [mint, lilac, muted, gold][s];
-      banner(g, name, ['Ready', 'Occluded', 'Disabled', 'New ID'][s], style);
-      g.ctx.setLineDash([4, 4]);
-      g.r(160, 62, 100, 54, null, 8, muted, 2);
-      g.ctx.setLineDash([]);
-      g.box(210 + x, 89, s === 3 ? 'Save #2' : 'Save #1', style, 100, 54);
-      if (s === 1) g.box(210 + x, 89, 'Overlay', pink, 110, 66);
-      g.d(210, 89, 4, pink);
-      g.txt('Old center · ' + overlap + '% overlap', 210, 140, muted);
-      footer(g, out);
-      return 'Shift ' + x + ' px · ' + out + '.';
-    },
+    'Drag left or right to shift the target. Try covering or replacing it at the same location.',
+    null,
     (x) => [x - 210],
     [
       ['Align', [0]],
@@ -45,6 +17,8 @@ function verify(name, judge, check) {
       ['Replace', [null, 3]],
     ],
   );
+  model.outcome = (x, s) => judge(x, s, Math.max(0, 100 - Math.abs(x)));
+  return model;
 }
 add(
   'Actionability Checks',
@@ -84,7 +58,7 @@ add(
 add(
   'Accessibility Tree Diffing',
   'Spot changes to roles and enabled states even when pixels look alike',
-  'A semantic diff compares identities and exposed properties between node trees.',
+  'Accessibility tree diffing compares two versions of the controls exposed by an app to find additions, removals and changes in state or label.',
   'Compare ID, enabled state and bounds while ignoring overlays outside the selected subtree.',
   verify(
     'Node diff',

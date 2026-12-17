@@ -58,6 +58,8 @@ import { mountExample, interactive } from './live/index.js';
 import { examplePrompt, parameterText } from './instructions.js';
 import { createSearch, normalize } from './search.js';
 import { examples, describeMenu } from './descriptions.js';
+import { compare } from './compare.js';
+import { loadModel } from './semantic/encoder.js';
 
 const $ = (s) => document.querySelector(s);
 const icons = {
@@ -233,10 +235,37 @@ function navigation() {
   $('#basket').textContent = selected.size || '';
 }
 // Keep index construction off the first gallery paint, including on slow devices.
-let search;
+let search,
+  loading,
+  discovery = {},
+  facet = '',
+  lastQuery = '',
+  cleanupComparison;
 function prepareSearch() {
   search ??= createSearch(window.tweakbook);
 }
+function warmModel() {
+  if (!window.searchAsset || loading) return;
+  prepareSearch();
+  loading = loadModel(window.searchAsset, concepts).then(
+    (model) => {
+      search.useModel(model);
+      if (q.value && !dialog.open && !$('#filter').contains(document.activeElement)) browse(false);
+    },
+    () => {
+      // Stick with the local keyword index if the static asset is unavailable.
+      window.addEventListener(
+        'online',
+        () => {
+          loading = null;
+          if (q.value) warmModel();
+        },
+        { once: true },
+      );
+    },
+  );
+}
+q.addEventListener('focus', warmModel, { once: true });
 window.requestIdleCallback?.(prepareSearch);
 let suggestions = [],
   match;
@@ -252,18 +281,17 @@ function searchContext(query) {
     query && (current !== 'all' || topic)
       ? `<button class="link" data-do="search-all">Search all concepts for “${esc(q.value)}” ${icon('ArrowUpRight', 16)}</button>`
       : '';
-  if (!match) return all;
-  const term = routeLink(
-    'open:' + match.id,
-    conceptPath(match.id),
-    esc(match.title) + icon('ChevronRight', 16),
-  );
-  return (
-    all +
-    `<section class="suggestion" aria-label="Suggested concept">
-    <div><div class="suggested-name">You might mean ${term}</div><p>${esc(match.apply)}</p></div>
-    <button class="secondary" data-do="use-match">${selected.has(match.id) ? icon('Layers', 16) + ' Open builder' : icon('Plus', 16) + ' Add to prompt'}</button></section>`
-  );
+  const root = $('#filter');
+  cleanupComparison?.();
+  root.innerHTML = all;
+  cleanupComparison = compare(root, discovery, {
+    settings,
+    save: saveSettings,
+    selected,
+    icon,
+    esc,
+    conceptLink,
+  });
 }
 function browse(reset = true) {
   if (reset) {
@@ -293,13 +321,20 @@ function browse(reset = true) {
     topic,
   );
   const query = normalize(q.value);
+  if (query !== lastQuery) {
+    lastQuery = query;
+    facet = '';
+  }
+  discovery = {};
   q.parentElement.classList.toggle('filled', !!q.value);
   results = source.filter((item) => !topic || item.topic === topic);
   suggestions = examples(results);
   match = null;
   if (query) {
     prepareSearch();
-    ({ items: results, match } = search(results, query));
+    warmModel();
+    discovery = search(results, query, facet);
+    ({ items: results, match } = discovery);
   }
   if (sort !== 'Curated') results.sort((a, b) => a.title.localeCompare(b.title) * (sort === 'A–Z' ? 1 : -1));
   setOrdering(
@@ -311,7 +346,7 @@ function browse(reset = true) {
   );
   $('h1').textContent = (mainNav[current] || areas[current])[0];
   $('#count').textContent = results.length;
-  $('#filter').innerHTML = searchContext(query);
+  searchContext(query);
   $('.surprise').disabled = !results.length;
   updateAutoplay();
   paint();
@@ -412,7 +447,8 @@ function paint() {
     el.setAttribute('aria-pressed', String(el.dataset.do === layout));
   $('.more').hidden = count >= results.length;
   // Keep a running preview attached when a keystroke only changes its rank.
-  const items = results.slice(0, count);
+  const presented = discovery.combination || discovery.previews || [];
+  const items = results.slice(0, count).filter((c) => !presented.includes(c));
   const wanted = new Set(
     sameLayout && !['sheets', 'resources'].includes(current) ? items.map((c) => c.id) : [],
   );
@@ -500,6 +536,13 @@ for (const [id, values] of Object.entries(read('settings', {}))) {
     tuned.set(id, values);
 }
 const settings = (c) => tuned.get(c.id) ?? initial(c.id);
+function saveSettings(c, values) {
+  if (values) tuned.set(c.id, values);
+  else tuned.delete(c.id);
+  write('settings', Object.fromEntries(tuned));
+  if (selected.has(c.id)) edited = false;
+  previews.update(cards.querySelector('[data-scene="' + c.id + '"]'));
+}
 let animation;
 // Sound is opt-in once per page session. Gallery cards never produce audio.
 let soundOn = false;
@@ -514,6 +557,7 @@ function stopPlayback() {
 dialog.addEventListener('close', () => {
   if (!dialog.open) {
     stopPlayback();
+    if (discovery.previews?.length) searchContext(normalize(q.value));
     if (hosted && history.state?.concept) {
       if (history.state.fromList) history.back();
       else visit(null, true);
@@ -547,6 +591,7 @@ function show(c, restoring = false) {
   const related = [
     ...new Set([
       ...(c.connections || []),
+      ...c.discovery.compare,
       ...(pairings.find((g) => g.includes(c.id)) || []),
       ...concepts.filter((item) => item.topic === c.topic).map((item) => item.id),
     ]),
@@ -600,6 +645,7 @@ function show(c, restoring = false) {
     <div class="info">
       <div class="snippet"><div class="between"><h3>Your prompt</h3><button class="link" data-do="learn:${c.id}">${icon('BookOpen', 15)} Copy study prompt</button></div>
       <p></p></div>
+      <h3>Example request</h3><p>${esc(c.description[0].toUpperCase() + c.description.slice(1))}</p>
       <h3>Check the result</h3><p>${esc(c.check)}</p>
       ${references.length ? `<h3>References</h3><div class="refs">${references.join('')}</div>` : ''}
     </div></div>
@@ -609,11 +655,7 @@ function show(c, restoring = false) {
     'concept',
   );
   function save(values) {
-    if (values) tuned.set(c.id, values);
-    else tuned.delete(c.id);
-    write('settings', Object.fromEntries(tuned));
-    if (selected.has(c.id)) edited = false;
-    previews.update(cards.querySelector('[data-scene="' + c.id + '"]'));
+    saveSettings(c, values);
   }
   if (live) {
     disposeExample = mountExample(
@@ -921,10 +963,10 @@ function setSelection(ids) {
   navigation();
   for (const btn of cards.querySelectorAll('.add'))
     btn.outerHTML = selectButton(index.get(btn.dataset.do.split(':')[1]));
-  if (match) $('#filter').innerHTML = searchContext(normalize(q.value));
+  if (discovery.previews?.length) searchContext(normalize(q.value));
 }
 function addFromSearch(c) {
-  if (match && results.includes(c) && !goal.trim() && !edited) {
+  if ((match || discovery.previews?.length) && results.includes(c) && !goal.trim() && !edited) {
     goal = q.value.trim();
     goalFromSearch = true;
   }
@@ -1003,9 +1045,18 @@ function act(action) {
       else addFromSearch(c);
       notify(selected.has(key) ? 'Added to prompt' : 'Removed from prompt');
       break;
-    case 'use-match':
-      if (!match) break;
-      addFromSearch(match);
+    case 'refine':
+      facet = key === 'Everything' ? '' : key;
+      browse(false);
+      $('#filter [aria-pressed="true"]')?.focus({ preventScroll: true });
+      break;
+    case 'combine':
+      if (!discovery.combination?.length) break;
+      if (!goal.trim() || goalFromSearch) {
+        goal = q.value.trim();
+        goalFromSearch = true;
+      }
+      setSelection([...selected, ...discovery.combination.map((c) => c.id)]);
       builder();
       break;
     case 'pick':
@@ -1072,7 +1123,7 @@ function act(action) {
     case 'help':
       modal(
         `<div class="info"><h2 id="modal-title">Tweakbook</h2><p>An interactive encyclopedia for people who build things.</p>
-        <h3>Find the words</h3><p>Describe a problem like “the page jumps when images load” or search by term or tool. Choose a suggested concept to explore it. Add to prompt beside a suggestion uses your search as the task if the task is empty. Search works locally.</p>
+        <h3>Find the words</h3><p>Describe a problem like “the page jumps when images load” or search by term or tool. Compare possible matches with the sliders. Use the topic chips to narrow a broad request, or select Add all to prompt for a combination. Your search becomes the task when the task is empty. Matching runs in your browser.</p>
         <p>Press / to search. Use the arrow keys and Enter to try a description. With text in the box, Enter opens the first result. Escape closes a panel. Use All topics to narrow your search.</p>
         <h3>Explore a concept</h3><p>Follow the tip above a hands-on example. Try a keyboard shortcut, drag a subject in a photo or approve a request in Agentic UI. The examples run locally. Reset restores the original settings.</p>
         <p>Toggle autoplay beside the result count. Reduced motion in the sidebar stops animations. You can still drag the timeline to inspect a frame. Choose Use frame to apply a preview value to your prompt. Unmute a sound example to hear it loop as you tweak it. Mute silences other examples too.</p>
@@ -1136,7 +1187,8 @@ document.addEventListener('keydown', (e) => {
   } else if (e.key === 'Enter' && document.activeElement === q && !e.isComposing) {
     // Opening the dialog moves focus to Close before the key's default action.
     e.preventDefault();
-    cards.querySelector('.open,.resource .link')?.click();
+    if (discovery.previews?.length) show(discovery.previews[0]);
+    else cards.querySelector('.open,.resource .link')?.click();
   } else if ((e.key === '/' && document.activeElement !== q) || ((e.ctrlKey || e.metaKey) && e.key === 'k')) {
     e.preventDefault();
     q.focus();

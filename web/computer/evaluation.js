@@ -29,10 +29,47 @@ function fixture(environment, targets, compact = false) {
     (g, i, j, w) => {
       banner(g, environment, 'Find ' + buttons[i]);
       g.r(17, 40, 386, 102, '#202941', 10, '#455574');
-      g.d(34, 52, 3, pink);
-      g.d(45, 52, 3, gold);
-      g.d(56, 52, 3, mint);
-      if (compact) seq(12, (k) => g.r(27 + k * 31, 65, 23, 6, '#42536d', 2));
+      if (environment === 'Design tools') {
+        g.p(
+          [
+            [37, 71],
+            [119, 48],
+            [278, 70],
+            [371, 49],
+          ],
+          lilac,
+          2,
+        );
+        for (const [x, y] of [
+          [37, 71],
+          [119, 48],
+          [278, 70],
+          [371, 49],
+        ])
+          g.r(x - 4, y - 4, 8, 8, white);
+      } else if (environment === 'Desktop grounding') {
+        g.r(94, 49, 232, 24, blue + '44', 3);
+        g.txt('Selected text in a document', 210, 61, white, 13);
+      } else if (environment === 'Screen target') {
+        g.p(
+          [
+            [64, 73],
+            [118, 45],
+            [153, 61],
+            [290, 50],
+            [366, 73],
+          ],
+          '#657d98',
+          0,
+        );
+        g.d(225, 59, 9, gold);
+      } else if (environment === 'Test toolbar') {
+        g.d(42, 60, 10, mint);
+        g.txt('Record ' + (i + 1), 64, 60, white, 14, 'left');
+      } else {
+        for (const [k, c] of [pink, gold, mint].entries()) g.d(34 + 11 * k, 52, 3, c);
+        seq(12, (k) => g.r(27 + k * 31, 65, 23, 6, '#42536d', 2));
+      }
       buttons.forEach((s, k) => {
         const x = 84 + 126 * k;
         g.box(x, 99, s, blue, w, 36);
@@ -52,7 +89,12 @@ function fixture(environment, targets, compact = false) {
       footer(g, out + ' · simulated task', i === j ? mint : gold);
       return 'Practice only · selected ' + buttons[j] + ' · ' + out + '.';
     },
-    (x) => [null, Math.floor((x - 21) / 126)],
+    (x, y, i, j, w) => {
+      const k = Math.round((x - 84) / 126);
+      return k >= 0 && k < 3 && Math.abs(y - 99) <= 18 && Math.abs(x - 84 - 126 * k) <= w / 2
+        ? [null, k]
+        : [];
+    },
     [
       ['Next target', (a) => [(a + 1) % 3]],
       ['Next selection', (a, b) => [null, (b + 1) % 3]],
@@ -75,14 +117,14 @@ task(
 add(
   'OSWorld-G',
   'Test whether an agent can locate a desktop interface element',
-  'OSWorld-G focuses on grounding language in desktop interfaces.',
+  'OSWorld-G tests whether an agent can turn a written instruction into the correct location of a control on a desktop screen.',
   'Locate the requested desktop command in a compact practice toolbar.',
   fixture('Desktop toolbar', 'File|View|Edit', true),
 );
 add(
   'ScreenSpot',
   'Check if a point matches the control named in an instruction',
-  'ScreenSpot evaluates GUI grounding from screenshots and referring instructions.',
+  'ScreenSpot tests whether an agent can use a written instruction to point inside the correct control in a screenshot.',
   'Select the control corresponding to a short instruction in a practice screenshot.',
   fixture('Screen target', 'Back|Save|Share'),
 );
@@ -106,7 +148,7 @@ task(
 task(
   'VisualWebArena',
   'Test whether an agent uses the picture when choosing a product',
-  'VisualWebArena includes web tasks requiring visual information.',
+  'VisualWebArena tests web tasks that require reading the page and inspecting images, such as choosing the correct product by its appearance.',
   'Use the product image to distinguish two equally named items in a practice task.',
   'Thumbnail|Blue|Red',
   'Find blue mug|Inspect thumbnail|Choose blue|Visual match',
@@ -126,7 +168,7 @@ task(
 task(
   'WebVoyager',
   'Check a multimodal web assistant on a realistic browsing goal',
-  'WebVoyager studies multimodal agents operating on real websites.',
+  'WebVoyager is a web agent and evaluation setup for tasks on real websites. It uses screenshots and text to decide what to do next.',
   'Simulate a travel search and verify the requested date on the result.',
   'Date|Friday|Saturday',
   'Read Friday request|Select Friday|Search|Date matches',

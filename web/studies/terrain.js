@@ -37,7 +37,7 @@ for (const [title, def, act, label, fn] of [
   ],
   [
     'Terrain terracing',
-    'Rounding elevations creates shelves at discrete heights.',
+    'Terrain terracing groups nearby elevations into steps, turning a smooth slope into a series of flat shelves.',
     'Quantize elevation into visible steps before shading.',
     'Step density',
     (x, y, k, n) => {
@@ -47,7 +47,7 @@ for (const [title, def, act, label, fn] of [
   ],
   [
     'Domain warping',
-    'One field distorts the coordinates sampled from another.',
+    'Domain warping bends the coordinates used to sample a pattern. A second pattern pushes those coordinates around, turning straight bands into swirls.',
     'Bend straight strata using a low-frequency displacement field.',
     'Distortion',
     (x, y, k, n) => 0.5 + 0.47 * sin(15 * x + 8 * k * n),
@@ -61,14 +61,14 @@ for (const [title, def, act, label, fn] of [
   ],
   [
     'Atoll',
-    'A ring of elevated terrain encloses a low lagoon.',
+    'An atoll is a ring-shaped reef or island around a shallow lagoon. A circular ridge with a submerged center recreates its outline in a terrain model.',
     'Vary reef width while keeping a submerged center.',
     'Reef width',
     (x, y, k, n) => 0.2 + 0.62 * exp(-((hypot(x, y) - 0.58) ** 2) / (0.004 + 0.062 * k)) + 0.23 * n,
   ],
   [
     'Volcanic caldera',
-    'A summit depression interrupts a broader volcanic cone.',
+    'A caldera is a large depression formed when part of a volcano collapses. Lowering the center of a volcanic cone gives it a broad, raised rim.',
     'Carve a central basin while leaving an elevated rim.',
     'Depression radius',
     (x, y, k, n) => 1.16 - hypot(x, y) - 0.84 * exp(-(x * x + y * y) / (0.009 + k * 0.135)) + 0.18 * n,
@@ -82,7 +82,7 @@ for (const [title, def, act, label, fn] of [
   ],
   [
     'Mountain pass',
-    'A low saddle creates a crossing through a ridge.',
+    'A mountain pass is a low crossing between higher peaks. It provides a natural route through a ridge and can guide a player through terrain.',
     'Lower one section of a continuous ridge and inspect the route.',
     'Pass depth',
     (x, y, k, n) => 0.33 + 0.65 * exp(-x * x * 8) - 0.58 * k * exp(-y * y * 25) + 0.18 * n,
@@ -147,7 +147,7 @@ const flora = series(
 for (const [title, def, act, kind] of [
   [
     'Phyllotaxis',
-    'Successive leaves rotate around a growing stem.',
+    'Phyllotaxis describes how leaves or seeds are arranged around a growing plant. Repeating an angle between them can create interlocking spirals.',
     'Offset each leaf by roughly a golden angle to reduce stacking.',
     137.5,
   ],
@@ -201,7 +201,7 @@ for (const [title, def, act, kind] of [
   ],
   [
     'Grass tussock',
-    'Many narrow curved blades emerge from a compact base.',
+    'A tussock is a tuft of grass with many blades growing from a shared base. Varying blade length and bend gives it a natural outline.',
     'Vary blade height and bend from a shared root.',
     6,
   ],

@@ -31,7 +31,7 @@ path(
 path(
   'Vision-Language-Action Models (VLA)',
   'Turn a camera view and a sentence into a movement',
-  'A VLA policy conditions action outputs on a visual observation and language.',
+  'A vision-language-action model combines a visual observation with an instruction and predicts an action, such as moving a cursor to the requested button.',
   'Follow a color request using positions from a sample camera frame.',
   'Instruction|Red cup|Blue cup',
   'Red left · blue right|Select red|Move left|Grasp',
@@ -84,7 +84,7 @@ path(
 path(
   'Hierarchical Task Planning',
   'Break a large job down into smaller and smaller tasks',
-  'Hierarchical planning refines abstract tasks into executable leaves.',
+  'Hierarchical task planning breaks a large goal into smaller goals until each remaining step can be carried out directly.',
   'Expand the chosen report branch until one direct operation remains.',
   'Branch|Data|Layout',
   'Create report|Collect data|Load sales|Read sheet',
@@ -190,12 +190,25 @@ path(
 );
 function queue(batch) {
   return demo(
-    [R('Pending', 1, 10, 7), R(batch ? 'Chunk size' : 'Workers', 1, 5, 3)],
+    [R('Pending', 0, 10, 7), R(batch ? 'Chunk size' : 'Workers', 1, 5, 3)],
     'What happens to a partial final group?',
     'Drag over the queue to change its length.',
     (g, n, k) => {
       const groups = Math.ceil(n / k);
       banner(g, batch ? 'Dispatch groups' : 'FIFO queue', groups + (batch ? ' batches' : ' rounds'));
+      if (!batch) {
+        seq(k, (j) => {
+          const y = 96 + (j - (k - 1) / 2) * 24;
+          g.txt('Worker ' + (j + 1), 48, y, blue, 13);
+          for (let i = j; i < n; i += k)
+            g.box(105 + Math.floor(i / k) * 30, y, i + 1, i < k ? mint : gold, 26, 21);
+        });
+        footer(
+          g,
+          n ? 'Running now · ' + Math.min(k, n) + '    Waiting · ' + Math.max(n - k, 0) : 'Queue empty',
+        );
+        return n + ' tasks in ' + groups + ' rounds across ' + k + ' workers.';
+      }
       seq(n, (i) => {
         g.box(41 + 37.5 * i, 84, i + 1, [mint, blue, gold, lilac][Math.floor(i / k) % 4], 31, 42);
       });
@@ -208,7 +221,7 @@ function queue(batch) {
     },
     (x) => [(x - 22) / 37.5],
     [
-      ['Process one group', (a, b) => [Math.max(1, a - b)]],
+      ['Process one group', (a, b) => [Math.max(0, a - b)]],
       ['Fill queue', [10]],
     ],
   );
@@ -216,7 +229,7 @@ function queue(batch) {
 add(
   'Action Queues',
   'Line up pending commands and process them in order',
-  'An action queue buffers work until consumers can take it.',
+  'An action queue holds commands in the order they arrived. Each available worker takes the next command, leaving the rest waiting.',
   'Assign independent jobs in arrival order to a fixed worker pool with equal task times.',
   queue(false),
   'queue',
@@ -224,7 +237,7 @@ add(
 add(
   'Action Chunking',
   'Send several planned moves together',
-  'An action chunk groups consecutive operations for one dispatch.',
+  'Action chunking packages several consecutive moves for one dispatch. This reduces round trips but delays the next opportunity to correct course.',
   'Partition a sequence into ordered chunks and recheck state at boundaries.',
   queue(true),
 );
@@ -297,7 +310,7 @@ add(
 path(
   'Model Context Protocol (MCP)',
   'Give an AI app a common way to discover tools and data',
-  'MCP connects host-managed clients to servers that expose capabilities such as tools and resources.',
+  'The Model Context Protocol provides a common way for an AI application to discover and use tools and data exposed by connected servers.',
   'Trace discovery and an authorized read in a simulated MCP session.',
   'Capability|Resource|Tool',
   'Initialize|resources/list|resources/read|Resource contents',

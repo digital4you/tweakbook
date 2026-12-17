@@ -21,36 +21,14 @@ import { stage } from '../labs/core.js';
 const add = section('agent', 'Agent UI & Interaction Design');
 function reply(label, field, second, results, check, tip, actions, custom) {
   const fields = [field, second];
-  const model = demo(
-    fields,
-    check,
-    tip,
-    (g, a, b) => {
-      const result = results[a][b];
-      const accent = [mint, gold, blue, lilac][a];
-      banner(g, label, second.options[b], accent);
-      g.r(32, 42, 356, 112, '#141d32', 12, '#334769');
-      g.d(73, 91, 21, accent + '33');
-      seq(5, (i) => {
-        const h = [7, 15, 23, 12, 6][i];
-        g.r(61 + i * 5, 91 - h / 2, 3, h, accent, 2);
-      });
-      g.txt(field.options[a], 111, 78, muted, 14, 'left', 254);
-      g.txt(result, 111, 106, white, 18, 'left', 254);
-      seq(field.options.length, (i) => g.r(111 + 37 * i, 130, 31, 4, i === a ? accent : '#31415b', 2));
-      return field.options[a] + ' · ' + second.options[b] + ' → ' + result + '.';
-    },
-    null,
-    actions,
-    custom,
-  );
+  const model = demo(fields, check, tip, null, null, actions, custom);
   model.outcome = (a, b) => results[a][b];
   return model;
 }
 add(
   'Ambient Computing',
   'Show help quietly only when the situation calls for it',
-  'Ambient interfaces use context to surface useful signals at the edge of attention.',
+  'Ambient computing uses cues from the current activity to surface helpful information quietly, such as showing a reminder when a relevant document opens.',
   'Keep reminders quiet during focus time and reveal context on demand.',
   reply(
     'Calendar helper',
@@ -310,7 +288,7 @@ add(
 add(
   'Voice Orbs',
   'Show the assistant listening with a glowing ball',
-  'A voice orb maps audio energy to a compact spatial indicator.',
+  'A voice orb is a circular indicator that grows, brightens or pulses with audio energy so people can see when an assistant is listening or speaking.',
   'Scale the orb radius and rim distortion from a sample level while preserving a resting state.',
   signal(1),
   'voice-reactive-ring',

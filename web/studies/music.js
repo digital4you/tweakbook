@@ -10,21 +10,21 @@ const note = R('Base pitch', 110, 550, 220, 'Hz', 5);
 for (const [title, def, act, control, sample] of [
   [
     'Sine oscillator',
-    'A sinusoid has a single frequency component.',
+    'A sine oscillator produces a smooth repeating wave at one frequency. Raising that frequency makes the pure tone sound higher.',
     'Use a pure reference tone and compare the spacing of consecutive cycles.',
     R('Level', 10, 90, 60, '%'),
     (t, f, k) => (sin(tau * f * t) * k) / 100,
   ],
   [
     'Pulse width',
-    'Duty cycle sets the fraction of a cycle spent high.',
+    'Pulse width sets how long a pulse stays high during each cycle. Changing that fraction alters the tone from hollow to thin and buzzy.',
     'Change the high interval while keeping pitch stable.',
     R('Duty cycle', 10, 90, 35, '%'),
     (t, f, k) => ((t * f) % 1 < k / 100 ? 1 : 0) - k / 100,
   ],
   [
     'Triangle wave',
-    'Linear rises and falls produce a mellow periodic tone.',
+    'A triangle wave rises and falls in straight lines. Its higher frequencies fade quickly, giving it a softer sound than a square wave.',
     'Move the peak within the cycle and listen for the change in brightness.',
     R('Peak position', 10, 90, 50, '%'),
     (t, f, k) => {
@@ -34,7 +34,7 @@ for (const [title, def, act, control, sample] of [
   ],
   [
     'Sawtooth wave',
-    'A repeating ramp has a sharp reset and many harmonics.',
+    'A sawtooth wave rises steadily and then jumps back to its starting level. That abrupt edge gives the sound a bright, buzzy character.',
     'Build a band-limited approximation by adding progressively weaker harmonics.',
     R('Harmonics', 2, 30, 14),
     (t, f, k) => {
@@ -45,14 +45,14 @@ for (const [title, def, act, control, sample] of [
   ],
   [
     'Tremolo',
-    'Slow amplitude modulation creates rhythmic swells.',
+    'Tremolo repeatedly raises and lowers the volume of a sound. Speed sets the pulse rate and depth controls how strongly it swells.',
     'Keep pitch steady while cycling gain.',
     R('Pulses per second', 1, 12, 5, 'Hz'),
     (t, f, k) => sin(tau * f * t) * (0.56 + 0.41 * sin(k * tau * t)),
   ],
   [
     'Vibrato',
-    'Small periodic pitch shifts animate a sustained note.',
+    'Vibrato repeatedly bends a note slightly above and below its pitch, giving a sustained sound a wavering quality.',
     'Oscillate the pitch around a stable center.',
     R('Vibrato rate', 1, 11, 6, 'Hz'),
     (t, f, k) => 0.75 * sin(tau * f * t + (5 / k) * sin(tau * k * t)),
@@ -73,28 +73,28 @@ for (const [title, def, act, control, sample] of [
   ],
   [
     'Beating',
-    'Close frequencies drift in and out of phase.',
+    'Beating is the repeated rise and fall in loudness you hear when two nearby frequencies play together. Their frequency difference sets the pulse rate.',
     'Mix two adjacent frequencies and count the amplitude peaks each second.',
     R('Pitch difference', 1, 12, 4, 'Hz'),
     (t, f, k) => 0.47 * (sin(tau * f * t) + sin(tau * (f + k) * t)),
   ],
   [
     'Glissando',
-    'A continuous pitch slide connects two notes.',
+    'A glissando slides from one pitch to another so the listener hears the notes or pitch range in between.',
     'Sweep linearly from the starting frequency to the target over two seconds.',
     R('Target pitch', 220, 880, 490, 'Hz'),
     (t, f, k) => 0.7 * sin(tau * (f * t + ((k - f) * t * t) / 4)),
   ],
   [
     'Soft clipping',
-    'Rounding high signal peaks adds harmonics gradually.',
+    'Soft clipping rounds the loudest waveform peaks gradually, limiting their level and adding harmonics that make the sound warmer or rougher.',
     'Increase input gain into a smooth saturating curve.',
     R('Drive', 1, 12, 4, '×'),
     (t, f, k) => 0.72 * Math.tanh(k * sin(tau * f * t)),
   ],
   [
     'Bit depth reduction',
-    'Coarse amplitude steps add quantization distortion.',
+    'Bit-depth reduction rounds each audio sample to one of fewer possible levels. The larger jumps add a gritty digital texture.',
     'Quantize a sine wave to a small set of amplitude levels.',
     R('Resolution', 2, 9, 3, 'bits'),
     (t, f, k) => {
@@ -121,31 +121,31 @@ for (const [title, definition, apply, steps] of [
   ],
   [
     'Minor triad',
-    'Lowering the third by one semitone changes major to minor.',
+    'A minor triad combines a root, a minor third and a perfect fifth. Lowering the middle note of a major triad by one semitone produces this darker chord.',
     'Play the root, minor third and fifth, then return through the third.',
     [0, 3, 7, 3],
   ],
   [
     'Diminished triad',
-    'Stacking two minor thirds places a tritone above the root.',
+    'A diminished triad stacks two three-semitone intervals. The six-semitone span between the outer notes gives the chord a tense sound.',
     'Alternate the diminished fifth with its supporting third.',
     [0, 3, 6, 3],
   ],
   [
     'Augmented triad',
-    'Two stacked major thirds divide the octave symmetrically.',
+    'An augmented triad stacks two four-semitone intervals. Raising the fifth of a major chord by a semitone produces this unsettled sound.',
     'Rise through the augmented triad into the octave.',
     [0, 4, 8, 12],
   ],
   [
     'Suspended fourth',
-    'A fourth replaces the third and can resolve downward.',
+    'A suspended fourth chord replaces the third with a note five semitones above the root. Moving it down to the third creates a familiar resolution.',
     'Delay the third by sounding the fourth before it.',
     [0, 7, 5, 4],
   ],
   [
     'Dominant seventh',
-    'A major triad gains a minor seventh above its root.',
+    'A dominant seventh adds a minor seventh to a major triad. Its internal tension often leads the ear toward the next chord.',
     'Outline all four chord tones in ascending order.',
     [0, 4, 7, 10],
   ],
@@ -163,7 +163,7 @@ for (const [title, definition, apply, steps] of [
   ],
   [
     'Whole-tone scale',
-    'Equal whole steps create a six-note pitch collection.',
+    'A whole-tone scale uses six notes a whole step apart. The equal spacing removes the strong half-step pull toward a home note.',
     'Use only two-semitone steps up to the next octave.',
     [0, 2, 4, 6, 8, 10, 12],
   ],

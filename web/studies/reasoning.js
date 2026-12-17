@@ -8,7 +8,7 @@ const brief = series(
 for (const [name, def, act, addition] of [
   [
     'Zero-shot prompting',
-    'A task description guides a response without demonstrations.',
+    'Zero-shot prompting describes the task and expected result without providing example answers. The model relies on the instructions and prior learning.',
     'Name the task directly and supply no sample answers.',
     'Choose a label and define it in plain language.',
   ],
@@ -20,7 +20,7 @@ for (const [name, def, act, addition] of [
   ],
   [
     'Prompt chaining',
-    'One bounded result becomes the input to another request.',
+    'Prompt chaining passes the output of one model request into the next. An outline can guide a draft, which can then be checked against a brief.',
     'Specify the intermediate artifact and what the next step may change.',
     'First list the issues. Then turn the list into a revision.',
   ],
@@ -44,13 +44,13 @@ for (const [name, def, act, addition] of [
   ],
   [
     'Abstention rule',
-    'An explicit fallback handles insufficient evidence.',
+    'An abstention rule tells a system when to withhold an answer or ask for more evidence, reducing unsupported guesses.',
     'Define what evidence is necessary and how to respond when it is absent.',
     'If the audience is unknown, ask who will read this.',
   ],
   [
     'Negative constraints',
-    'Specific exclusions rule out unwanted properties.',
+    'Negative constraints tell a model which specific features to leave out, such as excluding customer names from a summary.',
     'Name the forbidden elements and give a positive alternative.',
     'Avoid slogans. Lead with a concrete user action.',
   ],
@@ -117,7 +117,7 @@ const reason = series(
 for (const [name, def, act, p, q, r, verdict] of [
   [
     'Modus ponens',
-    'A true antecedent activates its conditional.',
+    'Modus ponens applies a rule to a confirmed condition. If rain makes the path wet and it rains, the path must be wet under that rule.',
     'Identify the rule and verify its antecedent before applying it.',
     'If it freezes, the lake closes.',
     'It freezes.',
@@ -126,7 +126,7 @@ for (const [name, def, act, p, q, r, verdict] of [
   ],
   [
     'Modus tollens',
-    'Denying a necessary consequence rules out its premise.',
+    'Modus tollens rules out a condition when its required consequence is absent. If all squares have four sides, a three-sided figure cannot be a square.',
     'Test whether the consequence really must follow.',
     'If open, the sign is lit.',
     'The sign is dark.',
@@ -135,7 +135,7 @@ for (const [name, def, act, p, q, r, verdict] of [
   ],
   [
     'Affirming the consequent',
-    'Another cause may explain the same result.',
+    'Affirming the consequent mistakes a possible explanation for a certain one. Rain wets the path, but a wet path could also come from a sprinkler.',
     'Find an alternative cause before inferring the antecedent.',
     'Rain wets the path.',
     'The path is wet.',
@@ -144,7 +144,7 @@ for (const [name, def, act, p, q, r, verdict] of [
   ],
   [
     'Denying the antecedent',
-    'Removing a sufficient cause need not remove its effect.',
+    'Denying the antecedent assumes an outcome cannot occur without one particular cause. A path can still be wet even if it did not rain.',
     'Look for another sufficient condition.',
     'A pass grants entry.',
     'I have no pass.',
@@ -162,7 +162,7 @@ for (const [name, def, act, p, q, r, verdict] of [
   ],
   [
     'Hypothetical syllogism',
-    'Two conditionals can connect through a common middle term.',
+    'A hypothetical syllogism combines two conditional rules. If A implies B and B implies C, then A implies C.',
     'Check that the middle term has the same meaning in both rules.',
     'Every oak is a tree.',
     'Every tree is a plant.',
@@ -171,7 +171,7 @@ for (const [name, def, act, p, q, r, verdict] of [
   ],
   [
     'False dilemma',
-    'A forced choice can omit genuine alternatives.',
+    'A false dilemma presents two choices as the only possibilities, hiding alternatives that could change the decision.',
     'Add a feasible third path before committing.',
     'Ship now or quit.',
     'We cannot ship now.',
@@ -180,7 +180,7 @@ for (const [name, def, act, p, q, r, verdict] of [
   ],
   [
     'Circular reasoning',
-    'A premise may merely restate the conclusion.',
+    'Circular reasoning uses the conclusion as its own evidence. Restating the claim in different words can make it sound supported without proving it.',
     'Replace repetition with independent evidence.',
     'This map is accurate.',
     'Its markings are correct.',
@@ -198,7 +198,7 @@ for (const [name, def, act, p, q, r, verdict] of [
   ],
   [
     'Appeal to popularity',
-    'Agreement alone cannot establish a fact.',
+    'An appeal to popularity treats widespread agreement as proof. Counting supporters tells you how common a belief is, but cannot establish whether it is true.',
     'Separate approval counts from direct measurements.',
     'Most people chose A.',
     'A won the poll.',
@@ -207,7 +207,7 @@ for (const [name, def, act, p, q, r, verdict] of [
   ],
   [
     'Post hoc fallacy',
-    'Timing alone cannot establish cause.',
+    'The post hoc fallacy assumes one event caused another simply because it happened first. The timing leaves other explanations open.',
     'List competing explanations for a before-and-after change.',
     'The icon changed.',
     'Sales rose the next day.',
@@ -216,7 +216,7 @@ for (const [name, def, act, p, q, r, verdict] of [
   ],
   [
     'Equivocation',
-    'A word changes meaning partway through the argument.',
+    'Equivocation shifts the meaning of a word during an argument. The conclusion can seem to follow even though the word now describes something different.',
     'Define repeated terms separately and rerun the inference.',
     'Feathers are light.',
     'Light fills the room.',

@@ -15,14 +15,14 @@ for (const [name, def, act, key, path] of [
   ],
   [
     'Line emitter',
-    'An extended source releases particles across a segment.',
+    'A line emitter releases particles from positions along a segment, spreading the source across a width such as the edge of a waterfall.',
     'Distribute starting points uniformly along a horizontal strip.',
     'Source length',
     (u, v, k) => [v * 170 * k, 67 - 140 * u],
   ],
   [
     'Radial explosion',
-    'Particles leave a central point along radial paths.',
+    'A radial explosion sends particles outward from one point. Their speed and lifetime determine how far the burst spreads before fading.',
     'Start with a quick outward expansion that eases near the edge.',
     'Blast radius',
     (u, v, k) => [175 * cos(v * PI) * k * (1 - (1 - u) ** 3), 80 * sin(v * PI) * k * (1 - (1 - u) ** 3)],
@@ -43,7 +43,7 @@ for (const [name, def, act, key, path] of [
   ],
   [
     'Turbulent drift',
-    'Smoothly varying lateral motion breaks up a uniform plume.',
+    'Turbulent drift adds changing currents to particle motion so a plume twists and spreads as it rises.',
     'Add correlated sideways movement as hot air rises.',
     'Turbulence',
     (u, v, k) => [36 * v + 78 * k * u * sin(u * 8 + v), 69 - 143 * u],
@@ -71,7 +71,7 @@ for (const [name, def, act, key, path] of [
   ],
   [
     'Wind shear',
-    'Wind speed changes with height.',
+    'Wind shear is a change in wind speed or direction over distance. Higher particles can drift farther sideways than lower ones in the same plume.',
     'Offset falling particles farther as they cross a faster air layer.',
     'Shear',
     (u, v, k) => [124 * v + 91 * k * (u * u - 0.5), 154 * u - 77],

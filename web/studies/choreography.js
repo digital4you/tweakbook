@@ -8,19 +8,19 @@ const motion = series(
 for (const [title, def, act, path] of [
   [
     'Figure-eight motion',
-    'Two loops meet at a central crossing.',
+    'Figure-eight motion follows two loops that cross at the center. The crossing lets an object switch smoothly between two sides of the scene.',
     'Pass through the center twice per cycle with a continuous tangent.',
     (t, k) => [137 * sin(t), k * sin(2 * t)],
   ],
   [
     'Elliptical orbit',
-    'Unequal axis lengths change the shape of an orbit.',
+    'An elliptical orbit follows an oval path. Increasing the horizontal or vertical radius stretches the orbit along that direction.',
     'Set the vertical radius independently of the horizontal sweep.',
     (t, k) => [133 * cos(t), k * sin(t)],
   ],
   [
     'Pendulum swing',
-    'A fixed-length link turns back at each extreme.',
+    'A pendulum swings around a fixed pivot. Gravity speeds it up near the bottom and slows it near each turning point.',
     'Ease the angular position at both endpoints of a hanging arc.',
     (t, k) => [120 * sin((k / 58) * sin(t)), 120 * cos((k / 58) * sin(t)) - 88],
   ],
@@ -56,13 +56,13 @@ for (const [title, def, act, path] of [
   ],
   [
     'Damped oscillation',
-    'Each successive reversal covers less distance.',
+    'A damped oscillation swings back and forth with decreasing amplitude as energy is lost, like a spring settling into place.',
     'Decay amplitude exponentially across four oscillations.',
     (t, k) => [(145 * t) / PI - 145, k * exp(-t * 0.44) * cos(4 * t)],
   ],
   [
     'Random walk',
-    'Each new position builds on the previous step.',
+    'A random walk chooses a new step from the current position each time. Small unpredictable choices build a wandering path.',
     'Accumulate small seeded vertical steps while traveling forward.',
     (t, k) => {
       let y = 0;
@@ -72,7 +72,7 @@ for (const [title, def, act, path] of [
   ],
   [
     'Motion on twos',
-    'Each drawing is held for two frames before the next pose.',
+    'Animation on twos holds each drawing for two frames. A 24-frame-per-second film then shows 12 distinct poses per second.',
     'Hold each pose for two frames at twelve frames per second.',
     (t, k) => {
       const p = floor((18 * t) / tau) / 18;
@@ -81,7 +81,7 @@ for (const [title, def, act, path] of [
   ],
   [
     'Backtracking motion',
-    'Brief retreats interrupt forward travel.',
+    'Backtracking motion briefly reverses direction before moving forward again, suggesting hesitation or a search for the right path.',
     'Let the object reverse briefly at three points along its route.',
     (t, k) => [(240 * t) / tau - 120 + k * 0.72 * sin(t * 3), 37 * cos(t * 3)],
   ],
@@ -141,25 +141,25 @@ const group = series(
 for (const [title, def, act, move] of [
   [
     'Cascade entrance',
-    'Items settle into place one after another.',
+    'A cascade entrance brings items into view in sequence. Overlapping their travel times makes a long list feel like one coordinated movement.',
     'Drop each item into its slot with a small start offset.',
     (a, t, x, k) => [x, -k * (1 - clamp(t * 2 - a)) ** 3],
   ],
   [
     'Wave propagation',
-    'A phase delay carries a crest along a row.',
+    'A wave travels when neighboring points repeat a motion with a small delay. The crest moves along the row even as each point moves only up and down.',
     'Offset the phase according to horizontal distance.',
     (a, t, x, k) => [x, k * sin(t * tau - a * tau)],
   ],
   [
     'Center-out reveal',
-    'A change spreads symmetrically toward both edges.',
+    'A center-out reveal starts with the middle of a group and exposes items toward both ends, drawing attention to the center first.',
     'Reveal the middle first and move outward in pairs.',
     (a, t, x, k) => [x, k * (1 - clamp(2 * t - abs(a * 2 - 1))), clamp(2 * t - abs(a * 2 - 1))],
   ],
   [
     'Orbit formation',
-    'Objects keep equal angular spacing as a group turns.',
+    'An orbit formation places objects at equal intervals around a center. Rotating them as a group keeps the spacing even.',
     'Distribute the objects around a common moving ring.',
     (a, t, x, k, i, n) => [2 * k * cos(tau * (t + i / n)), k * sin(tau * (t + i / n))],
   ],
@@ -171,7 +171,7 @@ for (const [title, def, act, move] of [
   ],
   [
     'Counter-rotation',
-    'Opposing angular velocities create a moving weave.',
+    'Counter-rotation turns two parts in opposite directions. Their edges cross at a rate set by both speeds.',
     'Turn alternating points in opposite directions.',
     (a, t, x, k, i, n) => [
       2 * k * cos(tau * ((i % 2 ? 1 : -1) * t + i / n)),

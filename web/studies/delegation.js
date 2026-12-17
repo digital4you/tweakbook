@@ -8,7 +8,7 @@ const decide = series(
 for (const [title, definition, apply, target, buttons, status, body] of [
   [
     'Permission scope',
-    'A grant can cover a single call or a whole session.',
+    'Permission scope sets the boundaries of an authorization, such as allowing one file edit once or allowing edits for the whole session.',
     'Label the target and lifetime of the grant. Require another choice after expiry.',
     'Read project notes',
     'Ask first|Allow once|Allow session',
@@ -26,7 +26,7 @@ for (const [title, definition, apply, target, buttons, status, body] of [
   ],
   [
     'Dry run',
-    'A rehearsal computes changes before committing any writes.',
+    'A dry run calculates what an operation would change while leaving the original data untouched, giving the user a chance to inspect the result.',
     'Give the rehearsal a clear label and compare the plan with the applied result.',
     'Organize invoices',
     'Plan|Simulate|Apply plan',
@@ -98,7 +98,7 @@ for (const [title, definition, apply, target, buttons, status, body] of [
   ],
   [
     'Context pinning',
-    'A pinned item survives routine context trimming.',
+    'Context pinning keeps selected facts or instructions in the model’s input when older messages are shortened or removed.',
     'Display the retained source and its cost when shortening a conversation.',
     'Trim project context',
     'Inspect|Pin brief|Pin examples',
@@ -153,7 +153,7 @@ for (const [title, definition, apply, task, paths, steps, normal, alternate] of 
   ],
   [
     'Intent routing',
-    'A classifier sends a request to a specialist.',
+    'Intent routing uses the meaning of a request to send it to an appropriate tool or specialist, such as a calendar assistant.',
     'Show the matching signal and the chosen destination.',
     'Route support request',
     'Invoice|Delivery',

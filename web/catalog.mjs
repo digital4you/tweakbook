@@ -6,6 +6,8 @@ import { interactive } from './live/index.js';
 import { slug } from './labs/core.js';
 import { reading } from './reading.mjs';
 import { queries } from './computer/queries.mjs';
+import { vocabulary } from './field/aliases.mjs';
+import { discover } from './discovery.mjs';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
 const original = {
@@ -166,6 +168,11 @@ const aliases = {
   'empty-states': ['Empty state'],
 };
 for (const [id, names] of Object.entries(aliases)) byId.get(id).aliases = names;
+for (const [id, names] of Object.entries(vocabulary)) {
+  const item = byId.get(id);
+  if (!item) throw Error('Unknown vocabulary item ' + id);
+  item.aliases = [...new Set([...(item.aliases || []), ...(item.shortNames || []), ...names])];
+}
 for (const [id, query] of Object.entries(queries)) {
   if (!byId.has(id)) throw Error('Unknown search example ' + id);
   byId.get(id).query = query;
@@ -181,6 +188,7 @@ for (const item of concepts) {
   }
 }
 
+discover(concepts);
 // Link resources to a topic, a whole discipline, or a single concept.
 export const resources = [
   [

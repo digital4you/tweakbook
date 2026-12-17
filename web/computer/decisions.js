@@ -1,19 +1,4 @@
-import {
-  section,
-  experiment as demo,
-  R,
-  P,
-  pct,
-  ms,
-  muted,
-  mint,
-  blue,
-  gold,
-  banner,
-  footer,
-  round,
-  line,
-} from './lesson.js';
+import { section, experiment as demo, R, P, pct, ms, muted, mint, blue, gold, banner } from './lesson.js';
 import { branch, journey, compare } from './models.js';
 const add = section('automation', 'Decision Making & Action Selection'),
   option = branch(add),
@@ -21,30 +6,26 @@ const add = section('automation', 'Decision Making & Action Selection'),
 
 function rank(label, items, field, decide, check) {
   const choices = items.split('|');
-  return demo(
-    [pct('First score', 65), field],
+  const model = demo(
+    [pct(choices[0] + ' score', 65), field],
     check,
-    'Drag to score the first candidate. Select a row to set that score to its value.',
-    (g, a, b) => {
-      const scores = [a, 58, 24];
-      const [out, weights = scores, kept = [weights.indexOf(Math.max(...weights))]] = decide(scores, b);
-      banner(g, label, field.options?.[b] ?? field.name + ' ' + b);
-      choices.forEach((s, i) => {
-        const y = 56 + i * 37;
-        const color = kept.includes(i) ? mint : muted;
-        g.txt(s, 112, y, color, 14, 'right', 102);
-        line(g, 125, y - 5, 201, weights[i] / 100, color);
-        g.txt(round(weights[i]), 340, y, color, 14, 'left', 60);
-      });
-      footer(g, out, gold);
-      return out + ' · ' + choices.map((s, i) => s + ' ' + round(weights[i])).join(', ') + '.';
-    },
-    (x, y) => [y > 110 ? 24 : y > 75 ? 58 : (x - 125) / 2.01],
+    'Drag horizontally to change the score for ' +
+      choices[0] +
+      '. Compare the decision with weaker or stronger evidence.',
+    null,
+    (x) => [(x - 20) / 3.8],
     [
       ['Weak match', [20]],
       ['Strong match', [95]],
     ],
   );
+  model.calculate = (a, b) => {
+    const scores = [a, 58, 24];
+    const [out, weights = scores, kept = [weights.indexOf(Math.max(...weights))]] = decide(scores, b);
+    return [choices.map((s, i) => [s, weights[i], kept.includes(i)]), out];
+  };
+  model.outcome = (...v) => model.calculate(...v)[1];
+  return model;
 }
 function winner(names, key, variants, boost, check) {
   return rank(
@@ -78,7 +59,7 @@ add(
 add(
   'Candidate Ranking',
   'Put the most useful action first',
-  'Ranking orders a candidate set by a comparable score.',
+  'Candidate ranking scores possible actions or targets and orders them so the strongest match can be checked first.',
   'Sort by relevance, keeping source order on ties.',
   rank(
     'Best first',
@@ -110,7 +91,7 @@ add(
 add(
   'Intent Classification',
   'Figure out what the user wants from a short message',
-  'Intent classification maps language onto a task category.',
+  'Intent classification identifies the task behind a request. For example, “put this on my calendar” can be classified as scheduling.',
   'Combine initial intent scores with a cue for a refund request.',
   winner(
     'Return|Support|Order',
@@ -127,7 +108,7 @@ add(
 add(
   'Action Classification',
   'Choose whether to type, click or scroll',
-  'An action classifier predicts an operation class before its arguments.',
+  'Action classification selects an operation such as click, type or scroll before choosing the target and other details.',
   'Penalize typing when no editable field is present.',
   winner(
     'Type|Click|Scroll',
@@ -159,7 +140,7 @@ add(
 add(
   'Target Disambiguation',
   'Ask which one when two buttons have nearly equal scores',
-  'A small gap between likely targets can justify a clarification.',
+  'Target disambiguation resolves which of several similar controls a request refers to. A close score can trigger a question before any click.',
   'Ask for a specific target if the two highest scores are closer than the requested margin.',
   rank(
     'Which Save?',
@@ -173,7 +154,7 @@ add(
 add(
   'Top-K Selection',
   'Keep only the strongest few choices',
-  'Top-k retains the k highest scoring candidates.',
+  'Top-k selection keeps a chosen number of the highest-scoring options. Setting k to three narrows a long list to its three strongest candidates.',
   'Keep exactly k actions with stable tie breaking.',
   rank(
     'Retained',
@@ -302,7 +283,7 @@ add(
 option(
   'Constrained Decoding',
   'Stop the model generating invalid next tokens',
-  'A decoder restricts next tokens to valid continuations of a grammar.',
+  'Constrained decoding filters the words or symbols a model can produce next so its response follows a required format.',
   'Allow only a key after an opening brace and only a value after the colon.',
   'Expect|Key|Number',
   'Token|Quoted key|42',
@@ -395,7 +376,7 @@ path(
 option(
   'Action Space Reduction',
   'Narrow hundreds of possible moves to relevant ones',
-  'Context filters reduce the action set before planning.',
+  'Action space reduction removes choices that do not make sense in the current situation so an agent can plan over fewer options.',
   'Filter actions by object type and edit permission.',
   'Target|Text|Image',
   'Access|Edit|Read',

@@ -10,7 +10,7 @@ const trace = series(
 for (const [title, def, act, key, fn] of [
   [
     'Rose curve',
-    'A sinusoidal radius traces petals around a shared origin.',
+    'A rose curve draws a flower by varying the distance from a center as the angle changes. The frequency controls how many petals appear.',
     'Compare odd and even angular frequencies.',
     'Angular frequency',
     (u, n) => polar(tau * u, 76 * cos(n * tau * u)),
@@ -24,21 +24,21 @@ for (const [title, def, act, key, fn] of [
   ],
   [
     'Archimedean spiral',
-    'Radius grows by a constant amount per turn.',
+    'An Archimedean spiral increases its radius by the same amount each turn, leaving evenly spaced coils.',
     'Keep a uniform gap between successive coils.',
     'Turns',
     (u, n) => polar(n * u * tau, 79 * u),
   ],
   [
     'Logarithmic spiral',
-    'Each turn multiplies the previous radius by a constant.',
+    'A logarithmic spiral multiplies its radius by the same factor each turn. Its coils spread farther apart as they grow.',
     'Use exponential growth to widen the outer coils.',
     'Turns',
     (u, n) => polar(n * u * tau, 79 * Math.exp(3.5 * (u - 1))),
   ],
   [
     'Fermat spiral',
-    'Squared radius grows linearly with angle.',
+    'A Fermat spiral increases the square of the radius steadily with angle. Its turns get closer together as the curve grows outward.',
     'Mirror two square-root spiral arms around the origin.',
     'Turns per arm',
     (u, n) => {
@@ -94,7 +94,7 @@ for (const [title, def, act, key, fn] of [
   ],
   [
     'Cycloid',
-    'A point on a rolling wheel repeats a series of arches.',
+    'A cycloid is the path traced by a point on the rim of a rolling wheel. Each revolution draws another arch.',
     'Trace a point on the rim as the wheel rolls along a level path.',
     'Wheel turns',
     (u, n) => {

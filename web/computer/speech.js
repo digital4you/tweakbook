@@ -17,7 +17,6 @@ import {
   banner,
   footer,
   round,
-  line,
 } from './lesson.js';
 const add = section('speech', 'Realtime Voice & Speech');
 const clips = ['turn on the lights', 'turn off the lights'];
@@ -35,7 +34,27 @@ function words(name, read, check, second = P('Request', 'Lights on|Lights off'))
     'Scrub the recording to reveal one word at a time.',
     (g, n, b) => {
       banner(g, name, n + ' of 4 words');
-      wave(g, 77, 4, n);
+      if (name === 'Speech to text') wave(g, 77, 4, n);
+      else if (name === 'Intent preview') {
+        const active = n === 4;
+        g.glow(210, 72, 63, active && !b ? gold + 'aa' : blue + '23');
+        g.d(210, 66, 23, active && !b ? gold : '#424e71');
+        g.r(199, 87, 22, 12, white, 3);
+        g.txt(active ? 'Ready' : 'Waiting', 311, 73, active ? mint : blue);
+      } else if (name === 'Pass 1 → final') {
+        g.box(108, 72, 'turn …', blue, 130);
+        g.arrow(182, 72, 226, 72, gold);
+        g.box(307, 72, n === 4 ? 'Final' : 'Revising', n === 4 ? mint : gold, 135);
+      } else {
+        const stable = name === 'Live decoder' ? n - (n % (b + 1)) : n === 4 ? n : Math.max(0, n - (b + 1));
+        clips[0]
+          .split(' ')
+          .forEach((word, i) =>
+            g.box(72 + i * 92, 74, i < n ? word : '…', i >= n ? blue : i < stable ? mint : gold, 83, 39),
+          );
+        if (name === 'Live decoder')
+          for (let i = 0; i < 4; i += b + 1) g.r(31 + i * 92, 98, (b + 1) * 92 - 8, 3, blue);
+      }
       const phrase = clips[second.name === 'Request' ? b : 0].split(' ').slice(0, n).join(' ');
       g.txt(phrase, 210, 129, white, 20);
       const result = read(n, b, phrase);
@@ -52,7 +71,7 @@ function words(name, read, check, second = P('Request', 'Lights on|Lights off'))
 add(
   'Automatic Speech Recognition (ASR)',
   'Turn a recording of my voice into written words',
-  'A recognizer decodes acoustic evidence into a sequence of words.',
+  'Automatic speech recognition converts a recording of someone speaking into a written transcript.',
   'Transcribe the spoken request and mark missing audio explicitly.',
   words(
     'Speech to text',
@@ -97,7 +116,7 @@ add(
 add(
   'Partial Hypotheses',
   'Replace a guessed word when more audio arrives',
-  'A partial hypothesis is a provisional decode that later evidence can overturn.',
+  'A partial hypothesis is a speech recognizer’s best guess so far. The words in a live caption may change as the rest of the recording arrives.',
   'Replace the draft transcript in place until the final hypothesis arrives.',
   words(
     'Pass 1 → final',
@@ -139,7 +158,21 @@ function gate(label, measure, check) {
       const n = data.filter((v) => v >= t).length;
       const result = measure(n, first, data, t);
       banner(g, label, t + '% cutoff');
-      data.forEach((v, i) => g.r(26 + 25 * i, 142 - v, 18, v + 1, v >= t ? gold : blue + '78', 4));
+      if (label === 'Speech frames')
+        data.forEach((v, i) => g.r(26 + 25 * i, 142 - v, 18, v + 1, v >= t ? gold : blue + '78', 4));
+      else {
+        g.p(
+          data.map((v, i) => [35 + 25 * i, 142 - v]),
+          blue,
+        );
+        data.forEach((v, i) => g.d(35 + 25 * i, 142 - v, 4, v >= t ? gold : blue));
+        if (label === 'First crossing' && first >= 0)
+          g.arrow(35 + 25 * first, 37, 35 + 25 * first, 147, mint);
+        if (label.startsWith('Keyword'))
+          g.box(214, 61, n ? 'Hello Nova' : 'Listening', n ? gold : blue, 106, 27);
+        if (label.startsWith('Sample'))
+          data.forEach((v, i) => g.r(23 + 25 * i, 146, 23, 6, v >= t ? gold : ink));
+      }
       g.p(
         [
           [20, 142 - t],
@@ -169,7 +202,7 @@ add(
 add(
   'Speech Onset Detection',
   'Mark the instant speech starts',
-  'Onset detection timestamps the first frame meeting a speech criterion.',
+  'Speech onset detection marks the first moment a voice is heard, letting a recorder capture the beginning of an utterance.',
   'Report the first qualifying 20 ms frame and handle an entirely quiet clip.',
   gate(
     'First crossing',
@@ -191,7 +224,7 @@ add(
 add(
   'Silero VAD',
   'Use a small speech detector to trim quiet audio',
-  'Silero VAD produces speech scores that can be grouped into voiced segments.',
+  'Silero VAD estimates whether short pieces of audio contain speech. Joining consecutive speech detections identifies which parts of a recording to keep.',
   'Use illustrative Silero scores to merge consecutive speech windows.',
   gate(
     'Sample Silero scores',
@@ -237,7 +270,7 @@ function pause(label, delay, check) {
 add(
   'Semantic VAD',
   'Wait longer when a speaker sounds unfinished',
-  'Semantic turn detection uses the meaning of a phrase alongside silence.',
+  'Semantic voice activity detection uses both silence and what the speaker has said to decide whether to wait. An unfinished phrase can keep the microphone open longer.',
   'Add a 400 ms grace period to an unfinished phrase in this simplified rule.',
   pause('Semantic cue', (b, p) => b + p * 400, 'Does an unfinished thought keep the microphone open longer?'),
 );
@@ -268,28 +301,24 @@ add(
 );
 function buffer(label, fields, span, check) {
   const [a] = fields;
-  return demo(
+  const model = demo(
     fields,
     check,
-    'Drag along the time ruler to set the first value.',
-    (g, v, b) => {
-      const [n, m, out] = span(v, b);
-      banner(g, label, out);
-      [n, m].forEach(([name, value], i) => {
-        g.txt(name, 24, 54 + 58 * i, white, 14, 'left');
-        g.txt(round(value), 393, 54 + 58 * i, i ? mint : blue, 16, 'right');
-        line(g, 25, 69 + 58 * i, 370, value / Math.max(1, n[1], m[1]), i ? mint : blue);
-      });
-      footer(g, a.name + ' · ' + v + ' ' + a.unit);
-      return out + ' · ' + n.join(' ') + ', ' + m.join(' ') + '.';
-    },
+    'Drag horizontally to change ' + a.name.toLowerCase() + '.',
+    null,
     (x) => [a.min + ((x - 25) / 370) * (a.max - a.min)],
   );
+  model.calculate = (v, b) => {
+    const [n, m, out] = span(v, b);
+    return [[n, m], out];
+  };
+  model.outcome = (v, b) => span(v, b)[2];
+  return model;
 }
 add(
   'Prefix Padding',
   'Keep the start of a word even if detection is late',
-  'A short rolling buffer restores audio from before the trigger.',
+  'Prefix padding keeps a short rolling recording from just before speech was detected so the first syllable survives a late trigger.',
   'Prepend saved audio and report any speech missed before activation.',
   buffer(
     'Before onset',
@@ -326,7 +355,7 @@ add(
 add(
   'PCM Audio Streaming',
   'Calculate raw audio bytes per packet',
-  'PCM streams represent regularly spaced samples as numbers.',
+  'PCM streaming sends a sound wave as a sequence of amplitude measurements so a player can reproduce the sound as samples arrive.',
   'Budget uncompressed 16-bit packets at 48 kHz with the chosen channel count.',
   buffer(
     '16-bit PCM',
@@ -380,7 +409,7 @@ add(
 add(
   'Automatic Gain Control (AGC)',
   'Even out quiet and loud voices automatically',
-  'A gain controller steers signal level toward a target.',
+  'Automatic gain control turns quiet input up and loud input down to keep a recording near a target level.',
   'Move nonzero levels toward 65 percent using the selected correction strength.',
   filter(
     'Gain toward 65%',
@@ -391,7 +420,7 @@ add(
 add(
   'Noise Suppression',
   'Reduce the background hum on a voice call',
-  'A suppressor attenuates components estimated to be noise.',
+  'Noise suppression estimates which parts of a recording are background noise and turns them down to make the voice clearer.',
   'Preserve a 40 percent speech component and attenuate the remaining noise in this example.',
   filter(
     'Speech + noise',
@@ -405,7 +434,7 @@ function option(t, d, f, a, l, r, o, q) {
 option(
   'Barge-In',
   'Interrupt an assistant while it is speaking',
-  'Barge-in lets incoming speech interrupt the current reply.',
+  'Barge-in lets a person interrupt a speaking assistant. It stops the outgoing reply when the person starts talking so the conversation can change direction.',
   'Pause output only on an accepted interruption.',
   'Assistant|Talking|Idle',
   'User|Starts speaking|Silent',
@@ -445,7 +474,7 @@ option(
 option(
   'Streaming Text-to-Speech (TTS)',
   'Start reading a reply before all its text is ready',
-  'Streaming synthesis emits playable audio in chunks.',
+  'Streaming text to speech converts text into short pieces of audio so playback can begin while the rest of the answer is still being generated.',
   'Queue available text units and begin playback at the chosen boundary.',
   'Text arrived|First word|First clause',
   'Start at|Word|Clause',
@@ -455,7 +484,7 @@ option(
 option(
   'Speaker Diarization',
   'Label which person spoke when in a meeting',
-  'Diarization assigns speech intervals to speaker identities.',
+  'Speaker diarization divides a recording into turns and labels who spoke when, even when the speakers’ names are unknown.',
   'Merge adjacent matching speaker labels and preserve overlaps.',
   'Voices|Same|Different',
   'Timing|Adjacent|Overlap',

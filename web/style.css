@@ -758,49 +758,6 @@ option {
   margin: -7px 0 18px;
   overflow-wrap: anywhere;
 }
-#filter > .link + .suggestion {
-  margin-top: 12px;
-}
-.suggestion {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 16px 19px;
-  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
-  background: color-mix(in srgb, var(--tint) 42%, var(--card));
-  border-radius: 13px;
-  font-size: 14px;
-}
-.suggested-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.suggested-name :is(button, a) {
-  gap: 2px;
-  color: var(--accent);
-  font-size: 16px;
-  font-weight: 680;
-  text-align: left;
-}
-.suggested-name :is(button, a):hover {
-  text-decoration: underline;
-}
-.suggestion p {
-  color: var(--copy);
-  max-width: 85ch;
-  margin-top: 5px;
-}
-.suggestion .secondary {
-  flex: none;
-  height: 37px;
-  background: var(--card);
-}
-.suggestion .secondary:hover {
-  border-color: var(--accent);
-}
 .retry-search {
   display: grid;
   gap: 9px;
@@ -1435,12 +1392,6 @@ textarea {
     top: calc(var(--top) - 3px);
     left: var(--pad);
     width: calc(100% - 2 * var(--pad));
-  }
-  .suggestion {
-    flex-direction: column;
-    align-items: start;
-    gap: 12px;
-    padding: 15px;
   }
   header {
     padding-left: 7px;

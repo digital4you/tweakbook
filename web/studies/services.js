@@ -7,7 +7,7 @@ const routes = series(
 for (const [title, def, apply, key, labels, route, targets] of [
   [
     'Round robin',
-    'A rotating pointer gives each healthy target a turn.',
+    'Round robin distributes consecutive jobs to available workers in rotation, giving each one a turn before starting the next cycle.',
     'Cycle through three servers in order.',
     'First server',
     'A|B|C',
@@ -15,7 +15,7 @@ for (const [title, def, apply, key, labels, route, targets] of [
   ],
   [
     'Weighted round robin',
-    'A repeating schedule reserves more turns for a stronger target.',
+    'Weighted round robin gives each worker a number of turns proportional to its weight so faster workers can handle more requests.',
     'Allocate consecutive slots in proportion to weights.',
     'Weights A/B/C',
     '2/1/1|1/2/1|1/1/3',
@@ -30,7 +30,7 @@ for (const [title, def, apply, key, labels, route, targets] of [
   ],
   [
     'Least connections',
-    'New work goes to the server with the fewest active connections.',
+    'Least connections routes each new request to the server with the fewest active connections, helping distribute long-running work.',
     'Account for existing connections and use server order to break ties.',
     'Initial load A/B/C',
     '0/2/4|3/0/1|4/3/0',
@@ -45,7 +45,7 @@ for (const [title, def, apply, key, labels, route, targets] of [
   ],
   [
     'Session affinity',
-    'A session stays attached to one destination across requests.',
+    'Session affinity sends repeat requests from a user to the same server so the server can reuse local session state.',
     'Pin repeated requests from one session to its assigned server.',
     'Session',
     'Ada|Mika|Noor',
@@ -179,7 +179,7 @@ const capacity = series(
 for (const [title, def, apply, key, unit, rule, output] of [
   [
     'Queue backlog',
-    'Arrivals above service capacity accumulate as waiting work.',
+    'A queue backlog is the work waiting to be processed. It grows when jobs arrive faster than workers can finish them.',
     'Model a queue starting empty with six completions per second.',
     'Arrival rate',
     'jobs/s',
@@ -224,7 +224,7 @@ for (const [title, def, apply, key, unit, rule, output] of [
   ],
   [
     'Leaky bucket',
-    'A steady drain smooths bursts in the input stream.',
+    'A leaky bucket accepts bursts into a limited queue and releases work at a steady rate. New arrivals can overflow the queue when it fills.',
     'Add twenty units every four seconds before draining a fixed amount each tick.',
     'Drain',
     'units/s',
@@ -246,7 +246,7 @@ for (const [title, def, apply, key, unit, rule, output] of [
   ],
   [
     'Time to live',
-    'An entry expires after a configured lifetime.',
+    'Time to live is the period a stored value remains valid. When it expires, the next request may need a fresh copy.',
     'Show the remaining lifetime of an entry inserted at time zero.',
     'Lifetime',
     's',

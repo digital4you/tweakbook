@@ -40,7 +40,7 @@ path(
 path(
   'transcribe.cpp',
   'Try one local speech interface with different transcription models',
-  'transcribe.cpp provides GGML-based speech inference for multiple supported model families.',
+  'Transcribe.cpp runs compatible speech recognition models locally to turn recorded audio into text without sending it to a speech service.',
   'Trace the selected model through a common illustrative transcription pipeline.',
   'Model|Whisper|Parakeet',
   'Open audio|Load Whisper GGUF|Decode|Review words',
@@ -50,7 +50,7 @@ path(
 add(
   'GGML',
   'Work out the storage size of a tensor in a local model',
-  'GGML provides tensor operations and computation graphs for machine learning.',
+  'GGML is a library for running machine learning calculations. It organizes arrays of model values and the operations that process them.',
   'Size a dense two-dimensional float32 tensor before allocation.',
   compare(
     'Float32 tensor',
@@ -69,7 +69,7 @@ add(
 path(
   'GGUF',
   'Inspect what a portable AI model file contains',
-  'GGUF stores model metadata and tensor data in one binary format.',
+  'GGUF is a file format that packages a model’s numerical weights and descriptive settings so compatible software can load the model locally.',
   'Check architecture and tensor compatibility before loading the model.',
   'Architecture|Supported|Unknown',
   'Read header|Inspect metadata|Map tensors|Ready to evaluate',
@@ -79,7 +79,7 @@ path(
 path(
   'MLX',
   'See when a lazy Apple silicon array operation actually runs',
-  'MLX is an array framework for Apple silicon with lazy computation.',
+  'MLX is an array framework for machine learning on Apple silicon. It can defer calculations until the program actually needs their results.',
   'Build an array expression and observe the point where an evaluation request is made.',
   'Use result|Now|Later',
   'Create arrays|Form expression|Request evaluation|Read value',
@@ -89,7 +89,7 @@ path(
 option(
   'ONNX Runtime',
   'Route an exported AI graph to an available execution provider',
-  'ONNX Runtime partitions supported graph operations among enabled execution providers.',
+  'ONNX Runtime runs trained machine learning models and assigns supported operations to available hardware such as a CPU or graphics processor.',
   'Allow a CPU fallback for operations unsupported by a preferred provider.',
   'Preferred provider|Available|Absent',
   'Operator|Supported|Unsupported',
@@ -99,7 +99,7 @@ option(
 path(
   'Core ML Tools',
   'Convert a trained model for use in an Apple app',
-  'Core ML Tools supports converting and optimizing models for Core ML deployment.',
+  'Core ML Tools converts and optimizes trained models for Apple devices so an app can load them with Core ML.',
   'Compare conversion success with a conversion blocked by an unsupported operation.',
   'Graph|Compatible|Unsupported op',
   'Inspect inputs|Convert|Compare predictions|Package model',
@@ -109,7 +109,7 @@ path(
 path(
   'TensorRT',
   'Optimize an inference engine for a target NVIDIA GPU',
-  'TensorRT builds optimized inference engines for supported NVIDIA hardware.',
+  'TensorRT optimizes a trained model for an NVIDIA processor and builds a runtime engine to produce predictions efficiently.',
   'Compare fixed input shapes with a bounded dynamic shape profile.',
   'Input|Fixed|Dynamic',
   'Import graph|Specify shape|Build engine|Validate output',
@@ -144,14 +144,14 @@ function grid(label) {
 add(
   'CUDA',
   'Split a compute job into blocks of NVIDIA GPU threads',
-  'CUDA organizes kernel invocations into grids of thread blocks.',
+  'CUDA lets programs divide large calculations into many parallel tasks that run on an NVIDIA graphics processor.',
   'Round a one-dimensional launch up to whole blocks and bound each index.',
   grid('CUDA blocks'),
 );
 add(
   'Vulkan Compute',
   'Dispatch parallel workgroups without drawing a frame',
-  'A Vulkan compute pipeline dispatches workgroups of shader invocations.',
+  'Vulkan compute runs groups of small programs in parallel on the GPU to process data such as pixels or arrays.',
   'Choose a local size and calculate workgroup count for a one-dimensional buffer.',
   grid('Shader workgroups'),
 );
@@ -168,7 +168,7 @@ option(
 add(
   'Mixed Precision Inference',
   'Use higher precision only for sensitive layers',
-  'Mixed precision combines different representations within a computation.',
+  'Mixed-precision inference uses fewer bits for some calculations and more for sensitive ones, balancing memory use, speed and accuracy.',
   'Blend 16-bit and 32-bit storage across the chosen share of weights.',
   compare(
     'Ideal storage',
@@ -187,7 +187,7 @@ add(
 add(
   'FP16 / BF16 / INT8 / INT4',
   'Compare model size at four common number formats',
-  'FP16 and BF16 allocate exponent and precision differently, while integer formats use discrete quantized values.',
+  'These are compact ways to store a model’s numbers. FP16 and BF16 trade precision for range differently, while INT8 and INT4 use fewer bits to reduce memory use.',
   'Compare ideal packed payloads for one or more identical weight sets, excluding scale metadata.',
   compare(
     'Numeric formats',
@@ -250,7 +250,7 @@ add(
 add(
   'LoRA / QLoRA',
   'Tune a small adapter while the base weights stay frozen',
-  'LoRA trains low-rank updates and QLoRA uses a quantized frozen base during adapter training.',
+  'LoRA adapts a model by training small sets of additional weights while keeping the original weights fixed. QLoRA stores the original model at lower precision to save memory.',
   'Compare a 512 square weight matrix and two 16-bit adapter factors with ideal packed storage.',
   compare(
     'Frozen 512 × 512',
@@ -269,7 +269,7 @@ add(
 add(
   'CPU Offloading',
   'Move some model weights out of graphics memory',
-  'Offloading moves part of a workload to CPU memory and computation.',
+  'CPU offloading moves some work or model data away from the graphics processor to free graphics memory, often at a cost in speed.',
   'Split equal-sized layers across host and device before budgeting transfer cost.',
   compare(
     'Weight placement',

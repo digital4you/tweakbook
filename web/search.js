@@ -1,3 +1,4 @@
+import { clarify, combine } from './intents.js';
 export const normalize = (s) =>
   s
     .toLowerCase()
@@ -101,6 +102,15 @@ for (const group of [
   'write writing written writes',
   'word words wording',
   'repeat repeated repeating repeats',
+  'tap tapped taps tapping',
+  'wiggle wiggles wobble wobbles wiggling jiggle',
+  'card cards',
+  'appear arrive arrival arriving arrives enters',
+  'push pushes pushed pushing',
+  'human natural naturally lifelike',
+  'cancel cancels cancelled canceled cancellation cancelling',
+  'debounce debouncing debounced',
+  'sound sounds noise noises',
   'important importance',
   'scroll scrolling scrolled scrolls',
   'equal equally same',
@@ -145,7 +155,7 @@ function near(word, other) {
 // mention in a check or a resource title should carry much less weight.
 const titleWeight = 9,
   tagWeight = 6;
-export function createSearch({ concepts, disciplines, resources, sheets }) {
+export function createSearch({ concepts, disciplines, resources, sheets }, model) {
   const tools = new Map(resources.map((r) => [normalize(r.title).replaceAll(' ', ''), r]));
   const library = new Map(resources.map((r) => [r.id, r.title]));
   const names = new Map(),
@@ -172,6 +182,12 @@ export function createSearch({ concepts, disciplines, resources, sheets }) {
     add(c, [title, ...aliases].join(' '), titleWeight);
     add(c, c.description, 8);
     add(c, c.query, 8);
+    if (c.discovery) {
+      add(c, c.discovery.phrases.slice(1).join(' '), 5);
+      add(c, c.discovery.traits, 5);
+      add(c, c.discovery.uses, 4);
+      add(c, c.discovery.problem, 5);
+    }
     add(c, c.tags, tagWeight);
     add(
       c,
@@ -186,11 +202,15 @@ export function createSearch({ concepts, disciplines, resources, sheets }) {
   function lookup(word) {
     if (postings.has(word)) return postings.get(word);
     if (word.length < 5 || word.length > 30) return;
+    for (const [candidate, root] of forms)
+      if (titleWords.has(root) && near(word, candidate)) return postings.get(root);
     for (const candidate of titleWords) if (near(word, candidate)) return postings.get(candidate);
   }
-  return (source, query) => {
+  function rank(source, query, facet = '', part = false) {
     const words = terms(query).slice(0, 32);
     const tool = tools.get(query.replaceAll(' ', ''));
+    const natural = !!source[0]?.area && !tool && query.includes(' ') && words.length > 0;
+    const similarity = natural && model?.(query);
     const hits = new Map();
     for (const word of words) {
       const matches = lookup(word);
@@ -220,24 +240,62 @@ export function createSearch({ concepts, disciplines, resources, sheets }) {
       } else if (phrase === query || (alternative && alternative === query)) priority = 3;
       else if (title.startsWith(query) || aliases.some((a) => a.startsWith(query))) priority = 2;
       else if (title.includes(' ' + query)) priority = 1;
-      else if (!hit || hit.count < minimum || (!hit.strong && hit.count < words.length)) continue;
+      const cosine = similarity ? similarity.get(item) || 0 : 0;
+      const relevant = hit && hit.count >= minimum && (hit.strong || hit.count === words.length);
+      if (!priority && !relevant && cosine < (hit?.count >= 1 ? 0.37 : 0.49)) continue;
       let score = hit ? hit.score * (1 + hit.count / words.length) + hit.strong * 5 : 0;
+      if (similarity) score = score * 0.55 + Math.max(0, cosine - 0.2) * 226;
       if (phrase.includes(query) || alternative.includes(query)) score += 20;
-      ranked.push({ item, score, hit, priority });
+      ranked.push({ item, score, hit, priority, cosine });
     }
     // Keep curated order among matching title prefixes. A single letter
     // shouldn't push a visible preview out of the first page of results.
     ranked.sort((a, b) => b.priority - a.priority || (a.priority ? 0 : b.score - a.score));
     const best = ranked[0];
+    const literal = best?.priority >= 3;
+    if (natural && !literal && !part) {
+      const sounds = source.filter((c) => c.topic === 'Sound effects' && words.includes(names.get(c).title));
+      if (sounds.length > 1 && sounds.length === words.length)
+        return { items: sounds, previews: sounds.slice(0, 3), match: null };
+      const broad = clarify(query, source, facet);
+      if (broad) return broad;
+    }
     const describe =
       best?.item.area &&
       !tool &&
       (best.priority === 3 ||
-        (best.priority === 0 && best.hit.strong && best.hit.count >= Math.max(2, words.length * 0.5)));
+        (best.priority === 0 &&
+          (best.cosine >= 0.45 || (best.hit?.strong && best.hit.count >= Math.max(2, words.length * 0.5)))));
     const cutoff = describe ? best.score * 0.43 : 0;
-    return {
-      items: ranked.filter((r) => r.score >= cutoff).map((r) => r.item),
-      match: describe ? best.item : null,
-    };
+    const items = ranked.filter((r) => r.priority || r.score >= cutoff).map((r) => r.item);
+    if (part)
+      return literal ||
+        best?.cosine > 0.51 ||
+        (best?.hit?.strong && best.hit.count >= Math.max(1, words.length * 0.66))
+        ? best.item
+        : null;
+    if (!literal && natural) {
+      const combination = combine(source, query, names, (s) => rank(source, s, '', true));
+      if (combination.length)
+        return {
+          items: [...new Set([...combination, ...items])],
+          combination,
+          previews: combination.slice(0, 3),
+          match: null,
+        };
+    }
+    const plausible = natural && best?.priority === 0;
+    let previews = best?.priority === 3 ? [best.item] : [];
+    if (plausible) {
+      const related = best.item.discovery?.compare || [];
+      previews = items
+        .filter((c) => c === best.item || c.area === best.item.area || related.includes(c.id))
+        .slice(0, 3);
+    }
+    return { items, match: describe ? best.item : null, previews };
+  }
+  rank.useModel = (next) => {
+    model = next;
   };
+  return rank;
 }

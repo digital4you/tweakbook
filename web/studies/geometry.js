@@ -33,7 +33,7 @@ for (const [name, def, act, key, fn] of [
   ],
   [
     'Superellipsoid',
-    'Signed powers morph a rounded volume toward boxlike faces.',
+    'A superellipsoid is a 3D shape whose curvature can be varied continuously, from a rounded ball toward a box or a pinched form.',
     'Tune the exponent on both longitude and latitude.',
     'Shape exponent',
     (u, v, k) => [
@@ -72,14 +72,14 @@ for (const [name, def, act, key, fn] of [
   ],
   [
     'Möbius strip',
-    'A single half twist joins a band into a one-sided surface.',
+    'A Möbius strip is a band joined after a half twist. Following its surface brings you to what appears to be the other side without crossing an edge.',
     'Join the ends after reversing the transverse coordinate.',
     'Band width factor',
     (u, v, k) => ring(u, 54 + v * 23 * k * cos(u / 2), v * 23 * k * sin(u / 2)),
   ],
   [
     'Hyperbolic paraboloid',
-    'Two perpendicular directions curve in opposite senses.',
+    'A hyperbolic paraboloid is a saddle surface. It curves upward along one direction and downward along the perpendicular direction.',
     'Raise one pair of edges while lowering the other.',
     'Saddle depth',
     (u, v, k) => {
@@ -89,14 +89,14 @@ for (const [name, def, act, key, fn] of [
   ],
   [
     'Elliptic paraboloid',
-    'Quadratic cross sections form a bowl around an axis.',
+    'An elliptic paraboloid is a bowl-shaped surface whose horizontal slices are ellipses. Changing their proportions stretches the bowl.',
     'Set bowl depth and inspect the widening rings.',
     'Bowl depth',
     (u, v, k) => ring(u, (v + 1) * 34, 61 * k * ((v + 1) ** 2 / 4 - 0.5)),
   ],
   [
     'One-sheet hyperboloid',
-    'Circular slices widen smoothly away from the waist.',
+    'A one-sheet hyperboloid is a connected surface with a narrow waist that widens above and below, like a cooling tower.',
     'Control the flare of the straight-sided generators.',
     'Flare factor',
     (u, v, k) => ring(u, 39 * sqrt(1 + (v * k) ** 2), 42 * v),
@@ -136,55 +136,55 @@ const transform = series(
 for (const [name, def, act, fn] of [
   [
     'Translation',
-    'A shared displacement moves every vertex equally.',
+    'Translation moves every point of an object by the same distance in the same direction. The object changes position while keeping its shape and orientation.',
     'Move the entire mesh along the x axis.',
     ([x, y, z], a) => [x + a * 65, y, z],
   ],
   [
     'Uniform scaling',
-    'One multiplier preserves all proportions.',
+    'Uniform scaling multiplies every dimension by the same factor, changing the size of a model while keeping its proportions.',
     'Scale every axis about the local origin.',
     (v, a) => v.map((x) => x * (1 + a * 0.45)),
   ],
   [
     'Non-uniform scaling',
-    'Independent axis factors change proportions.',
+    'Non-uniform scaling resizes each axis independently so a model can become taller, wider or flatter without changing all dimensions together.',
     'Change width while leaving height and depth fixed.',
     ([x, y, z], a) => [x * (1 + a * 0.8), y, z],
   ],
   [
     'Shear transform',
-    'A coordinate shifts in proportion to another coordinate.',
+    'A shear slides each row or layer by an amount that depends on its position. A rectangle can lean into a parallelogram.',
     'Offset the top and bottom in opposite horizontal directions.',
     ([x, y, z], a) => [x + y * a, y, z],
   ],
   [
     'Yaw rotation',
-    'A turn about the up axis changes heading.',
+    'Yaw rotates an object around its vertical axis, changing the direction it faces as it turns left or right.',
     'Rotate around the vertical axis with the center fixed.',
     ([x, y, z], a) => [x * cos(a) + z * sin(a), y, z * cos(a) - x * sin(a)],
   ],
   [
     'Pitch rotation',
-    'Turning around the lateral axis tips the object.',
+    'Pitch turns an object around its side-to-side axis. The front tips up or down as the angle changes.',
     'Tip the mesh around its local x axis.',
     ([x, y, z], a) => [x, y * cos(a) - z * sin(a), z * cos(a) + y * sin(a)],
   ],
   [
     'Roll rotation',
-    'Turning about the forward axis tilts the horizon.',
+    'Roll rotates an object around its forward axis. Rolling a camera tilts the horizon while keeping it aimed in the same direction.',
     'Rotate the face about its central z axis.',
     ([x, y, z], a) => [x * cos(a) - y * sin(a), y * cos(a) + x * sin(a), z],
   ],
   [
     'Pivot rotation',
-    'An off-center pivot gives the center an orbital path.',
+    'Pivot rotation turns an object around a chosen point. Moving that point away from the center makes the object swing around it like a door on a hinge.',
     'Anchor one edge and swing the mesh around it.',
     ([x, y, z], a) => [(x + 41) * cos(a) + z * sin(a) - 41, y, z * cos(a) - (x + 41) * sin(a)],
   ],
   [
     'Taper deformation',
-    'A height-dependent scale narrows one end.',
+    'Tapering changes a model’s width gradually along its height, turning a straight cylinder into a narrowing shape.',
     'Reduce the upper cross section and expand the base.',
     ([x, y, z], a) => [x * (1 + (y * a) / 46), y, z * (1 + (y * a) / 46)],
   ],

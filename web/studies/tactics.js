@@ -8,14 +8,14 @@ const grid = series(
 for (const [title, definition, apply, key, hit] of [
   [
     'Manhattan distance',
-    'A four-way grid counts horizontal and vertical steps separately.',
+    'Manhattan distance adds the horizontal and vertical gaps between two points to count steps on a grid without diagonal movement.',
     'Highlight every tile reachable with orthogonal steps.',
     'Steps',
     (x, y, r) => abs(x) + abs(y) <= r,
   ],
   [
     'Chebyshev distance',
-    'Equal-cost diagonal and orthogonal steps produce a square neighborhood.',
+    'Chebyshev distance counts the fewest grid moves when diagonal and straight steps cost the same. It is the larger of the horizontal and vertical gaps.',
     'Allow diagonal moves for one point and highlight reachable cells.',
     'Steps',
     (x, y, r) => max(abs(x), abs(y)) <= r,
@@ -29,7 +29,7 @@ for (const [title, definition, apply, key, hit] of [
   ],
   [
     'Octile distance',
-    'Diagonal steps cost the square root of two on an eight-way grid.',
+    'Octile distance estimates the shortest route on an eight-direction grid. It uses diagonal steps costing about 1.41 units, then straight steps costing one.',
     'Price diagonals by length and show legal stops within budget.',
     'Budget',
     (x, y, r) => max(abs(x), abs(y)) + 0.41421356 * min(abs(x), abs(y)) <= r,
@@ -57,7 +57,7 @@ for (const [title, definition, apply, key, hit] of [
   ],
   [
     'Cross blast',
-    'An explosion can travel down four orthogonal lanes.',
+    'A cross blast spreads from its center in four directions along grid rows and columns. Diagonal tiles stay outside the blast.',
     'Draw four arms of equal length that exclude diagonal cells.',
     'Arm length',
     (x, y, r) => (!x || !y) && abs(x + y) <= r,
@@ -178,7 +178,7 @@ for (const [title, definition, apply, key, measure, unit, rule] of [
   ],
   [
     'Ability cooldown',
-    'A reuse interval spaces out repeated activations.',
+    'An ability cooldown is the wait after using an action before it becomes available again. A timer helps the player plan the next use.',
     'Cast at the first opportunity and show the turns left before each recast.',
     'Cooldown',
     'Turns left',

@@ -75,7 +75,7 @@ add(
 option(
   'Semantic Memory',
   'Remember facts independently of when they were learned',
-  'Semantic memory stores general knowledge and relationships.',
+  'Semantic memory keeps reusable facts and relationships, such as which project belongs to which client, across different tasks.',
   'Query a small fact table by entity and relation.',
   'Entity|Paris|Rome',
   'Relation|Country|River',
@@ -316,7 +316,7 @@ path(
 path(
   'Learning from Demonstrations (LfD)',
   'Learn a control policy by watching an expert',
-  'LfD uses expert trajectories as evidence for a policy or objective.',
+  'Learning from demonstrations uses examples of an expert performing a task to teach a system which actions to take in similar situations.',
   'Infer the direction to move from demonstrated corrections on each side of a goal.',
   'Position|Left of goal|Right of goal',
   'Observe expert moving right|Learn correction|Move right',

@@ -10,7 +10,9 @@ const entry = (c) =>
   ': ' +
   c.description +
   (c.aliases?.length ? ' (' + c.aliases.join(', ') + ')' : '') +
-  (c.query ? ' · ' + c.query : '');
+  (c.query ? ' · ' + c.query : '') +
+  ' · ' +
+  c.definition;
 const disciplineLink = (area, name) => `[${name}](${origin}${areaPath(area)}index.md)`;
 
 function control(field) {
@@ -51,6 +53,12 @@ function conceptPage(c, areaName, siblings, resources, byId) {
       c.simulation &&
         'This interactive simulation uses sample data. Results illustrate the concept and do not measure a live system.',
       c.aliases?.length && 'Also called ' + c.aliases.join(' or ') + '.',
+      '## Find it in plain language',
+      list(c.discovery.phrases.filter((phrase) => phrase !== c.description && phrase !== c.check)),
+      c.discovery.traits !== c.definition && 'What to notice · ' + c.discovery.traits,
+      'Where to use it · ' + c.discovery.uses,
+      c.discovery.problem !== c.check && 'Problem to check · ' + c.discovery.problem,
+      'Compare with ' + c.discovery.compare.map((id) => conceptLink(byId.get(id))).join(', '),
       '## Example prompt',
       '```text\n' + examplePrompt(c, initial(c.id)) + '\n```',
       '## Settings',

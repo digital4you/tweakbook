@@ -113,12 +113,13 @@ function reading(data, area, item) {
   return `<div class="trail">${home} / ${link(areaPath(area), name)}</div>
     <h1>${escape(item.title)}</h1><p>${escape(item.definition)}</p>
     ${item.aliases ? '<p>Also called ' + escape(item.aliases.join(' or ')) + '</p>' : ''}
+    <h2>Example request</h2><p>${escape(item.description)}</p>
     <h2>Example prompt</h2><p>${escape(example)}</p><ul>${fields}</ul>
     <h2>Check the result</h2><p>${escape(item.check)}</p>
     ${related.length ? '<h2>Related concepts</h2><div class="directory">' + links(related) + '</div>' : ''}`;
 }
 
-export function publish(root, data, { script, css, license, favicon }) {
+export function publish(root, data, { script, css, license, favicon, model }) {
   const out = join(root, '_site');
   const write = (path, content) => {
     const file = join(out, path);
@@ -131,7 +132,7 @@ export function publish(root, data, { script, css, license, favicon }) {
     write(path, content);
     return path;
   }
-  const js = asset('js', script),
+  const js = asset('js', 'window.searchAsset="' + asset('bin', model) + '";' + script),
     style = asset('css', css);
   write('favicon.svg', favicon);
   publishMarkdown(write, data);

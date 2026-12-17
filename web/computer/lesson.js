@@ -17,6 +17,7 @@ import {
   ink,
 } from '../labs/core.js';
 import { btn, drag } from '../live/kit.js';
+import { illustrate } from './scenes/index.js';
 export { range as R, pick as P, seq, clamp, white, muted, mint, gold, pink, blue, lilac, ink };
 export const pct = (name, start = 60) => range(name, 0, 100, start, '%', 5);
 export const ms = (name, start = 100, max = 500, step = 10) => range(name, 0, max, start, 'ms', step);
@@ -30,7 +31,7 @@ export function experiment(fields, check, tip, paint, point, actions = [], custo
 function mount(u, model) {
   const { one, values, set, view, act, say, c, esc } = u;
   const { point, actions, custom } = model;
-  const buttons = actions.map(([label], i) => btn(i, esc(label))).join('');
+  const buttons = actions.map((_, i) => btn(i, '')).join('');
   view(
     model.tip,
     '<canvas width="1050" height="475" role="img" aria-label="' +
@@ -40,7 +41,14 @@ function mount(u, model) {
       '<div class="practice-space"></div>',
   );
   const el = one('canvas');
-  const draw = () => say(render(el, c, window.tweakbook.disciplines[c.area][2], values));
+  const controls = actions.map((_, i) => one('[data-act="' + i + '"]'));
+  const draw = () => {
+    say(render(el, c, window.tweakbook.disciplines[c.area][2], values));
+    controls.forEach((button, i) => {
+      const label = actions[i][0];
+      button.textContent = typeof label === 'function' ? label(...values) : label;
+    });
+  };
   function change(next) {
     next?.forEach((v, i) => {
       if (v != null) set(i, v);
@@ -83,6 +91,7 @@ export function section(area, topic) {
     const aliases = base === title ? [] : [base, title.slice(base.length + 2, -1)];
     const id = slug(base.normalize('NFD').replace(/\p{M}/gu, ''));
     if (!id || labs.has(id)) throw Error('Invalid computer lesson ' + id);
+    if (!model.paint) illustrate(id, model);
     const { fields, check, paint } = model;
     labs.set(id, {
       fields,
@@ -117,8 +126,7 @@ export function line(g, x, y, w, frac, color) {
   g.r(x, y, w, 11, '#293552', 6);
   if (frac > 0) g.r(x, y, Math.max(1, w * clamp(frac)), 11, g.grad(x, y, x + w, y, color + '99', color), 6);
 }
-// Four explicit outcomes for independent switches. A learner can try either
-// change directly on the diagram or via the named settings below it.
+// Discrete scenarios share a state table, while each lesson draws its own subject.
 export function cases(name, left, right, outcomes, check) {
   const fields = [left, right].map((s) => {
     const [label, a, b] = s.split('|');
@@ -129,33 +137,21 @@ export function cases(name, left, right, outcomes, check) {
   const model = experiment(
     fields,
     check,
-    'Select either input in the diagram to try its other value.',
-    (g, a, b) => {
-      const label = labels[a * 2 + b];
-      banner(g, name, 'Local example', lilac);
-      const cols = [blue, lilac];
-      fields.forEach((f, i) => {
-        const x = 109 + 202 * i;
-        g.txt(f.name, x, 52, muted, 13);
-        g.box(x, 83, fmt(f, i ? b : a), cols[i], 174, 36);
-        g.p(
-          [
-            [x, 102],
-            [x, 116],
-            [210, 116],
-            [210, 128],
-          ],
-          cols[i],
-          1.6,
-        );
-        g.d(x, 116, 3.5, cols[i]);
-      });
-      g.box(210, 147, label, mint, 356, 38);
-      return name + ' · ' + fmt(fields[0], a) + ' + ' + fmt(fields[1], b) + ' → ' + label + '.';
-    },
-    (x, y, a, b) => (x < 210 ? [1 - a, b] : [a, 1 - b]),
-    [['Try opposite settings', (a, b) => [1 - a, 1 - b]]],
+    'Change ' +
+      fields[0].name.toLowerCase() +
+      ' or ' +
+      fields[1].name.toLowerCase() +
+      ' to see what changes.',
+    null,
+    null,
+    switchActions(fields),
   );
   model.outcome = (a, b) => labels[a * 2 + b];
   return model;
+}
+export function switchActions(fields) {
+  return fields.map((field, i) => [
+    (...values) => field.name + ' → ' + fmt(field, 1 - values[i]),
+    (...values) => values.map((v, j) => (j === i ? 1 - v : v)),
+  ]);
 }

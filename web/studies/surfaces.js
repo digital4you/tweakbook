@@ -23,25 +23,25 @@ const gradient = series(
 for (const [name, def, act, build] of [
   [
     'Linear gradient',
-    'Color varies along a straight axis.',
+    'A linear gradient changes color along a straight line. The angle sets its direction and the color stops set where each color appears.',
     'Point the gradient toward the focal edge.',
     (c, x, y) => c.createLinearGradient(-x, -y, x, y),
   ],
   [
     'Radial gradient',
-    'Colors spread outward from a center.',
+    'A radial gradient changes color with distance from a center point, creating effects such as a soft glow or a spotlight.',
     'Move the glow center off axis and inspect the falloff.',
     (c, x, y) => c.createRadialGradient(x * 0.55, y * 0.55, 0, x * 0.55, y * 0.55, 172),
   ],
   [
     'Conic gradient',
-    'Angular position around a point selects the color.',
+    'A conic gradient changes color as you turn around a center point, producing sweeps like a color wheel or a circular progress indicator.',
     'Rotate the color wheel to place the seam deliberately.',
     (c, x, y, a) => c.createConicGradient(a, 0, 0),
   ],
   [
     'Hard color stops',
-    'Two colors sharing a stop form a crisp division.',
+    'Hard color stops put two gradient colors at the same position, creating a crisp boundary instead of a blended transition.',
     'Repeat a stop position to cut a sharp diagonal boundary.',
     (c, x, y) => c.createLinearGradient(-x, -y, x, y),
   ],
@@ -110,14 +110,14 @@ const border = series(
 for (const [name, def, act, field, draw] of [
   [
     'Corner radius',
-    'A circular arc can soften the meeting of two edges.',
+    'Corner radius controls the size of the arc joining two edges. Increasing it turns square corners into softer curves.',
     'Tune the rounding without changing the outer rectangle.',
     'Radius',
     (g, a, f) => g.r(106, 42, 208, 106, f, a),
   ],
   [
     'Chamfer',
-    'A straight cut replaces a corner.',
+    'A chamfer replaces a sharp corner with a short straight edge. Increasing the cut creates a more pronounced angled corner.',
     'Clip each corner at equal horizontal and vertical distances.',
     'Cut',
     (g, a, f) =>
@@ -138,7 +138,7 @@ for (const [name, def, act, field, draw] of [
   ],
   [
     'Inset border',
-    'An inner outline can preserve the external bounds.',
+    'An inset border draws a line inside an element’s existing edge so the outline can change without enlarging the box.',
     'Place the stroke entirely inside the surface.',
     'Inset',
     (g, a, f) => {
@@ -200,7 +200,7 @@ const paletteLab = series(
 for (const [title, def, act, map] of [
   [
     'Triadic palette',
-    'Three evenly separated hues form a triangle on the wheel.',
+    'A triadic palette uses three colors spaced 120 degrees apart on the color wheel. Each hue can play a distinct role in the design.',
     'Reserve one hue for emphasis.',
     (i) => i * 120,
   ],
@@ -212,19 +212,19 @@ for (const [title, def, act, map] of [
   ],
   [
     'Split complementary palette',
-    'Two hues flank the complement of the base.',
+    'A split-complementary palette pairs one base hue with the two neighbors of its opposite color, giving two contrasting accents.',
     'Choose accents thirty degrees either side of the opposite hue.',
     (i) => [0, 150, 210][i],
   ],
   [
     'Tetradic rectangle',
-    'Two complementary pairs form an unequal rectangle.',
+    'A tetradic rectangle uses two pairs of opposite colors. The gap between pairs determines which hues appear together in the palette.',
     'Keep one pair dominant and use the second sparingly.',
     (i) => [0, 55, 180, 235][i],
   ],
   [
     'Monochromatic palette',
-    'One hue can separate roles through lightness.',
+    'A monochromatic palette uses lighter, darker and less saturated versions of one hue to separate elements while retaining a consistent color family.',
     'Build a tonal ramp while holding hue and saturation fixed.',
     () => 0,
   ],
@@ -272,7 +272,7 @@ const shape = series(
 for (const [name, def, act, draw] of [
   [
     'Regular polygon',
-    'Equal angular steps give a shape equal sides.',
+    'A regular polygon has equal sides and equal corner angles. Placing points at equal intervals around a circle and joining them creates one.',
     'Place each vertex on a common radius.',
     (g, n, s) =>
       g.p(

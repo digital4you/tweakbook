@@ -36,7 +36,7 @@ function sector(g, x, y, r, start, end, f) {
 const plots = [
   [
     'Line chart',
-    'A connected path emphasizes change along an ordered axis.',
+    'A line chart connects measurements in order, often over time, so the direction and pace of change are easy to follow.',
     'Connect successive observations in time order. Leave gaps for missing periods.',
     (g, a, p) => {
       g.p(p, blue, 3);
@@ -54,7 +54,7 @@ const plots = [
   ],
   [
     'Lollipop chart',
-    'A thin stem links each marked value to the baseline.',
+    'A lollipop chart marks each value with a dot and connects it to a baseline with a thin line, making comparisons possible with less filled area.',
     'Compare categories using equal-sized heads on thin stems.',
     (g, a, p) =>
       p.forEach(([x, y], i) => {
@@ -98,7 +98,7 @@ const plots = [
   ],
   [
     'Donut chart',
-    'A hollow circular partition leaves room for a total.',
+    'A donut chart divides a ring into slices that show shares of a whole. Its empty center can show the total.',
     'Show the total in the center with a consistent color for each part.',
     (g, a) => {
       plots[5][3](g, a);
@@ -154,7 +154,7 @@ const plots = [
   ],
   [
     'Waterfall chart',
-    'Floating bars connect consecutive increases and decreases.',
+    'A waterfall chart uses successive bars for gains and losses so readers can trace how an initial amount became the final total.',
     'Start every change at the previous total and distinguish losses by color.',
     (g, a, p) =>
       p.forEach(([x, y], i) => {
@@ -214,7 +214,7 @@ const sum = (a) => a.reduce((u, v) => u + v, 0),
 for (const [title, definition, action, fn] of [
   [
     'Arithmetic mean',
-    'An equal share of the total defines the arithmetic average.',
+    'The arithmetic mean is the sum of the values divided by their count. It shows what each would receive if the total were shared equally.',
     'Add the readings and divide by their count.',
     mean,
   ],
@@ -238,7 +238,7 @@ for (const [title, definition, action, fn] of [
   ],
   [
     'Standard deviation',
-    'The square root of variance restores the original units.',
+    'Standard deviation measures how spread out values are around their mean. A larger value means more variation, expressed in the same units as the data.',
     'Report population standard deviation beside the arithmetic mean.',
     (a) => Math.sqrt(variance(a)),
   ],
@@ -280,7 +280,7 @@ for (const [title, definition, action, fn] of [
   ],
   [
     'Trimmed mean',
-    'Removing equal counts from both tails limits extreme influence.',
+    'A trimmed mean removes an equal fraction of the highest and lowest values before averaging, reducing the influence of extremes.',
     'Drop one lowest and one highest observation before averaging.',
     (a) => mean([...a].sort((x, y) => x - y).slice(1, -1)),
   ],

@@ -1,0 +1,141 @@
+# Authored discovery evaluation. Each line lists acceptable subjects, then independent requests.
+# A slash means alternatives for one intent. Spaces separate required intents.
+[symptom]
+layout-shift|the text gets pushed down as pictures come in|the page jumps when images load|my buy link slips away under my finger while the banner is coming in
+tracking|the letters are too far apart|the capitals in our wordmark are crowded along the entire line|open up the spaces across my headline
+kerning|AV have a strange hole between them|the T and o are nearly touching|fix just that pair of characters in the logo
+leading|rows of body copy are colliding vertically|make room between baselines|the tops of the letters touch the row above
+tabular-figures|the amounts wiggle as the prices tick up|my stopwatch digits keep shifting horizontally|keep currency columns straight as numbers update
+line-length|I lose my place reading across the entire monitor|our article has eighty five characters in each row|limit how wide the prose goes
+text-contrast|the gray type disappears against white|I cannot read the caption on this photo|is there enough contrast to read the label
+negative-space/spacing-scale|the whole website feels packed|my panels need room to breathe|put some air around the main picture
+gestalt-proximity|the label looks attached to the wrong input|group matching controls by putting them close|which caption belongs to which image
+visual-hierarchy/information-hierarchy|nothing tells me what to read first|all the details compete with my title|help people scan the most important thing first
+touch-target|people with big thumbs hit adjacent icons|this icon is nearly impossible to tap|can I enlarge the clickable area without enlarging the symbol
+visible-focus|I lose the selection when I tab through the page|give keyboard users a visible outline|which link will enter activate
+keyboard-navigation|can I finish checkout using just keys|let me operate the site without touching my mouse|tab through the dialog in sensible order
+layout-shift|content jumps around while fetching photos|reserve image height to stop the article moving|a late advertisement shoves my paragraph down
+skeleton-loading|blank blocks where the feed will be|placeholder cards while data arrives|show a ghost version of the finished list
+optimistic-ui|check the heart before the server replies|show saved instantly and undo if posting fails|the like count should rise immediately
+progressive-disclosure|hide uncommon settings until requested|beginners get lost in all these options|show simple choices first and details later
+debouncing|stop sending a request with every letter|wait until typing pauses to search|only validate after the last keystroke
+throttling|my scroll handler fires too often|limit updates while dragging the slider|run the listener at most ten times per second
+idempotency|two clicks charged my card twice|replaying an order creates duplicates|do not create two bookings when the request retries
+backpressure|the producer keeps flooding the slow consumer|incoming data outruns my writer|pause sending when the buffer is full
+race-condition|the final answer depends on which request wins|simultaneous writes lose an edit|an old network response replaces my newer one
+coyote-time|jump after leaving a ledge|the hero falls when I press jump barely too late|allow a leap after stepping off a platform
+input-buffering|jump right before landing|remember the jump key if pressed just before touching ground|store the attack I pressed before the combo ends
+hitstop|freeze for a couple of frames when my punch connects|pause the game for an instant on a heavy blow|brief impact freeze when a sword lands
+frequency-masking|I cannot hear the bass over the kick|instruments cover each other in the same frequencies|two sounds occupy the same band
+sidechain-ducking|turn music down whenever the presenter speaks|make room for the kick by dipping the bass|lower the background during dialogue
+phase-cancellation|the bass disappears when I sum to mono|flip a waveform to silence the other|two opposing signals cancel each other
+invincibility-frames|give me a moment of safety after taking damage|let a dodge pass through an attack|stop enemy contact draining my health in one go
+source-grounding/evidence-links|the assistant is inventing facts|show the source behind each claim|tie the answer back to the supplied files
+[synonym]
+minimum-jerk-trajectories/cursor-trajectory-planning|make the mouse move like a human|guide a cursor naturally to its destination|avoid robotic starts and stops on pointer paths
+cursor-trajectory-planning|steer the mouse around a menu on the way to save|draw the route the pointer should take between two buttons|plan a cursor path avoiding hover zones
+staggered-motion/cascade-entrance|I want each card to arrive a split second later than the previous one|bring the rows onto the screen one after another|space out each entrance in a list
+button-wiggle|a button that wiggles a little when I tap it|shake a control sideways on an invalid click|brief horizontal wobble on press
+spring-motion|give the menu a soft elastic return|let the tab bounce past its destination and settle|like a physical spring pulling the card back
+squash-and-stretch|make the ball flatten on impact and elongate in flight|compress the mascot as it lands|cartoon rubber deformation when jumping
+ripple-effect|a circle expands from my fingertip|rings radiating from where I click|ink spreading inside a pressed button
+parallax-scrolling|foreground moves faster than background when scrolling|fake depth with layers moving at different speeds|mountains drift slower than nearby grass
+scroll-linked-motion|tie animation progress to scrolling|use scroll position to reveal the illustration|scrub a sequence by moving down the page
+shared-element-transition|thumbnail flies into the expanded view|the same picture should move between pages|keep the card continuous when opening details
+reduced-motion|stop movement for motion sensitive readers|respect the setting that disables animations|minimize animation for people who get dizzy
+anticipation|wind up before the punch|have a character crouch before a leap|hint at the next big movement with a smaller one
+follow-through|hair keeps swinging after the head stops|the scarf should keep moving after the turn|trailing parts settle a beat later
+ease-in-and-out/easing-curve|slow at each end with a quick middle|accelerate smoothly and then brake|make the transition start and end gently
+depth-of-field/bokeh|blur everything behind my subject|only the face in focus in a portrait|fuzzy background with a sharp foreground
+rule-of-thirds|put the subject on an intersection of a nine part grid|frame a portrait off center by a third|place the horizon one third from the top
+dolly-zoom|stretch the background but keep the actor the same size|zoom out while rolling the camera forward|vertigo effect where the room expands
+camera-pan|turn the camera left without moving its base|look horizontally across a scene|pivot the lens to the right
+match-cut|cut between two objects of the same shape|align the circle across a movie edit|one action flows into a similar shot
+complementary-colors|opposite hues on a color wheel|orange and blue as a pair|find the contrasting hue across the circle
+type-scale|give headings and text a consistent size ratio|create a family of font sizes|how big should each heading level be
+monochromatic-palette|build a palette from one hue|use shades of just purple|all the tints of a single color
+ascii-art|draw photographs using keyboard characters|text symbols arranged into a picture|an image made of punctuation
+halftone|printing dots change size with brightness|a comic book picture made of tiny circles|different sized ink dots for gray shades
+procedural-generation|build different levels from a seed|create a new dungeon each run|generate a map with rules
+fog-of-war|hide unexplored territory|only show enemies my units can see|dark map until the player explores
+jump-arc|show the curve of a platformer leap|plot how far a player can jump|the shape of a jump through the air
+variable-jump-height|hold jump to leap higher|quick tap gives a short hop|height depends on how long the key stays down
+inverse-kinematics|position an arm by pulling the hand|solve the elbow from the hand target|make the joints reach a point
+camera-dead-zone|let the player move within a box before the view follows|camera stays still until the player approaches the edge|stop following tiny player movements
+optical-character-recognition|get editable words from a screenshot|convert a scanned page into text|read letters from an image
+intersection-over-union|compare two overlapping bounding rectangles|what fraction of both boxes is shared|score a predicted box against a labeled object
+approval-gate|ask me before sending the email|wait for confirmation before spending money|require permission before a tool executes
+agent-handoff|pass a conversation to a specialist bot|transfer an unfinished task to another agent|send the context to the next assistant
+agent-tree|see which agent spawned which helper|visualize parent and child agents|show the hierarchy of delegated assistants
+trace-waterfall|view overlapping tool calls on a timeline|show which task took the longest in a trace|inspect timing bars for concurrent spans
+few-shot-prompting|teach the assistant by giving a handful of examples|include worked input output pairs in a prompt|give the model sample responses to imitate
+semantic-search|find related text without exact words|retrieve results by meaning|search using similar ideas instead of keywords
+retrieval-augmented-generation|look up relevant documents before composing an answer|let the chatbot answer from our knowledge base|retrieve company notes to feed the model
+prompt-chaining|pass one model response into the next prompt|split generation into linked instructions|use an outline as the input for a second writing step
+bonk|a goofy hollow hit on the head|cartoon mallet noise|comical wooden knock
+bang|loud sharp explosive hit|sudden noisy blast|a door slamming hard
+whoosh|air rushing past the camera|swipe transition sound|fast object flies by my ear
+boing|a silly bouncing spring sound|cartoon trampoline wobble noise|rubbery bouncing twang
+ding|a little bell when an order is ready|bright notification chime|a short high ringing confirmation
+footstep-surface-detection|different walking noises on gravel and tile|change foot sounds based on the ground|boots switch from wood to grass
+doppler-effect|ambulance pitch changes as it passes|a siren comes closer then recedes|a passing car sounds lower moving away
+spatial-audio/hrtf|hear where the sound came from|put the sound behind my head|tell left from right with headphones
+ambient-soundscapes|build a looping room atmosphere|layers of wind birds and distant traffic|background noises for an outdoor level
+active-voice|put the person doing the action first|change a passive sentence into an active one|make the actor the subject of the sentence
+three-act-structure|divide the plot into setup conflict and resolution|beginning middle and ending of a story|give the script three parts
+scatterplot|show how two measurements correlate|draw one point per observation on two axes|compare price against area as dots
+histogram|count observations in bins|show how often numbers fall in each range|bars for the distribution of ages
+heatmap|show dense areas by color|color cells by intensity|which regions get the most clicks
+logarithmic-scale|plot values many orders of magnitude apart|use equal distances for doubling|compare tiny numbers with millions on one axis
+binary-search|halve a sorted list until I find a value|check the middle then discard one half|look up a number in ordered data quickly
+exponential-backoff|double the wait after each failed request|space out retries progressively|wait longer each time a service fails
+memoization|reuse the result of an expensive function|store answers keyed by arguments|avoid recalculating identical inputs
+circuit-breaker|quit calling a service that keeps failing|temporarily block requests after repeated errors|probe a broken dependency before trying again
+[typo]
+tracking|trackign
+staggered-motion|stagered motion
+glassmorphism|glassmorphsim
+progressive-disclosure|progresive disclosuer
+debouncing|debounicng
+squash-and-stretch|sqaush and strech
+coyote-time|coytoe time
+input-buffering|input bufering
+doppler-effect|dopler effect
+type-scale|type scael
+camera-pan|camrea pan
+kerning|kernign
+spring-motion|sprign motion
+accessibility-tree|accessibilty tree
+layout-shift|layuot shfit
+[vague]
+spring-motion/squash-and-stretch/ripple-effect/microinteractions|I want my button to feel alive when I click it
+spacing-scale/type-scale/negative-space/font-pairing|make my website feel more premium
+spring-motion/easing-curve/ease-in-and-out|make this motion less robotic
+negative-space/visual-hierarchy/spacing-scale|the page is so busy
+bonk/boing|funny game noises
+hitstop/camera-shake/juice/impact-effects|I want attacks to feel punchier
+reverb-zones/convolution-reverb/early-reflections|make the voice sound like it is in a cathedral
+ambient-soundscapes/foley|make my game world sound less empty
+text-contrast/leading/line-length|make this article easier to read
+visual-hierarchy/value-hierarchy/visual-weight|direct the eye
+[compound]
+glassmorphism floating-navigation/sticky-navigation scroll-linked-motion spring-motion|a floating glass navigation bar that shrinks when scrolling and smoothly springs back
+glassmorphism sticky-navigation|pin a frosted translucent menu to the top
+spring-motion ripple-effect|elastic bounce and a circular ripple on click
+staggered-motion/cascade-entrance spring-motion|cards appear in sequence and settle with a spring
+scroll-linked-motion parallax-scrolling|link the animation to scrolling with slower background parallax
+tracking leading|widen letter spacing and increase the space between lines
+kerning tabular-figures|fix the AV pair and align digits with tabular numbers
+skeleton-loading layout-shift|show loading placeholders and prevent page jumps as images arrive
+coyote-time input-buffering|jump just after leaving a ledge or slightly before landing
+hitstop camera-shake|freeze on impact and shake the screen
+squash-and-stretch boing|flatten the ball on landing with a boing sound
+bonk camera-shake|play a bonk and add a camera shake
+whoosh whip-pan|a whip pan with a whoosh
+depth-of-field/bokeh rule-of-thirds|a blurred background and subject on the rule of thirds
+debouncing cancellation|debounce search and cancel previous requests
+agent-tree trace-waterfall|show an agent tree next to a trace waterfall
+approval-gate change-preview|preview the changes then ask for approval
+sidechain-ducking spatial-audio|duck the music during speech and position footsteps in 3D
+optical-character-recognition bounding-box-detection|recognize text in screenshots and draw bounding boxes
+sticky-navigation scroll-linked-motion|a sticky header that gets smaller on scroll
