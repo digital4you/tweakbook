@@ -2,6 +2,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { labs } from './labs/index.js';
+import { slug } from './labs/core.js';
+import { reading } from './reading.mjs';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
 export const disciplines = {
@@ -46,12 +48,7 @@ export const sheets = [
 }));
 
 export const concepts = [];
-export const slug = (text) =>
-  text
-    .toLowerCase()
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/-$/, '');
+export { slug };
 const byId = new Map();
 for (const area of Object.keys(disciplines)) {
   const rows = readFileSync(resolve(root, 'library', area + '.txt'), 'utf8')
@@ -88,6 +85,28 @@ for (const area of Object.keys(disciplines)) {
     concepts.push(item);
     byId.set(id, item);
   });
+}
+for (const [id, { study, fields }] of labs) {
+  if (!study) continue;
+  if (
+    byId.has(id) ||
+    !Object.hasOwn(disciplines, study.area) ||
+    !study.topic ||
+    !study.definition ||
+    !study.apply ||
+    !study.check?.endsWith('?')
+  )
+    throw Error('Invalid or duplicate study ' + id);
+  const item = {
+    ...study,
+    id,
+    tags: fields.map((f) => f.name).join(' '),
+    art: 'study',
+    sheet: 0,
+    resources: [],
+  };
+  concepts.push(item);
+  byId.set(id, item);
 }
 const includesSheets =
   !process.argv.includes('--site') && sheets.every((sheet) => existsSync(resolve(root, sheet.file)));
@@ -233,6 +252,7 @@ export const resources = [
     'Interface effects',
     'activity-indicator',
   ],
+  ...reading,
 ].map(([title, topic, url, description, ...matches]) => {
   const id = slug(title);
   const related = new Set();
@@ -256,8 +276,12 @@ const featured = [
   'fresnel-effect',
   'visual-hierarchy',
   'spring-motion',
+  'torus',
+  'camera-pan',
   'trace-waterfall',
+  'archipelago',
   'truchet-tiles',
+  'rose-curve',
   'adsr-envelope',
   'gerstner-waves',
   'small-multiples',
@@ -281,9 +305,18 @@ const ordered = featured.map((id) => {
   return byId.get(id);
 });
 // Deal out one entry from each subject at a time.
-const queues = Object.keys(disciplines).map((area) =>
-  concepts.filter((c) => c.area === area && !ordered.includes(c)),
-);
+const queues = Object.keys(disciplines).map((area) => {
+  const remaining = concepts.filter((c) => c.area === area && !ordered.includes(c));
+  const byTopic = new Map();
+  for (const c of remaining) {
+    if (!byTopic.has(c.topic)) byTopic.set(c.topic, []);
+    byTopic.get(c.topic).push(c);
+  }
+  const queue = [];
+  while (queue.length < remaining.length)
+    for (const items of byTopic.values()) if (items.length) queue.push(items.shift());
+  return queue;
+});
 while (queues.some((q) => q.length)) for (const q of queues) if (q.length) ordered.push(q.shift());
 const missing = ordered.filter((c) => !labs.has(c.id));
 if (missing.length) throw Error('Missing examples for ' + missing.map((c) => c.id).join(', '));

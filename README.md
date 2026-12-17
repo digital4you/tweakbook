@@ -4,7 +4,7 @@
 
 [Open Tweakbook](https://tweakbook.dev/), an interactive encyclopedia for people who build things.
 
-Explore 572 concepts across 18 disciplines, from typography and game feel to agent interfaces, programming, sound and cinematography. Every entry has a visual example, adjustable parameters, an explanation and a prompt that updates with your choices.
+Explore 1,004 concepts across 18 disciplines, from typography and game feel to agent interfaces, programming, sound and cinematography. Every entry has a visual example, adjustable parameters, an explanation and a prompt that updates with your choices.
 
 ![Tweakbook gallery with interactive concepts from game design, user experience, programming, photography, agent interfaces and animation](tweakbook.png)
 
@@ -37,13 +37,17 @@ The public build generates a [sitemap](https://tweakbook.dev/sitemap.xml), crawl
 
 ## Control playback
 
-Visible examples play automatically. Search keeps matching previews running. A filtered example resumes where it left off when it returns to view. Use the pause button beside the result count to turn off autoplay across the library. If your device requests reduced motion, autoplay starts off. Open any concept to pause, replay or scrub its timeline.
+Visible animations play automatically. Search keeps matching previews running. A filtered example resumes where it left off when it returns to view. Use the pause button beside the result count to turn off autoplay across the library.
+
+**Reduced motion** in the sidebar keeps gallery previews still, opens timelines paused and disables interface transitions. It follows your device setting until you make a choice. Your preference persists across reloads. Play or scrub an individual example at any time.
+
+All 44 **Agentic UI** examples wait for your input. Inspect a branch in **Agent tree**, approve one request in **Decision inbox**, or select a step in **State delta** and compare inputs. Actions are local simulations. They update the prompt without contacting an agent or changing files.
 
 Some examples preview a range of values. For instance, **Rule of thirds** moves the subject across the frame. Pause where you like the composition and choose **Use frame** to apply that value to your prompt. Moving a parameter directly stops the comparison. **Reset** restores the starting parameters.
 
-The 24 sound examples animate their waveforms silently. Open **ADSR envelope**, press **Listen**, then shorten the release and listen again. Start with your device volume low.
+The 48 sound examples animate their waveforms silently. Open **ADSR envelope**, press **Listen**, then shorten the release and listen again. Start with your device volume low.
 
-Press `/` to search, Enter to open the first result and Escape to close a panel.
+Press `/` to search, Enter to open the first result and Escape to close a panel. Open **All topics** to search the topics in the current discipline. The arrow keys move through matching topics. The neighboring menu sorts the results.
 
 Bookmarks, parameters, selected concepts, theme and view preferences use browser storage when available. Moving the HTML file or switching browsers may give you separate preferences. Copy edited drafts before changing the task, mode, selection or parameters, or reloading the page.
 
@@ -51,7 +55,7 @@ Examples are simplified teaching models with illustrative data. Physics, shading
 
 ## Edit the collection
 
-Each file in `library/` represents one discipline. A section begins with `# Topic|art key`. A third field can identify one of the numbered reference sheets. Add a line under the relevant topic using five pipe-separated fields.
+Standalone lessons use one file per discipline in `library/`. A section begins with `# Topic|art key`. A third field can identify one of the numbered reference sheets. Add a line under the relevant topic using five pipe-separated fields.
 
 ```text
 Concept name|search terms|Plain-language explanation.|Action to try.|How can you tell whether it worked?
@@ -61,7 +65,10 @@ Keep concept names unique. Names generate the IDs used for bookmarks, illustrati
 
 Register each new example in a module under `web/labs/`. Import new modules in `web/labs/index.js`. Give the example at least two controls using `range` or `pick`. Its draw function receives a 420 × 190 drawing surface, the numeric control values in order, normalized playback time and the concept ID. Draw the example and return a sentence explaining the effect. Supply a duration in milliseconds for a custom animation. Otherwise, the player previews changes to one parameter. See `web/labs/core.js` for drawing helpers and `web/labs/game.js` for examples.
 
-- `web/catalog.mjs` defines disciplines, search aliases, source links, sheet names, validation and default ordering.
+For a related set of examples, use `series` from `web/studies/series.js` to register the lesson text, controls and renderer together. Import the module in `web/studies/index.js`. These entries join the same catalog automatically. See `web/studies/charts.js` for an example.
+
+- `web/catalog.mjs` defines disciplines, search aliases, source links, sheet names, validation and default ordering. Add further reading by concept ID or topic in `web/reading.mjs`.
+- `web/agent-example.js` renders the agent simulations and their available actions.
 - `web/pages.js` and `web/publish.mjs` define the public URLs, metadata and static HTML.
 - `web/playback.js` controls visible previews, parameter comparisons and waveform playback.
 - `web/scenery.js` and `web/patterns.js` draw shared scenery and visual patterns.

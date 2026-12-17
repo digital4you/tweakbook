@@ -50,6 +50,8 @@ import { labs, initial, fmt } from './labs/index.js';
 import { gallery, player } from './playback.js';
 import { listen, silence } from './labs/sound.js';
 import { page, areaPath, conceptPath, credit } from './pages.js';
+import { dropdown } from './dropdown.js';
+import { agentExample } from './agent-example.js';
 
 const $ = (s) => document.querySelector(s);
 const icons = {
@@ -169,8 +171,8 @@ $('#app').innerHTML = `
   <div class="heading">
     <div class="title"><h1></h1><span id="count" aria-live="polite"></span><button class="icon autoplay" data-do="autoplay"></button></div>
     <div class="options">
-      <label class="select" id="topics">${icon('SlidersHorizontal', 16)}<span></span>${icon('ChevronDown', 15)}<select aria-label="Filter by topic"></select></label>
-      <label class="select" id="ordering">${icon('ArrowUpDown', 16)}<span>Curated</span>${icon('ChevronDown', 15)}<select aria-label="Sort by"><option>Curated</option><option>A–Z</option><option>Z–A</option></select></label>
+      <div class="dropdown" id="topics"></div>
+      <div class="dropdown" id="ordering"></div>
       <div class="views">${button('grid', 'Grid2x2', 'Grid view')}${button('list', 'List', 'List view')}</div>
     </div>
   </div>
@@ -214,7 +216,9 @@ function navigation() {
       .map(([k, [name, sym, col]]) => row(k, name, sym, concepts.filter((c) => c.area === k).length, col))
       .join('')}
     </div>
-    <div class="navbottom"><button data-do="theme">${icon(light ? 'Moon' : 'Sun', 18)} ${light ? 'Dark' : 'Light'} mode</button>${button('help', 'CircleHelp', 'How to use Tweakbook')}</div>
+    <div class="navbottom">
+    <button data-do="motion" role="switch" aria-checked="${reduced}">${icon('Pause', 18)} Reduced motion <i aria-hidden="true"></i></button>
+    <button data-do="theme">${icon(light ? 'Moon' : 'Sun', 18)} ${light ? 'Dark' : 'Light'} mode</button>${button('help', 'CircleHelp', 'How to use Tweakbook')}</div>
     <footer>By ${credit}${icon('ArrowUpRight', 13)}</footer>`;
   $('nav .scroll').scrollTop = before;
   $('#basket').textContent = selected.size || '';
@@ -283,14 +287,17 @@ function browse(reset = true) {
           : current === 'all'
             ? concepts
             : concepts.filter((c) => c.area === current);
-  const topics = [...new Set(source.map((c) => c.topic).filter(Boolean))].sort();
-  if (!topics.includes(topic)) topic = '';
-  const filter = $('#topics');
-  filter.hidden = topics.length < 2;
-  $('select[aria-label="Filter by topic"]').innerHTML =
-    '<option value="">All topics</option>' +
-    topics.map((t) => `<option ${topic === t ? 'selected' : ''}>${esc(t)}</option>`).join('');
-  $('#topics span').textContent = topic || 'All topics';
+  const topics = new Map();
+  for (const c of source) if (c.topic) topics.set(c.topic, (topics.get(c.topic) || 0) + 1);
+  if (topics.size < 2 || !topics.has(topic)) topic = '';
+  $('#topics').hidden = topics.size < 2;
+  setTopics(
+    [
+      { value: '', name: 'All topics', count: source.length },
+      ...[...topics.keys()].sort().map((name) => ({ name, value: name, count: topics.get(name) })),
+    ],
+    topic,
+  );
   const query = normalize(q.value);
   q.parentElement.classList.toggle('filled', !!q.value);
   results = source.filter((item) => !topic || item.topic === topic);
@@ -301,9 +308,13 @@ function browse(reset = true) {
       .sort((a, b) => b[1] - a[1])
       .map((pair) => pair[0]);
   if (sort !== 'Curated') results.sort((a, b) => a.title.localeCompare(b.title) * (sort === 'A–Z' ? 1 : -1));
-  $('#ordering span').textContent = query && sort === 'Curated' ? 'Relevance' : sort;
-  $('#ordering option').value = 'Curated';
-  $('#ordering option').textContent = query ? 'Relevance' : 'Curated';
+  setOrdering(
+    ['Curated', 'A–Z', 'Z–A'].map((value) => ({
+      value,
+      name: value === 'Curated' && query ? 'Relevance' : value,
+    })),
+    sort,
+  );
   $('h1').textContent = (mainNav[current] || areas[current])[0];
   $('#count').textContent = results.length;
   $('#filter').innerHTML =
@@ -311,7 +322,7 @@ function browse(reset = true) {
       ? `<button class="link" data-do="search-all">Search all concepts for “${esc(q.value)}” ${icon('ArrowUpRight', 16)}</button>`
       : '';
   $('.surprise').disabled = !results.length;
-  $('.autoplay').hidden = !results.length || ['sheets', 'resources'].includes(current);
+  updateAutoplay();
   paint();
 }
 const category = (c) =>
@@ -363,7 +374,8 @@ function card(c, order) {
   </article>`;
 }
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-let autoplay = read('autoplay', !motionPreference.matches);
+let reduced = read('reduced', motionPreference.matches);
+let autoplay = read('autoplay', true);
 const previews = gallery(
   (canvas) => {
     const c = index.get(canvas.dataset.scene);
@@ -371,16 +383,29 @@ const previews = gallery(
   },
   () => dialog.open || menu.open,
 );
-function setAutoplay(value) {
-  autoplay = value;
-  previews.autoplay(value);
+function updateAutoplay() {
+  document.body.classList.toggle('reduce', reduced);
+  $('[data-do="motion"]').setAttribute('aria-checked', String(reduced));
   const btn = $('.autoplay');
-  btn.innerHTML = icon(value ? 'Pause' : 'Play', 15);
-  btn.title = value ? 'Pause autoplay' : 'Enable autoplay';
+  btn.hidden =
+    reduced ||
+    !results.length ||
+    ['sheets', 'resources'].includes(current) ||
+    results.every((c) => c.area === 'agent');
+  btn.innerHTML = icon(autoplay ? 'Pause' : 'Play', 15);
+  btn.title = autoplay ? 'Pause autoplay' : 'Enable autoplay';
   btn.setAttribute('aria-label', btn.title);
 }
-setAutoplay(autoplay);
-motionPreference.onchange = () => setAutoplay(read('autoplay', !motionPreference.matches));
+function applyMotion() {
+  previews.autoplay(autoplay && !reduced);
+  if (reduced && dialog.open && animation) $('.playback')?.click();
+  updateAutoplay();
+}
+previews.autoplay(autoplay && !reduced);
+motionPreference.onchange = () => {
+  reduced = read('reduced', motionPreference.matches);
+  applyMotion();
+};
 function paint() {
   const sameLayout = cards.className === layout;
   cards.className = layout;
@@ -512,6 +537,7 @@ function show(c, restoring = false) {
     .filter((id) => id !== c.id && index.has(id))
     .slice(0, 4);
   const { fields, seconds } = labs.get(c.id);
+  const manual = c.area === 'agent';
   const references = c.resources.map((id) => external(library.get(id)));
   if (c.sheet)
     references.push(
@@ -525,23 +551,31 @@ function show(c, restoring = false) {
       ${c.aliases ? '<small>Also called ' + esc(c.aliases.join(' or ')) + '</small>' : ''}
     </div>
     <div class="workbench"><div class="experiment">
-      <div class="stage"><canvas role="img" aria-label="${esc(c.title)} example" aria-describedby="reading" width="1260" height="570"></canvas>
+      ${
+        manual
+          ? '<section class="agent-panel" aria-label="Interactive simulation"></section>'
+          : `<div class="stage"><canvas role="img" aria-label="${esc(c.title)} example" aria-describedby="reading" width="1260" height="570"></canvas>
         <div class="transport"><button class="playback" aria-label="Play example">${icon('Play', 16)}</button><input type="range" min="0" max="1000" value="0" aria-label="Animation position"><span class="time"></span></div>
         <div class="variation" hidden><span></span><button>Use frame</button></div>
-      </div>
+      </div>`
+      }
       ${seconds ? '<button class="listen secondary">' + icon('Play', 16) + 'Listen</button>' : ''}
-      <div class="reading" id="reading"></div>
-      <div class="between"><h3>Parameters</h3><button class="link reset">${icon('RotateCcw', 14)}Reset</button></div>
-      <div class="params">${fields
-        .map(
-          (f, i) =>
-            `<label><span>${esc(f.name)}</span>${
-              f.options
-                ? `<select aria-label="${esc(f.name)}">${f.options.map((s, j) => `<option value="${j}">${esc(s)}</option>`).join('')}</select>`
-                : `<output></output><input type="range" min="${f.min}" max="${f.max}" step="${f.step}" aria-label="${esc(f.name)}">`
-            }</label>`,
-        )
-        .join('')}</div>
+      <div class="reading" id="reading" ${manual ? 'aria-live="polite"' : ''}></div>
+      <div class="between">${c.id === 'decision-inbox' ? '<span></span>' : '<h3>' + (manual ? 'Scenario' : 'Parameters') + '</h3>'}<button class="link reset">${icon('RotateCcw', 14)}${c.id === 'decision-inbox' ? 'Reset inbox' : 'Reset'}</button></div>
+      <div class="params">${
+        manual
+          ? ''
+          : fields
+              .map(
+                (f, i) =>
+                  `<label><span>${esc(f.name)}</span>${
+                    f.options
+                      ? `<select aria-label="${esc(f.name)}">${f.options.map((s, j) => `<option value="${j}">${esc(s)}</option>`).join('')}</select>`
+                      : `<output></output><input type="range" min="${f.min}" max="${f.max}" step="${f.step}" aria-label="${esc(f.name)}">`
+                  }</label>`,
+              )
+              .join('')
+      }</div>
     </div>
     <div class="info">
       <div class="snippet"><div class="between"><h3>Your prompt</h3><button class="link" data-do="learn:${c.id}">${icon('BookOpen', 15)} Copy study prompt</button></div>
@@ -554,6 +588,28 @@ function show(c, restoring = false) {
     <button class="primary" data-do="copy:${c.id}">${icon('Copy')}Copy prompt</button></div>`,
     'concept',
   );
+  function save(values) {
+    if (values) tuned.set(c.id, values);
+    else tuned.delete(c.id);
+    write('settings', Object.fromEntries(tuned));
+    if (selected.has(c.id)) edited = false;
+    previews.update(cards.querySelector('[data-scene="' + c.id + '"]'));
+  }
+  if (manual) {
+    const refresh = () => {
+      $('.snippet p').textContent = instruction(c);
+      agentExample(dialog, c, settings(c), icon, esc, (values) => {
+        save(values);
+        refresh();
+      });
+    };
+    $('.reset').onclick = () => {
+      save();
+      refresh();
+    };
+    refresh();
+    return;
+  }
   const canvas = $('.stage canvas'),
     scrub = $('.transport input'),
     play = $('.playback'),
@@ -617,7 +673,7 @@ function show(c, restoring = false) {
           }
         });
         position = 0;
-        if (!animation) play.click();
+        if (!animation && !reduced) play.click();
         listenButton.innerHTML = icon('Pause', 16) + 'Stop';
       } catch {
         stopSound();
@@ -626,16 +682,8 @@ function show(c, restoring = false) {
     };
   const change = (reset) => {
     stopSound();
-    if (reset) tuned.delete(c.id);
-    else
-      tuned.set(
-        c.id,
-        controls.map((el) => Number(el.value)),
-      );
-    write('settings', Object.fromEntries(tuned));
-    if (selected.has(c.id)) edited = false;
+    save(reset ? null : controls.map((el) => Number(el.value)));
     update();
-    previews.update(cards.querySelector('[data-scene="' + c.id + '"]'));
   };
   controls.forEach(
     (node) =>
@@ -689,7 +737,7 @@ function show(c, restoring = false) {
     animation = requestAnimationFrame(tick);
   };
   update();
-  if (autoplay) play.click();
+  if (autoplay && !reduced) play.click();
   else {
     position = scene.still;
     draw();
@@ -842,6 +890,11 @@ function act(action) {
       topic = '';
       browse();
       break;
+    case 'motion':
+      reduced = !reduced;
+      write('reduced', reduced);
+      applyMotion();
+      break;
     case 'theme':
       light = !light;
       write('light', light);
@@ -912,7 +965,8 @@ function act(action) {
       builder();
       break;
     case 'autoplay':
-      setAutoplay(!autoplay);
+      autoplay = !autoplay;
+      applyMotion();
       write('autoplay', autoplay);
       break;
     case 'copydraft':
@@ -949,7 +1003,7 @@ function act(action) {
       break;
     case 'help':
       modal(
-        `<div class="info"><h2 id="modal-title">Tweakbook</h2><p>An interactive encyclopedia for people who build things.</p><h3>See it. Tweak it. Prompt it.</h3><p>Search by name, problem or tool. Press / to search, Enter to open the first result or Escape to close a panel.</p><h3>Explore a concept</h3><p>Toggle autoplay beside the result count. Open a concept to pause or scrub its timeline. When a preview varies a parameter, choose Use frame to apply the value to your prompt. You can also edit the controls directly. Reset restores the original settings.</p><p>Examples use simplified teaching models. Press Listen to hear a sound example.</p><h3>Build a prompt</h3><p>Use + to combine concepts. Choose Apply, Learn or Review in the builder, add a task, then copy the draft to the tool of your choice.</p><h3>Stored in this browser</h3><p>Parameters, bookmarks, selected concepts and display preferences stay in browser storage when available. Edited prompt text lasts until you reload.</p></div>`,
+        `<div class="info"><h2 id="modal-title">Tweakbook</h2><p>An interactive encyclopedia for people who build things.</p><h3>See it. Tweak it. Prompt it.</h3><p>Search by name, problem or tool. Use All topics to find a topic by name. Press / to search, Enter to open the first result or Escape to close a panel.</p><h3>Explore a concept</h3><p>Toggle autoplay beside the result count or enable Reduced motion in the sidebar to keep examples still. You can play or scrub an individual timeline. Choose Use frame to apply a preview value to your prompt. Reset restores the original settings.</p><p>Try a decision in Agentic UI or inspect a worker and its output. These simulations run locally. Press Listen in a sound example to hear it.</p><h3>Build a prompt</h3><p>Use + to combine concepts. Choose Apply, Learn or Review in the builder, add a task, then copy the draft to the tool of your choice.</p><h3>Stored in this browser</h3><p>Parameters, bookmarks, selected concepts and display preferences stay in browser storage when available. Edited prompt text lasts until you reload.</p></div>`,
       );
       break;
   }
@@ -982,17 +1036,24 @@ document.addEventListener('click', (e) => {
   }
   if (btn) act(btn.dataset.do);
 });
-$('#topics select').onchange = (e) => {
-  topic = e.target.value;
+const setTopics = dropdown(
+  $('#topics'),
+  'Filter by topic',
+  'SlidersHorizontal',
+  icon,
+  (value) => {
+    topic = value;
+    browse();
+  },
+  true,
+);
+const setOrdering = dropdown($('#ordering'), 'Sort by', 'ArrowUpDown', icon, (value) => {
+  sort = value;
   browse();
-};
-$('#ordering select').onchange = (e) => {
-  sort = e.target.value;
-  browse();
-};
+});
 q.oninput = () => browse();
 document.addEventListener('keydown', (e) => {
-  if (dialog.open || menu.open) return;
+  if (dialog.open || menu.open || e.target.closest('.topic-query')) return;
   if (e.key === 'Escape' && document.activeElement === q) {
     q.value = '';
     q.blur();

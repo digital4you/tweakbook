@@ -6,7 +6,7 @@ const wave = (f, x, ph = 0) => Math.sin(tau * (x * f + ph)),
   fade = (x) => Math.exp(-Math.max(0, x)),
   pulse = (x, f, k = 9) => (x < 0 ? 0 : wave(f, x) * fade(k * x));
 const noise = (x) => Math.sin(45554 * Math.sin(777 * x));
-function register(id, fields, note, synth, duration = 1.6) {
+export function register(id, fields, note, synth, duration = 1.6) {
   function make(...args) {
     const sample = synth(...args);
     return (x, ch = 0) => clamp(sample(x, ch), -1, 1);

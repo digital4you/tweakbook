@@ -1,4 +1,10 @@
 export const labs = new Map();
+export const slug = (text) =>
+  text
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/-$/, '');
 export const range = (name, min, max, start, unit = '', step = 1) => ({ name, min, max, start, unit, step });
 export function pick(name, choices, start = 0) {
   const options = choices.split('|');

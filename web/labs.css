@@ -42,6 +42,14 @@ dialog.concept {
 .reading + div {
   clear: both;
 }
+.reading.record-output {
+  white-space: pre-wrap;
+  background: var(--soft);
+  border-left: 3px solid var(--accent);
+  padding: 10px 13px;
+  border-radius: 0 8px 8px 0;
+  color: var(--text);
+}
 .transport {
   display: flex;
   gap: 12px;
@@ -133,6 +141,137 @@ dialog.concept {
   display: grid;
   gap: 12px;
   margin-top: 12px;
+}
+.agent-panel {
+  background: var(--bar);
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid var(--rim);
+  font-size: 14px;
+}
+.agent-panel h3 {
+  font-size: 19px;
+  margin: 15px 0 8px;
+}
+.agent-panel .reading {
+  min-height: 0;
+  margin: 12px 0;
+}
+.agent-panel + .between {
+  margin-top: 18px;
+}
+.agent-panel strong {
+  font-weight: 500;
+  color: var(--copy);
+}
+.agent-panel pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  padding: 13px;
+  background: var(--soft);
+  border-radius: 8px;
+  margin: 10px 0;
+}
+.agent-panel summary {
+  cursor: pointer;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.agent-panel summary span {
+  float: right;
+  color: var(--accent);
+}
+.agent-panel summary:has(.run-row) {
+  list-style: none;
+}
+.agent-panel summary:hover {
+  color: var(--accent);
+}
+.run-row {
+  display: grid;
+  grid-template-columns: 6em 1fr 4em;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  padding: 6px 0;
+}
+.run-row i,
+.run-row b {
+  display: block;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--hover);
+}
+.run-row b {
+  background: var(--accent);
+}
+.run-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--copy);
+}
+.run-label span {
+  margin-left: auto;
+  background: var(--tint);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 4px 9px;
+}
+.agent-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.agent-choices button {
+  flex: 1 1 auto;
+  min-height: 37px;
+  border: 1px solid var(--rim);
+  background: var(--card);
+  color: var(--copy);
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.agent-choices button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.agent-choices [aria-pressed='true'] {
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.agent-choices button:not([aria-pressed]):first-child {
+  color: var(--strong);
+  background: var(--accent);
+}
+.agent-choices button:not([aria-pressed]):first-child:hover {
+  filter: brightness(1.12);
+}
+.inbox-row {
+  width: 100%;
+  justify-content: space-between;
+  padding: 10px;
+  gap: 8px;
+  text-align: left;
+  font-size: 14px;
+}
+.inbox-row span {
+  font-size: 12px;
+  color: var(--copy);
+}
+.inbox-row:hover {
+  background: var(--hover);
+}
+.inbox-row[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.params:empty {
+  margin: 0;
 }
 .params label {
   display: grid;

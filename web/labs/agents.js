@@ -1,5 +1,6 @@
 import {
   lab,
+  labs,
   range as R,
   pick as P,
   seq,
@@ -162,26 +163,22 @@ lab(
 );
 lab(
   'streaming-response',
-  [R('Output rate', 2, 20, 9, 'words/s'), P('Stream', 'Live|Interrupted')],
-  ({ wrap, r, txt }, a, b, t) => {
+  [R('Output rate', 2, 20, 9, 'words/s'), P('Stream', 'Live|Interrupted|Complete')],
+  ({ wrap, r, txt }, a, b) => {
     const words =
       'The latest report is ready for review. Three sources agree on the main trend. Two figures still need checking before publication.'.split(
         ' ',
       );
-    const k = Math.floor(Math.min(b ? 1.1 : 4, t * 4) * a);
+    const k = b === 2 ? words.length : Math.floor((b ? 1.1 : 0.7) * a);
     r(34, 30, 352, 131, ink, 12, blue);
-    wrap(words.slice(0, k).join(' ') + ' ▏', 54, 55, 310, white, 15);
-    txt(
-      k >= words.length ? 'Complete' : b && t > 0.275 ? 'Interrupted' : 'Streaming',
-      118,
-      139,
-      b ? gold : mint,
-    );
+    wrap(words.slice(0, k).join(' ') + (k >= words.length ? '' : ' ▏'), 54, 55, 310, white, 15);
+    txt(a + ' words/s', 359, 139, muted, 12, 'right');
+    txt(k >= words.length ? 'Complete' : b ? 'Interrupted' : 'Streaming', 118, 139, b ? gold : mint);
     return (
       'At ' +
       a +
       ' words per second, ' +
-      (b && a * 1.1 < words.length
+      (b === 1 && a * 1.1 < words.length
         ? 'an interruption at 1.1 seconds leaves a partial response.'
         : 'the full message takes ' + (words.length / a).toFixed(1) + ' seconds.')
     );
@@ -268,13 +265,6 @@ const cases = [
     'Open folder|Review skipped page|Inspect error',
   ],
   [
-    'decision-inbox',
-    'Decision queue',
-    'Routine|Urgent|Expired',
-    'Pick a layout|Release blocked|Request withdrawn',
-    'Choose style|Review release|Dismiss',
-  ],
-  [
     'run-cancellation',
     'Import job',
     'Active|Stop requested|Stopped',
@@ -310,29 +300,45 @@ const cases = [
     'Apply locally|Review file list|Enter a path',
   ],
 ];
-for (const [id, title, opts, states, actions] of cases)
-  lab(
-    id,
-    [P('Scenario', opts, id === 'approval-gate' ? 0 : 1), P('Detail level', 'Compact|Expanded', 1)],
-    ({ r, d, txt }, a, b) => {
-      const y = b ? 20 : 45,
-        col = [gold, mint, pink][a];
-      r(43, y, 334, b ? 150 : 100, ink, 11, '#42536d');
-      d(68, y + 23, 5, col);
-      txt(title, 84, y + 23, col, 14, 'left');
-      txt(states.split('|')[a], 65, y + 56, white, 18, 'left', 286);
-      if (b) {
-        r(64, y + 81, 288, 1, muted + '4e');
-        txt(opts.split('|')[a], 65, y + 109, muted, 13, 'left', 113);
-        r(188, y + 93, 169, 31, col, 6);
-        txt(actions.split('|')[a], 272, y + 109, ink, 14, 'center', 156);
-      }
-      return (
-        states.split('|')[a] +
-        '. ' +
-        (b
-          ? 'The relevant action is “' + actions.split('|')[a] + '”.'
-          : 'Expand the record to see the available action.')
-      );
-    },
-  );
+for (const [id, title, opts, states, actions] of cases) {
+  lab(id, [P('Scenario', opts, 0), P('Detail level', 'Compact|Expanded', 1)], ({ r, d, txt }, a, b) => {
+    const y = b ? 20 : 45,
+      col = [gold, mint, pink][a];
+    r(43, y, 334, b ? 150 : 100, ink, 11, '#42536d');
+    d(68, y + 23, 5, col);
+    txt(title, 84, y + 23, col, 14, 'left');
+    txt(states.split('|')[a], 65, y + 56, white, 18, 'left', 286);
+    if (b) {
+      r(64, y + 81, 288, 1, muted + '4e');
+      txt(opts.split('|')[a], 65, y + 109, muted, 13, 'left', 113);
+      r(188, y + 93, 169, 31, col, 6);
+      txt(actions.split('|')[a], 272, y + 109, ink, 14, 'center', 156);
+    }
+    return (
+      states.split('|')[a] +
+      '. ' +
+      (b
+        ? 'The relevant action is “' + actions.split('|')[a] + '”.'
+        : 'Expand the record to see the available action.')
+    );
+  });
+  labs.get(id).record = { title, states: states.split('|') };
+}
+const decisions = 'Pending|Approved|Declined';
+lab(
+  'decision-inbox',
+  [P('Request', 'Release|Layout|Archive'), P('Release', decisions), P('Layout', decisions)],
+  ({ r, txt, d }, current, release, layout) => {
+    const status = ['Pending', 'Approved', 'Declined', 'Expired'];
+    const values = [release, layout, 3];
+    ['Build 42', 'Brief layout', 'Archive draft'].forEach((title, i) => {
+      const col = [gold, mint, pink, muted][values[i]],
+        y = 24 + 50 * i;
+      r(32, y, 356, 42, ink, 8, current === i ? lilac : '#374563');
+      d(52, y + 21, 4, col);
+      txt(title, 68, y + 21, white, 15, 'left');
+      txt(status[values[i]], 365, y + 21, col, 14, 'right');
+    });
+    return values.filter((v) => v === 0).length + ' requests need review.';
+  },
+);

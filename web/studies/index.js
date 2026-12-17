@@ -1,0 +1,19 @@
+// Each module registers a set of related studies with the regular lab player.
+import './delivery.js';
+import './cinema.js';
+import './widgets.js';
+import './services.js';
+import './tactics.js';
+import './delegation.js';
+import './dynamics.js';
+import './terrain.js';
+import './music.js';
+import './choreography.js';
+import './geometry.js';
+import './linework.js';
+import './surfaces.js';
+import './compositor.js';
+import './reasoning.js';
+import './rhetoric.js';
+import './collections.js';
+import './charts.js';

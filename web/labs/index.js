@@ -18,4 +18,5 @@ import './photo.js';
 import './graphics.js';
 import './rendering.js';
 import './world.js';
+import '../studies/index.js';
 export { labs, initial, fmt, render } from './core.js';

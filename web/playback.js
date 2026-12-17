@@ -112,6 +112,9 @@ function waveform(canvas, draw) {
 }
 
 export function player(canvas, c, color, values) {
+  if (c.area === 'agent') {
+    return { manual: true, still: 1, draw: () => render(canvas, c, color, values, 1) };
+  }
   const { duration, seconds, fields } = labs.get(c.id);
   const demo = duration || seconds ? null : comparison(c, values, fields);
   const trace = seconds && waveform(canvas, (base) => render(base, c, color, values));
@@ -174,7 +177,7 @@ export function gallery(create, blocked) {
     frame = 0,
     last = 0;
   function refresh() {
-    if (enabled && visible.size && !blocked() && !document.hidden) {
+    if (enabled && [...visible.values()].some((entry) => !entry.manual) && !blocked() && !document.hidden) {
       if (!frame) frame = requestAnimationFrame(tick);
       return;
     }
@@ -192,6 +195,7 @@ export function gallery(create, blocked) {
       const delta = Math.min(now - last, 120);
       last = now;
       for (const [canvas, entry] of visible) {
+        if (entry.manual) continue;
         const id = canvas.dataset.scene;
         entry.time = (entry.time + delta / entry.duration) % 1;
         if (now >= entry.next) {
