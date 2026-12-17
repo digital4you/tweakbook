@@ -389,5 +389,5 @@ for (const [id, label, opts, routes, outcomes] of scenarios)
     );
     seq(3, (i) => d(80 + 130 * i, 137, 5, i < b ? mint : muted));
     txt(row[b - 1], 210, 40, gold, 17);
-    return 'Step ' + b + ' shows “' + row[b - 1] + '”. Outcome — ' + outcomes.split('|')[a] + '.';
+    return 'Step ' + b + ' shows “' + row[b - 1] + '”. The outcome is “' + outcomes.split('|')[a] + '”.';
   });

@@ -236,7 +236,7 @@ for (const id of [
       });
       return (
         (b === 2 ? 'Focus has no visible indicator. ' : '') +
-        'Focused control — ' +
+        'Focus is on ' +
         labels[a - 1] +
         '. ' +
         (c ? 'Focus belongs to the page.' : 'Tab should stay in the dialog.')

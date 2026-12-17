@@ -89,7 +89,22 @@ for (const area of Object.keys(disciplines)) {
     byId.set(id, item);
   });
 }
-const includesSheets = sheets.every((sheet) => existsSync(resolve(root, sheet.file)));
+const includesSheets =
+  !process.argv.includes('--site') && sheets.every((sheet) => existsSync(resolve(root, sheet.file)));
+
+// Short names used in design briefs point to the same interactive examples.
+const aliases = {
+  'tabular-figures': ['Tabular numbers', 'Tabular numerals'],
+  'gestalt-proximity': ['Proximity'],
+  'modular-grid': ['Grid'],
+  'easing-curve': ['Easing'],
+  'staggered-motion': ['Stagger', 'Animation stagger'],
+  'spring-motion': ['Spring'],
+  'visible-focus': ['Focus state', 'Focus ring'],
+  'empty-states': ['Empty state'],
+  'optimistic-ui': ['Optimistic update'],
+};
+for (const [id, names] of Object.entries(aliases)) byId.get(id).aliases = names;
 
 // Link resources to a topic, a whole discipline, or a single concept.
 export const resources = [
@@ -131,6 +146,9 @@ export const resources = [
     'Explore springs, layout changes, gestures and exits on the web.',
     'spring-motion',
     'layout-transition',
+    'shared-element-transition',
+    'interruptible-animation',
+    'origin-aware-animation',
     'exit-animation',
     'scroll-linked-motion',
     'reduced-motion',
@@ -158,6 +176,8 @@ export const resources = [
     'Choreograph elements with timelines, staggering and SVG paths.',
     'animation-timeline',
     'staggered-motion',
+    'keyframe-offset',
+    'duration',
     'path-animation',
     'easing-curve',
   ],

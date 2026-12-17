@@ -168,15 +168,19 @@ export function player(canvas, c, color, values) {
 // buffers, and no thumbnail animation runs beneath an open dialog.
 export function gallery(create, blocked) {
   const visible = new Map();
-  const positions = new WeakMap();
+  // Only the playhead survives filtering. No canvas buffers for hidden results.
+  const positions = new Map();
   let enabled = false,
     frame = 0,
     last = 0;
   function refresh() {
+    if (enabled && visible.size && !blocked() && !document.hidden) {
+      if (!frame) frame = requestAnimationFrame(tick);
+      return;
+    }
     cancelAnimationFrame(frame);
     frame = 0;
     last = 0;
-    if (enabled && visible.size && !blocked() && !document.hidden) frame = requestAnimationFrame(tick);
   }
   function tick(now) {
     if (!enabled || !visible.size || blocked() || document.hidden) {
@@ -188,10 +192,12 @@ export function gallery(create, blocked) {
       const delta = Math.min(now - last, 120);
       last = now;
       for (const [canvas, entry] of visible) {
-        const t = (positions.get(canvas) + delta / entry.duration) % 1;
-        positions.set(canvas, t);
+        const id = canvas.dataset.scene;
+        entry.time = (entry.time + delta / entry.duration) % 1;
         if (now >= entry.next) {
-          entry.draw(t, now);
+          entry.draw(entry.time, now);
+          // Expensive scenes can skip a tick. Resume the last displayed frame.
+          positions.set(id, entry.time);
           entry.next = now + entry.interval;
         }
       }
@@ -210,7 +216,7 @@ export function gallery(create, blocked) {
     const phase = (Number(order) * 0.137) % 1;
     const t = reset
       ? entry.still
-      : (positions.get(canvas) ??
+      : (positions.get(canvas.dataset.scene) ??
         (!enabled
           ? entry.still
           : entry.demo?.discrete
@@ -219,7 +225,8 @@ export function gallery(create, blocked) {
               ? phase * 0.28
               : (phase + 0.36) % 1));
     entry.next = performance.now() + phase * entry.interval;
-    positions.set(canvas, t);
+    entry.time = t;
+    positions.set(canvas.dataset.scene, t);
     entry.draw(t);
   }
   const observer = new IntersectionObserver(
@@ -241,10 +248,10 @@ export function gallery(create, blocked) {
   });
   return {
     observe: (canvas) => observer.observe(canvas),
-    clear() {
-      observer.disconnect();
-      visible.clear();
-      refresh();
+    forget(canvas) {
+      observer.unobserve(canvas);
+      visible.delete(canvas);
+      if (!visible.size) refresh();
     },
     update(canvas) {
       if (visible.has(canvas)) load(canvas, true);
@@ -254,7 +261,7 @@ export function gallery(create, blocked) {
       // Resolve any crossfade so a paused card never shows two labels at once.
       if (!enabled)
         for (const [canvas, entry] of visible) {
-          if (entry.demo?.discrete) entry.draw(positions.get(canvas));
+          if (entry.demo?.discrete) entry.draw(positions.get(canvas.dataset.scene));
         }
       refresh();
     },

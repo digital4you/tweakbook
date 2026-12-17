@@ -52,9 +52,9 @@ for (const [id, [stages, ...rows]] of Object.entries(cases)) {
     txt(row[b], 210, 153, gold, 21);
     return (
       labels[b] +
-      ' in this example — ' +
+      ' in this example is “' +
       row[b] +
-      '. Change the service to compare the same step in a different setting.'
+      '”. Change the service to compare the same step in a different setting.'
     );
   });
 }

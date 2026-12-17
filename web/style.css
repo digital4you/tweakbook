@@ -121,6 +121,12 @@ button:disabled {
 a {
   color: inherit;
 }
+a[data-do] {
+  border-radius: 8px;
+}
+a[data-do]:hover {
+  text-decoration: none;
+}
 button:hover:not(:disabled) {
   color: var(--text);
 }
@@ -186,7 +192,8 @@ header {
   letter-spacing: -0.75px;
   white-space: nowrap;
 }
-.brand {
+.brand,
+a.brand {
   border-right: 1px solid var(--line);
   border-radius: 0;
   text-align: left;
@@ -317,7 +324,7 @@ nav {
   scrollbar-color: var(--rim) transparent;
   padding: 19px 14px;
 }
-.scroll button,
+.scroll [data-do],
 .navbottom button:not(.icon) {
   justify-content: start;
   gap: 10px;
@@ -327,27 +334,27 @@ nav {
   font-size: 14px;
   font-weight: 510;
 }
-.scroll button {
+.scroll [data-do] {
   width: 100%;
   height: 39px;
   margin: 2px 0;
 }
-.scroll button:hover,
+.scroll [data-do]:hover,
 .navbottom button:hover {
   background: var(--hover);
 }
-.scroll button small {
+.scroll [data-do] small {
   margin-left: auto;
   font-size: 12px;
   color: var(--subtle);
   font-variant-numeric: tabular-nums;
 }
-.scroll button[aria-current='page'] {
+.scroll [aria-current='page'] {
   color: var(--accent);
   background: var(--tint);
   font-weight: 650;
 }
-.scroll button[aria-current='page'] small {
+.scroll [aria-current='page'] small {
   color: inherit;
 }
 .scroll h2 {
@@ -362,12 +369,52 @@ nav {
   background: var(--line);
 }
 .navbottom {
-  padding: 12px 20px 12px 15px;
+  padding: 9px 20px 4px 15px;
   justify-content: space-between;
   border-top: 1px solid var(--line);
 }
 .navbottom button {
   height: 38px;
+}
+footer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--dim);
+  font-size: 12.5px;
+}
+nav footer {
+  padding: 0 25px 14px;
+}
+.credit {
+  color: var(--copy);
+  font-weight: 550;
+}
+.credit:hover {
+  color: var(--accent);
+}
+.reading-page {
+  margin: 0 auto;
+  max-width: 800px;
+  padding: 5vh 24px;
+  font-size: 17px;
+}
+.reading-page :is(h1, h2, p, footer) {
+  margin-block: 1em;
+}
+.reading-page a {
+  justify-content: start;
+  color: var(--accent);
+}
+.directory {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 main {
   margin-left: var(--side);
@@ -537,7 +584,7 @@ canvas,
 .light .category {
   color: color-mix(in srgb, var(--color), #110e2c 48%);
 }
-.light .scroll button span {
+.light .scroll [data-do] span {
   filter: saturate(1.55) brightness(0.74);
 }
 strong {
@@ -850,7 +897,7 @@ output {
   font-variant-numeric: tabular-nums;
   color: var(--accent);
 }
-.chips button {
+.chips :is(button, a) {
   background: var(--soft);
   border-radius: 7px;
   border: 1px solid var(--rim);
@@ -860,7 +907,7 @@ output {
   font-weight: 530;
   text-align: left;
 }
-.chips button:hover,
+.chips :is(button, a):hover,
 .starter:hover {
   background: var(--tint);
   border-color: var(--accent);
@@ -1001,7 +1048,7 @@ textarea {
   .scroll {
     padding: 15px 9px;
   }
-  .scroll button {
+  .scroll [data-do] {
     gap: 10px;
     font-size: 13.5px;
     height: 37px;

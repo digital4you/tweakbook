@@ -22,10 +22,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2.2.0
       - run: bun install --frozen-lockfile
       - run: bun run check
-      - name: Build standalone site
-        run: |
-          mkdir -p _site
-          bun run build _site/index.html
+      - name: Build searchable library
+        run: bun run build:site
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: _site

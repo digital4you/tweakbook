@@ -49,6 +49,7 @@ import {
 import { labs, initial, fmt } from './labs/index.js';
 import { gallery, player } from './playback.js';
 import { listen, silence } from './labs/sound.js';
+import { page, areaPath, conceptPath, credit } from './pages.js';
 
 const $ = (s) => document.querySelector(s);
 const icons = {
@@ -112,7 +113,8 @@ const esc = (t) =>
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
-const { disciplines: areas, concepts, resources, sheets } = JSON.parse($('#catalog').textContent);
+const { disciplines: areas, concepts, resources, sheets } = window.tweakbook;
+const hosted = document.body.hasAttribute('data-area');
 const index = new Map(concepts.map((c) => [c.id, c]));
 const library = new Map(resources.map((r) => [r.id, r]));
 const read = (name, fallback) => {
@@ -132,7 +134,7 @@ const write = (name, v) => {
 const existing = (name) => new Set([].concat(read(name, [])).filter((id) => index.has(id)));
 const saved = existing('saved'),
   selected = existing('selected');
-let current = 'all',
+let current = document.body.dataset.area || 'all',
   topic = '',
   sort = 'Curated',
   count = 24,
@@ -145,10 +147,15 @@ let layout = read('view', 'grid') === 'list' ? 'list' : 'grid';
 let light = read('light', false);
 const button = (act, symbol, title, extra = '') =>
   `<button class="icon ${extra}" data-do="${act}" title="${esc(title)}" aria-label="${esc(title)}">${icon(symbol)}</button>`;
+function routeLink(action, path, body, attrs = '') {
+  const target = 'data-do="' + action + '" ' + attrs;
+  return hosted && path ? `<a href="${path}" ${target}>${body}</a>` : `<button ${target}>${body}</button>`;
+}
+const conceptLink = (c) => routeLink('open:' + c.id, conceptPath(c.id), esc(c.title));
 const logo = `<svg width="31" height="32" viewBox="0 0 31 32" fill="none" aria-hidden="true"><path d="M1 7 9 3v23l-8 4z" fill="#d2c5ff"/><path d="M11 7 19 3v23l-8 4z" fill="#aa8dff"/><path d="m20.5 6 7.3-3 3 22-7.5 4z" fill="#8161ed"/></svg>`;
 $('#app').innerHTML = `
 <header>
-  <button class="brand" data-do="nav:all">${logo}<span>Tweakbook<small>See it. Tweak it. Prompt it.</small></span></button>
+  ${routeLink('nav:all', '/', logo + '<span>Tweakbook<small>See it. Tweak it. Prompt it.</small></span>', 'class="brand"')}
   ${button('menu', 'Menu', 'Browse library', 'mobile')}
   <div class="toolbar">
     <label class="search">${icon('Search', 20)}<input id="q" autocomplete="off" aria-label="Search library" placeholder="Search concepts, styles, tools…"><kbd>/</kbd>${button('clear', 'X', 'Clear search')}</label>
@@ -185,7 +192,12 @@ const mainNav = {
   ...(sheets.length ? { sheets: ['Reference sheets', 'Images'] } : {}),
 };
 const row = (key, title, symbol, n, color = '') =>
-  `<button data-do="nav:${key}" aria-current="${key === current ? 'page' : 'false'}"><span style="color:${color}">${icon(symbol, 18)}</span>${title}<small>${n}</small></button>`;
+  routeLink(
+    'nav:' + key,
+    areas[key] ? areaPath(key) : key === 'all' ? '/' : null,
+    `<span style="color:${color}">${icon(symbol, 18)}</span>${esc(title)}<small>${n}</small>`,
+    `aria-current="${key === current ? 'page' : 'false'}"`,
+  );
 function navigation() {
   const before = $('nav .scroll')?.scrollTop || 0;
   document.body.classList.toggle('light', light);
@@ -202,7 +214,8 @@ function navigation() {
       .map(([k, [name, sym, col]]) => row(k, name, sym, concepts.filter((c) => c.area === k).length, col))
       .join('')}
     </div>
-    <div class="navbottom"><button data-do="theme">${icon(light ? 'Moon' : 'Sun', 18)} ${light ? 'Dark' : 'Light'} mode</button>${button('help', 'CircleHelp', 'How to use Tweakbook')}</div>`;
+    <div class="navbottom"><button data-do="theme">${icon(light ? 'Moon' : 'Sun', 18)} ${light ? 'Dark' : 'Light'} mode</button>${button('help', 'CircleHelp', 'How to use Tweakbook')}</div>
+    <footer>By ${credit}${icon('ArrowUpRight', 13)}</footer>`;
   $('nav .scroll').scrollTop = before;
   $('#basket').textContent = selected.size || '';
 }
@@ -221,6 +234,7 @@ const keywords = new Map(
         areas[c.area][0],
         c.topic,
         c.tags,
+        ...(c.aliases || []),
         ...c.resources.map((k) => library.get(k).title),
         c.definition,
         c.apply,
@@ -232,6 +246,7 @@ const keywords = new Map(
 function rank(item, query) {
   const title = normalize(item.title),
     tags = normalize(item.tags || item.topic || '');
+  if (item.aliases?.some((name) => normalize(name) === query)) return 1001;
   const exactTool = toolNames.get(query.replaceAll(' ', ''));
   if (exactTool && item.resources) {
     if (item.resources.includes(exactTool)) return 1000;
@@ -337,9 +352,13 @@ function card(c, order) {
   if (current === 'sheets')
     return `<article><button class="open sheet" data-do="sheet:${c.id}"><img loading="lazy" src="${picture(c)}" alt=""><span class="box"><strong>${c.title} ${icon('Expand', 18)}</strong></span></button></article>`;
   return `<article class="illustrated" data-order="${order}" style="--color:${areas[c.area][2]}">
-    <button class="open" data-do="open:${c.id}"><canvas aria-hidden="true" width="1" height="1" data-scene="${c.id}"></canvas>
-      <span class="box">${category(c)}<strong>${esc(c.title)}</strong><span class="desc">${esc(c.definition)}</span></span>
-    </button>
+    ${routeLink(
+      'open:' + c.id,
+      conceptPath(c.id),
+      `<canvas aria-hidden="true" width="1" height="1" data-scene="${c.id}"></canvas>
+      <span class="box">${category(c)}<strong>${esc(c.title)}</strong><span class="desc">${esc(c.definition)}</span></span>`,
+      'class="open"',
+    )}
     ${saveButton(c)}${selectButton(c)}
   </article>`;
 }
@@ -362,14 +381,25 @@ function setAutoplay(value) {
 }
 setAutoplay(autoplay);
 motionPreference.onchange = () => setAutoplay(read('autoplay', !motionPreference.matches));
-function paint(append = false) {
+function paint() {
+  const sameLayout = cards.className === layout;
   cards.className = layout;
   for (const el of document.querySelectorAll('.views button'))
     el.setAttribute('aria-pressed', String(el.dataset.do === layout));
   $('.more').hidden = count >= results.length;
-  if (!append) {
-    previews.clear();
-    cards.innerHTML = '';
+  // Keep a running preview attached when a keystroke only changes its rank.
+  const items = results.slice(0, count);
+  const wanted = new Set(
+    sameLayout && !['sheets', 'resources'].includes(current) ? items.map((c) => c.id) : [],
+  );
+  const retained = new Map();
+  for (const node of [...cards.children]) {
+    const canvas = node.querySelector('canvas');
+    if (canvas && wanted.has(canvas.dataset.scene)) retained.set(canvas.dataset.scene, node);
+    else {
+      if (canvas) previews.forget(canvas);
+      node.remove();
+    }
   }
   if (!results.length) {
     const empty = current === 'saved' && !saved.size;
@@ -378,11 +408,18 @@ function paint(append = false) {
     <button class="secondary" data-do="${empty ? 'nav:all' : 'reset'}">${empty ? 'Explore concepts' : 'Clear filters'}</button></div>`;
     return;
   }
-  const start = cards.children.length;
-  cards.insertAdjacentHTML('beforeend', results.slice(start, count).map(card).join(''));
-  [...cards.children].slice(start).forEach((node) => {
-    const el = node.querySelector('canvas');
-    if (el) previews.observe(el);
+  const template = document.createElement('template');
+  items.forEach((item, i) => {
+    const existing = retained.get(item.id);
+    if (existing && existing === cards.children[i]) return;
+    if (existing) cards.insertBefore(existing, cards.children[i] ?? null);
+    else {
+      template.innerHTML = card(item, i);
+      const node = template.content.firstElementChild;
+      cards.insertBefore(node, cards.children[i] ?? null);
+      const canvas = node.querySelector('canvas');
+      if (canvas) previews.observe(canvas);
+    }
   });
 }
 let timer;
@@ -395,6 +432,7 @@ function notify(text) {
 }
 function modal(html, kind = '') {
   stopPlayback();
+  if (hosted && kind !== 'concept' && history.state?.concept) visit(null, true);
   dialog.className = kind;
   dialog.innerHTML = button('close', 'X', 'Close', 'close') + html;
   if (!dialog.open) dialog.showModal();
@@ -427,7 +465,13 @@ function stopPlayback() {
   silence();
 }
 dialog.addEventListener('close', () => {
-  if (!dialog.open) stopPlayback();
+  if (!dialog.open) {
+    stopPlayback();
+    if (hosted && history.state?.concept) {
+      if (history.state.fromList) history.back();
+      else visit(null, true);
+    }
+  }
   previews.refresh();
 });
 function parameters(c) {
@@ -449,10 +493,16 @@ const pairings = [
   ['debouncing', 'throttling', 'cancellation', 'race-condition', 'filter-controls'],
   ['rule-of-thirds', 'negative-space', 'aerial-perspective', 'visual-hierarchy'],
   ['optimistic-ui', 'idempotency', 'optimistic-concurrency', 'undo'],
-  ['spring-motion', 'overshoot', 'continuous-interpolation', 'reduced-motion'],
+  ['spring-motion', 'overshoot', 'continuous-interpolation', 'interruptible-animation', 'reduced-motion'],
+  ['x-height', 'cap-height', 'ascenders-and-descenders', 'leading', 'variable-fonts'],
+  ['duration', 'easing-curve', 'keyframe-offset', 'animation-timeline', 'staggered-motion'],
+  ['shared-element-transition', 'origin-aware-animation', 'layout-transition', 'exit-animation'],
+  ['touch-target', 'drag-threshold', 'long-press', 'fittss-law'],
+  ['layout-shift', 'skeleton-loading', 'aspect-ratio', 'line-clamping'],
   ['ascii-art', 'glyph-field', 'ordered-dithering', 'halftone', 'pixel-art'],
 ];
-function show(c) {
+function show(c, restoring = false) {
+  if (hosted && !restoring) visit(c);
   const related = [
     ...new Set([
       ...(pairings.find((g) => g.includes(c.id)) || []),
@@ -472,6 +522,7 @@ function show(c) {
     <div class="lab-head">${saveButton(c)}
       <div class="meta">${category(c)} ${icon('ChevronRight', 13)} ${c.topic}</div>
       <h2 id="modal-title">${esc(c.title)}</h2><p>${esc(c.definition)}</p>
+      ${c.aliases ? '<small>Also called ' + esc(c.aliases.join(' or ')) + '</small>' : ''}
     </div>
     <div class="workbench"><div class="experiment">
       <div class="stage"><canvas role="img" aria-label="${esc(c.title)} example" aria-describedby="reading" width="1260" height="570"></canvas>
@@ -498,7 +549,7 @@ function show(c) {
       <h3>Check the result</h3><p>${esc(c.check)}</p>
       ${references.length ? `<h3>References</h3><div class="refs">${references.join('')}</div>` : ''}
     </div></div>
-    <div class="related chips">${related.map((id) => `<button data-do="open:${id}">${esc(index.get(id).title)}</button>`).join('')}</div>
+    <div class="related chips">${related.map((id) => conceptLink(index.get(id))).join('')}</div>
     <div class="actions"><button class="secondary" data-do="pick:${c.id}">${selected.has(c.id) ? icon('Layers') + ' Open builder' : icon('Plus') + ' Add to prompt'}</button>
     <button class="primary" data-do="copy:${c.id}">${icon('Copy')}Copy prompt</button></div>`,
     'concept',
@@ -649,7 +700,7 @@ function showSheet(s) {
   modal(
     `<div class="sheet-head"><h2 id="modal-title">${s.title}</h2>${button('zoom', 'ZoomIn', 'Toggle zoom')}</div>
     <div class="zoom"><img src="${picture(s)}" alt="${s.title} reference sheet" data-do="zoom"></div>
-    <div class="chips">${matches.map((c) => `<button data-do="open:${c.id}">${esc(c.title)}</button>`).join('')}</div>`,
+    <div class="chips">${matches.map(conceptLink).join('')}</div>`,
     'poster',
   );
 }
@@ -657,7 +708,7 @@ function showResource(r) {
   modal(`<div class="info"><h2 id="modal-title">${external(r)}</h2><p>${r.description}</p><h3>Related concepts</h3>
     <div class="chips">${concepts
       .filter((c) => c.resources.includes(r.id))
-      .map((c) => `<button data-do="open:${c.id}">${c.title}</button>`)
+      .map(conceptLink)
       .join('')}</div></div>`);
 }
 function compose(items, mode, goal = '', links = false) {
@@ -786,6 +837,7 @@ function act(action) {
     case 'nav':
       menu.close();
       current = key;
+      visit();
       q.value = '';
       topic = '';
       browse();
@@ -802,6 +854,7 @@ function act(action) {
       break;
     case 'search-all':
       current = 'all';
+      visit();
       topic = '';
       browse();
       break;
@@ -818,7 +871,7 @@ function act(action) {
       break;
     case 'more':
       count += 24;
-      paint(true);
+      paint();
       break;
     case 'save':
       if (saved.has(key)) saved.delete(key);
@@ -923,6 +976,10 @@ for (const el of [menu, dialog])
   });
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-do]');
+  if (btn?.matches('a')) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+  }
   if (btn) act(btn.dataset.do);
 });
 $('#topics select').onchange = (e) => {
@@ -940,12 +997,55 @@ document.addEventListener('keydown', (e) => {
     q.value = '';
     q.blur();
     browse();
-  } else if (e.key === 'Enter' && document.activeElement === q)
+  } else if (e.key === 'Enter' && document.activeElement === q && !e.isComposing) {
+    // Opening the dialog moves focus to Close before the key's default action.
+    e.preventDefault();
     cards.querySelector('.open,.resource .link')?.click();
-  else if ((e.key === '/' && document.activeElement !== q) || ((e.ctrlKey || e.metaKey) && e.key === 'k')) {
+  } else if ((e.key === '/' && document.activeElement !== q) || ((e.ctrlKey || e.metaKey) && e.key === 'k')) {
     e.preventDefault();
     q.focus();
     q.select();
   }
 });
+// Hosted pages use the same gallery as the standalone edition. Keep the
+// underlying search and scroll position intact while a detail view is open.
+function visit(item, replace = false) {
+  if (!hosted) return;
+  const meta = page(window.tweakbook, item?.area || current, item);
+  const previous = history.state;
+  const state = {
+    section: current,
+    concept: item?.id,
+    fromList: !!item && (previous?.concept ? previous.fromList : !replace),
+  };
+  if (replace || meta.path === location.pathname || (item && previous?.concept))
+    history.replaceState(state, '', meta.path);
+  else history.pushState(state, '', meta.path);
+  updateMetadata(meta);
+}
+function updateMetadata(meta) {
+  document.title = meta.title;
+  $('link[rel="canonical"]').href = meta.url;
+  $('meta[name="description"]').content = meta.description;
+  for (const key of ['title', 'url', 'description']) $('meta[property="og:' + key + '"]').content = meta[key];
+  $('script[type="application/ld+json"]').textContent = JSON.stringify(meta.structured);
+}
+if (hosted) {
+  const initialItem = index.get(document.body.dataset.concept);
+  history.replaceState({ section: current, concept: initialItem?.id, fromList: false }, '');
+  window.addEventListener('popstate', ({ state }) => {
+    if (!state?.section) return;
+    menu.close();
+    if (current !== state.section) {
+      current = state.section;
+      q.value = topic = '';
+      browse();
+    }
+    const item = index.get(state.concept);
+    updateMetadata(page(window.tweakbook, item?.area || current, item));
+    if (item) show(item, true);
+    else dialog.close();
+  });
+}
 browse();
+if (hosted && document.body.dataset.concept) show(index.get(document.body.dataset.concept), true);
